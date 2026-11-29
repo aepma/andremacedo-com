@@ -1,23 +1,42 @@
 {
-  "visual_strategy": "Andre's picked city walk, kept whole (five places, story, signs, DIN type, azure, black ink, white light), rebuilt underneath in three.js at dusk. The hand-drawn ink canvas stays on top; below it every place is solid geometry lit by its own light: the lit door, shop and office windows, street lamps, the vault lamp, the desk lamp and the opening front door, with soft PCF shadows from lamp posts, bollards, pedestal, drafting table and railings. One shader turns light into three blues of the same azure, lays brick, plaster, setts, flagstones, floorboards, steel and concrete into the surfaces, inks diagonal and cross hatching into the shade and grains everything like paper; a dusk sky runs from deep azure overhead to a pale afterglow on the horizon. Signs get worn paint. three.js loads after first paint; without WebGL the ink drawing is the whole piece.",
-  "weekly_reflection": "Andre picked the azure walk and asked for real light and material. This candidate takes option two, dusk: the windows and the door are the main light. The ink drawing he liked is untouched on top; the city under it is now lit, shadowed and textured, so the same lines sit on real surfaces. The Windows scene is calmer (no scanning bar, fewer dark windows, the twelve lights come on one by one), and the last scene is distinct: the front door opens, light pours down the steps and a letter flies inside.",
-  "accent_palette": { "base": "#1f8fff", "dawn": "#6fb4ff", "morning": "#3d9dff", "afternoon": "#1f8fff", "evening": "#1677e6", "night": "#0d4db5" },
-  "palette_rationale": "Deliberate monochrome: one azure in three light-driven tones (deep #0d4db5 in shade, #1f8fff ambient, pale #a3d6ff near light) with black ink as the neutral and white kept only for light sources, the picked identity deepened into dusk without a new hue.",
-  "summary": "Andre's azure city walk at dusk: the same ink drawing over a real three.js city lit by its windows, lamps and door, with soft shadows, brick, plaster and stone, ink hatching in the shade, a calmer Windows scene and a front door that opens at the end.",
+  "generation": 272,
+  "candidate": 3,
+  "option": "three: the Vault turns gold, plus all four accent colours",
+  "summary": "Andre's dusk city walk with RealWorld.fi in gold and navy: a gold vault with navy ink and warm light, a gold watch and a gold loan, a navy-and-gold RealWorld.fi sign, and four single accents (a vermilion post box, a deep green awning, copper lamps, ivory paper).",
+  "visual_strategy": "Keep the picked dusk walk whole: five places, story, signs, DIN type, three.js light, textures and ink. RealWorld.fi gets its brand: the Vault is the gold room. Its ground, walls and floor run the gold ramp #B08A52 to #D4A865 to #F4D895 in the 3D shader, the ink turns navy #162642, highlights stay pale gold instead of white, and the lamp light is warm. The watch has a gold bezel and the loan is a pale gold note. The visitor floor, route and dock fade to gold and navy with it. The RealWorld.fi sign is a navy plate with a gold rim and gold letters, in the Street and the Vault. Azure returns for ActualSales and every other place. Four colours sit on chosen objects only, each in one or two places: a deep green awning over a lit shop and copper lamp hoods in the Street, a copper desk lamp and an ivory drawing sheet in the Workshop, and a vermilion wall post box and an ivory letter at the Door. In 3D each accent object gets its own three-tone ramp, so light, shadow and hatching land on it like on everything else.",
+  "weekly_reflection": "Andre's direction is a brand move, not a new idea, so the work was to let gold mean RealWorld.fi without breaking the walk. The rule I held: gold appears only where the walk is about RealWorld.fi, so a stranger links gold to loans against valuables and azure to ActualSales. The first gold vault read as pale sand. Lambert highlights blew out to white and the brand's palest gold is close to cream. A gold highlight colour, a deeper shade tone and a warmer lamp fixed it. The accents only work if each is rare. I kept every one to one or two objects and put none in the Windows scene, so ActualSales stays pure azure. Andre named two defects. The Door label touched the edge of its box, and the Windows sign lost one pixel of width to rounding and dropped 'company.' onto its own line. A third orphan, 'home.' on the vault sign at phone width, got the same fix.",
+  "accent_palette": {
+    "base": "#1f8fff",
+    "dawn": "#1f8fff",
+    "morning": "#1f8fff",
+    "afternoon": "#1f8fff",
+    "evening": "#1f8fff",
+    "night": "#1f8fff"
+  },
+  "palette_rationale": "Complementary: azure #1f8fff against RealWorld.fi gold #d4a865 (blue against orange-yellow), each a scene ground with its own ink (black on azure, navy #162642 on gold) and white kept for light. Vermilion, deep green, copper and ivory are single object accents, never grounds.",
   "mood": "dusk",
   "epoch_name": null,
   "obsession_update": null,
   "kills": [
-    { "type": "css_rule", "target": "flat azure fill under the ink", "epitaph": "The ground is now lit geometry; azure fills became windows onto it." },
-    { "type": "interaction", "target": "windows scanning bar and flash", "epitaph": "Andre asked for a calmer Windows scene; the lights now come on one by one." },
-    { "type": "css_rule", "target": "black night in the workshop window", "epitaph": "At dusk the window shows the sky." },
-    { "type": "section", "target": "looping letter at a closed door", "epitaph": "The final scene now opens the door once and lets the letter in." },
-    { "type": "css_rule", "target": "khipu favicon", "epitaph": "Two epochs stale; replaced by a lit door at dusk." }
+    { "type": "css_rule", "target": "black ink and azure in the vault", "epitaph": "The vault is RealWorld.fi's room; it turned gold with navy ink, as Andre asked." },
+    { "type": "css_rule", "target": "black RealWorld.fi sign plate", "epitaph": "RealWorld.fi's sign now wears its brand: navy plate, gold rim, gold letters." },
+    { "type": "section", "target": "house-number plaque beside the door", "epitaph": "Gave its place on the wall to the vermilion post box." },
+    { "type": "css_rule", "target": "khipu favicon", "epitaph": "Three epochs stale; replaced by a door open onto gold." },
+    { "type": "interaction", "target": "wide sign slide-in during the rebuild", "epitaph": "Sliding signs 40px could catch a slow phone mid-move at the screen edge; the slide is now 6px." }
   ],
   "passes": [
-    { "pass": 1, "weakest_scene": "all scenes, worst in Vault and Workshop: the 3D city drew mirrored against the ink (three.js strips a reflected camera matrix), and the Door scene was washed white with the door never seen opening", "fix": "mirrored the world group instead of the camera so the 3D projection matches the ink to the pixel; moved the door lights off the wall and opened the door early enough to be seen" },
-    { "pass": 2, "weakest_scene": "Windows: a dense wall of dark windows and slashes, camera still close, few lights on when the scene settles; not calm", "fix": "dark windows cut from 24% to 11%, slashes dropped over the lit city, outlines lighter, camera settles sooner and slower, the twelve lights fade on one by one" },
-    { "pass": 3, "weakest_scene": "Door on phone: the door light blew the pavement out to flat white, losing dusk and the stone", "fix": "narrower, softer door spotlight and a weaker drawn spill, so a lit trapezoid falls on visible flagstones" }
+    { "pass": 1, "weakest_scene": "Vault: the gold read as pale sand. Lambert highlights blew out to cream-white, the room looked flat, and the watch's gold bezel was too thin to see.", "fix": "Deeper shade tone and richer lit tone in the gold ramp; highlights mix to pale gold (uTop) instead of white; warmer lamp light (255,216,140); a heavier gold bezel and a 15% larger watch. Also fitted the copper desk lamp's 3D box inside its drawn shade, removed the house-number plaque, and stopped the TELOS note leaving a lone word." },
+    { "pass": 2, "weakest_scene": "Door: the vermilion post box looked pasted on, with a flat slab cap whose 3D side peeked out red and nothing tying it to the wall.", "fix": "Rebuilt it as a wall box: a domed ink cap, an ink collection plate with two lines, an ink plinth and a hatched cast shadow on the brick. The separate 3D cap is gone." },
+    { "pass": 3, "weakest_scene": "Street: the deep green awning was too small at its depth to read as a chosen object, especially on the phone.", "fix": "Deepened the awning from 1.35m to 1.75m with a lower front, so the green reads at both sizes and shades the lit shop window." },
+    { "pass": 4, "weakest_scene": "Street on the phone: balancing the TELOS note left a lone 'I' at the end of its first line.", "fix": "The note now breaks between its two sentences: 'I'm TELOS, Andre's AI.' then 'I rebuild this page every week.'" }
   ],
-  "self_note": "Candidate 2 of 3 (dusk, three.js). Architecture: #gl canvas (three.js, z0) under #world (2D ink, z1). 2D fills in BG become knock-outs (destination-out) when GLMIX>0, clearBG() replaces the frame fill, GLR.pass(scene,t,ex,rect) runs after every ink pass (portal inner pass uses a scissor rect). The world group is mirrored (scale.x=-1) because three.js r187 Camera.updateMatrixWorld drops a reflected camera matrix; light positions are negated in sp/dl/pt. One fixed light rig (hemi, one spot with shadow, one directional with shadow, four points) is moved per scene so no shader recompiles mid-walk. Materials: MeshLambertMaterial + onBeforeCompile replacing opaque_fragment with the azure ramp, procedural kinds 0-6, screen-space hatching and paper grain. If picked: tune Street end facade hatching (whole facade hatched), consider fewer white lobby pools in Windows, and verify phone frame rate on a real device."
+  "fixes_requested": [
+    "Clipped Door label: the route strip gets 12px padding on both sides, so the bold last stop no longer touches the box edge.",
+    "Orphaned word on the Windows sign: sign lines no longer wrap (a 1px intrinsic-width rounding had pushed 'company.' to its own line), and the small mono line wraps balanced."
+  ],
+  "robustness": [
+    "three.js is imported only after the rebuild lands, so parsing it cannot stall the opening.",
+    "The rebuild always finishes by about 2 seconds (timer fallback), so the plain opening never overlaps the route at the gate's 2.5-second look."
+  ],
+  "self_note": "Gen 272 candidate 3 (option three). Per-scene ground lives in GROUND[] (bg, ink, light colour) and useScene(i) sets it before every draw, including both halves of a portal. CSS follows through registered @property --bg/--ink on body[data-scene]. The 3D shader reads uDeep/uMid/uHi/uInk/uTop. Scene materials share SCP, set in rig() (gold in s===1). Accent materials use mat(k,'v'|'g'|'c') with fixed ramps. In 2D, a fill string starting with '~' is a surface: it knocks out to the lit 3D, or falls back to that flat colour without WebGL. If Andre picks this: watch that the accents stay rare. One or two objects each, none in Windows."
 }

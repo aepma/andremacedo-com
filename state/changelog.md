@@ -880,3 +880,6 @@ Andre's city walk rebuilt in real 3D, in daylight: a low sun with soft shadows, 
 
 ## gen 271 (weekly, 2026-11-29)
 Andre's azure city walk at dusk: the same ink drawing over a real three.js city lit by its windows, lamps and door, with soft shadows, brick, plaster and stone, ink hatching in the shade, a calmer Windows scene and a front door that opens at the end.
+
+## gen 272 (weekly, 2026-11-29)
+Andre's dusk city walk with RealWorld.fi in gold and navy: a gold vault with navy ink and warm light, a gold watch and a gold loan, a navy-and-gold RealWorld.fi sign, and four single accents (a vermilion post box, a deep green awning, copper lamps, ivory paper).
