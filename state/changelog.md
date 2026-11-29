@@ -877,3 +877,6 @@ Andre's city walk on a bright azure ground: hand-drawn black ink with three line
 
 ## gen 270 (weekly, 2026-11-29)
 Andre's city walk rebuilt in real 3D, in daylight: a low sun with soft shadows, glowing door and windows, brick, plaster, cobbles and worn signs, all still drawn as black ink and hatching on azure.
+
+## gen 271 (weekly, 2026-11-29)
+Andre's azure city walk at dusk: the same ink drawing over a real three.js city lit by its windows, lamps and door, with soft shadows, brick, plaster and stone, ink hatching in the shade, a calmer Windows scene and a front door that opens at the end.
