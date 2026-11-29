@@ -874,3 +874,6 @@ A walk through a city drawn in black ink on pink: down a street to a lit door, i
 
 ## gen 269 (weekly, 2026-11-29)
 Andre's city walk on a bright azure ground: hand-drawn black ink with three line weights, solid black masses and hatched shadow, lit doors and windows that glow and spill light, the two companies on a real street signpost, and a clean phone header.
+
+## gen 270 (weekly, 2026-11-29)
+Andre's city walk rebuilt in real 3D, in daylight: a low sun with soft shadows, glowing door and windows, brick, plaster, cobbles and worn signs, all still drawn as black ink and hatching on azure.

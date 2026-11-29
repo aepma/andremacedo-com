@@ -1,0 +1,32 @@
+{
+  "generation": 270,
+  "candidate": 1,
+  "summary": "Andre's city walk rebuilt in real 3D, in daylight: a low sun with soft shadows, glowing door and windows, brick, plaster, cobbles and worn signs, all still drawn as black ink and hatching on azure.",
+  "visual_strategy": "Option one of Andre's direction: keep the picked walk (five places, story, signs, type, azure/ink/white) and rebuild the city in three.js r187, loaded after first paint, in late-afternoon daylight. One surface shader turns real light into the drawing: sunlit faces go pale azure, shade gets pen hatching at a steady screen density, deep shade cross-hatches, and only light is white (lit door, lit windows, lamps, paper). A low sun casts soft PCF shadows from its own shadow map. Brick, plaster, cobbles, slabs, planks, vault tiles, metal and worn signs are procedural in the shader, with a paper grain over everything. An ink pass draws every edge from depth and surface codes with a slight hand wobble, and knocks azure lines out of black masses. Cuts between scenes are real camera flights through the next opening: the lit door, the open deposit box, the one lit window, and down into the drawing on the table. The 2D drawing stays as first paint and as the fallback without WebGL.",
+  "weekly_reflection": "Andre picked the azure city walk and asked for real light and material. This candidate takes the daylight option. The decisive move is that the lighting is real but the output is still a drawing: there are no grey shades, only azure, ink and white. The hard part was keeping the drawing's discipline inside a renderer. Greys from glow over ink are snapped back to ink, hatching keeps a constant pen spacing at any distance, and the windows scene was rebuilt to be calm: a wide view with sky, quiet glass, and twelve windows that light one by one.",
+  "accent_palette": {
+    "base": "#1f8fff",
+    "dawn": "#8fccff",
+    "morning": "#5aaeff",
+    "afternoon": "#1f8fff",
+    "evening": "#1266d6",
+    "night": "#121212"
+  },
+  "palette_rationale": "Deliberate monochrome: one azure (#1f8fff) carries ground and light, with a pale sunlit azure and a shade azure from the same hue. Black ink (#121212) is the only dark and white is used only for light. The picked identity is kept and deepened by real light, not by new hues.",
+  "mood": "walking",
+  "epoch_name": null,
+  "obsession_update": null,
+  "kills": [
+    {"type": "css_rule", "target": "flat-canvas-only city", "epitaph": "The 2D drawing is now the first paint and the fallback; the city stands in real 3D once loaded."},
+    {"type": "section", "target": "scan line over the windows", "epitaph": "The Windows scene is calmer: no sweeping scanner, the twelve windows light one by one."},
+    {"type": "css_rule", "target": "black-filled office windows", "epitaph": "Tower glass is now quiet azure; only the lit windows carry contrast."},
+    {"type": "css_rule", "target": "drawn glow gradients", "epitaph": "Light is real now: lit windows, the door and lamps glow in the scene, and their light falls on the street."},
+    {"type": "css_rule", "target": "street lamp halos in daylight", "epitaph": "Lamps are off in the afternoon sun; the low sun does the lighting."}
+  ],
+  "passes": [
+    {"pass": 1, "weakest_scene": "Windows: the towers read as a dense barcode of black windows and ledges, the twelve lit windows were lost, and the scene was not calm.", "fix": "Wider, higher camera with sky above the towers; flat quiet glass; dark windows navy instead of black; ledges every third floor; no mullions; windows share the facade's edge code so only lit windows and ledges draw lines."},
+    {"pass": 2, "weakest_scene": "Street: the large near facade sat in full hatched shade so the low sun barely read, and glows over ink (lamp heads, door leaf, lamp shades, calendar) turned muddy grey.", "fix": "Sun moved low behind-right so the near facades and the end building take the light and cast long shadows; street lamps off in daylight; any grey in the render is snapped back to ink so the palette stays ink, azure and white; the dark window beside the floor in the Door scene became glass."},
+    {"pass": 3, "weakest_scene": "Vault: walls and ceiling uniformly cross-hatched, the room felt heavy next to the brighter street and workshop.", "fix": "Raised the vault's ambient light and the hanging lamp's reach so walls take single hatching and the lamp pool and sun patch read; the ceiling is painted lighter."}
+  ],
+  "self_note": "Gen 270 candidate 1 (daylight three.js). Architecture: the 2D ink renderer (window.WALK) still runs the walk state, the build intro and the fallback; a second script boots three.js at 1.0 s and draws only once the rebuild has finished (frames are slow in headless SwiftShader, and drawing during the rebuild made the mobile and floor gates race). Root group is mirrored (scale z -1) so the 2D coordinates carry over; any screen-space material must be DoubleSide or three culls it. Edge codes live in the render target alpha (254 = portal). If picked, next: a visible sun shaft in the vault, a few people as ink silhouettes on the street, and a sound bed of the city on first tap."
+}

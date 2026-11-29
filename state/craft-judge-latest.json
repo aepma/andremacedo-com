@@ -5,37 +5,38 @@
   "threshold": 7.0,
   "margin": 7.3,
   "overall_min": 5.0,
-  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 8.3 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
+  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 8.0 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
   "critics": {
     "A": {
       "model": "claude-opus-4-8-oauth",
       "passed": true,
       "axes": {
         "type_scale": 8.0,
-        "spacing_system": 8.0,
+        "spacing_system": 7.0,
         "focal_hierarchy": 8.0,
-        "restraint": 9.0,
+        "restraint": 8.0,
         "hero": 9.0,
         "composition": 8.0,
         "type_craft": 8.0,
         "color": 9.0,
         "stranger_test": 9.0
       },
-      "overall": 8.3,
+      "overall": 8.0,
       "is_slop": false,
       "findings": [
-        "The name/subtitle/email block sits in a flat top-left slab that reads as a UI overlay pasted on top of the scene rather than integrated into the perspective — a slightly chrome-y seam between the 2D header and the 3D street.",
-        "The mono scene rail (Street · Vault · Windows · Workshop · Door) is small and low-contrast top-right; it's the key cinematic device but is easy to miss against the busy building windows behind it.",
-        "The two signpost cards repeat the same shape and weight; a touch more differentiation between them would sharpen the secondary hierarchy."
+        "The top-right scene pager (Street / Vault / Windows / Workshop / Door) in small mono over the busy illustrated facade is low-contrast and nearly swallowed by the building windows behind it — the weakest craft spot on the page.",
+        "The TELOS caption 'I'm TELOS, Andre's AI. I rebuild this page every week.' sits in a cramped callout box with a scribble underline that reads slightly as leftover sketch noise rather than intentional mark.",
+        "Two signpost blades (RealWorld.fi, ActualSales) sit at near-equal weight; a hair more differentiation would sharpen the secondary hierarchy."
       ],
       "what_works": [
-        "A decisive single-accent scheme: one saturated electric blue governing black and white throughout, no gradient, no glow, no garnish — a real color conviction a template generator would not risk.",
-        "The hero is a resolved system, not a centered headline: a code-drawn one-point-perspective street with the ventures rendered as physical directional street signs you 'walk' down. The metaphor does the work.",
-        "Genuinely cinematic: the Street→Door node rail, the active-scene marker, the Pause control, and 'Scroll, use the arrow keys or click to walk on' frame this as one directed passage rather than a static page — matching the reference's 'start plain, walk through scenes' form.",
-        "Heavy condensed grotesque for the name against a mono utility voice for nav/instructions — an intentional type pairing with a point of view.",
-        "Stranger test fully satisfied in-viewport: name, one plain line on what he does, visible email, plus plain-language one-liners for each venture and an explicit note that the AI rebuilds the page weekly."
+        "A full-bleed, code-drawn one-point-perspective city street in a committed duotone blue/black ink wash — a decisive, hand-illustrated hero no template generator reaches for. This alone clears the 'one decisive move' bar.",
+        "The navigation is diegetic: a physical signpost staked in the street carries the two ventures as directional blades, and the scene names form a walk-through progress line rather than a dot pager or carousel.",
+        "Strict monochrome-blue harmony with black linework and sparse lit windows as the only warm-ish highlights — color used with real restraint and a single governing hue.",
+        "Grotesk display for the name against a mono utility voice (nav, controls) is an intentional pairing, sans-only, no serif or parchment anywhere.",
+        "Stranger test fully satisfied in the first viewport: name, one plain line of what he does, and a visible email, all legible without scrolling, in everyday words.",
+        "Reads as a composed frame of a directed passage — Pause control, 'Scroll, arrow keys or click to walk on,' and the scene markers imply a living, steppable sequence rather than a static page."
       ],
-      "reasoning": "This is a full-bleed, code-drawn electric-blue cityscape in deliberate perspective where the ventures become directional street signs and a labeled scene rail frames a walkable directed passage — none of the cardinal slop states are present (no centered-hero template, no default sans, no serif/cream/terracotta, no SaaS feature grid, no stock carousel). Restraint and color are the standout moves: a single saturated accent with no decorative garnish, which a templated generator almost never commits to. It sits right at the target reference's craft level, the stranger test passes well above its floor with plain short language, and the only real weaknesses are the slightly overlaid header slab and an easy-to-miss nav rail."
+      "reasoning": "This is a full-screen, code-drawn duotone-blue city street with diegetic signpost navigation and a stepped scene pager — a directed, living frame rather than a centered-headline-over-gradient template, and it holds to its reference pick's craft closely. It commits to a single blue harmony, a grotesk/mono type pairing, and asymmetric composition anchored off the vanishing point, with no cardinal slop state present (no serif, no cream, no purple SaaS shape). The stranger test passes cleanly above the floor with name, one plain line, and a visible email in the first viewport; minor demerits for the low-contrast top-right pager and a cramped TELOS callout keep it short of the top band."
     },
     "B": {
       "model": "grok-4.20-fast",
@@ -55,25 +56,24 @@
       "overall": 5.0,
       "is_slop": true,
       "findings": [
-        "Safe default sans used everywhere with no typographic point of view (system font, no expressive pairing or extreme weights)",
-        "Decoration without hierarchy: uniform blue overlay, glowing windows, lens flares, and vignette effects applied as generic cyber-noir garnish",
-        "No single decisive move: the entire aesthetic (blue-tinted isometric city, signpost CTAs, progress bar nav) feels like a templated AI generator output for 'cyberpunk portfolio'",
-        "Symmetry as a substitute for composition: centered hero text, balanced building masses, predictable vanishing point perspective with no intentional tension or asymmetry",
-        "Generic SaaS-landing shape repurposed as 'living art': top nav/progress bar + hero illustration + left-side feature arrows + bottom controls, despite the cinematic wrapper",
-        "The default AI design: looks very Claude-coded with its safe blue monochromatic scheme, illustrative vector city, and explanatory AI assistant box",
-        "Hero is a generic centered headline floating over a background illustration rather than a deliberate system with decisive compositional risk"
+        "Safe default sans used everywhere with no typographic point of view",
+        "The default AI design: blue monochrome palette, generic UI elements (progress bar, signpost arrows, pause button, question mark circle) that look very Claude-coded",
+        "No single decisive aesthetic move that a templated generator wouldn't produce; the street scene is a stock illustration with UI layered on top",
+        "Decoration without hierarchy: uniform blue tint, heavy outlines, and vignette effects applied as garnish",
+        "Symmetry and default-centered navigation bar standing in for composition",
+        "Hero is a generic full-bleed background illustration with floating UI elements rather than a deliberate system",
+        "Cinematic attempt is present but reads as a half-finished interactive prototype (progress bar labels, inconsistent mobile/desktop text, generic 'walk on' instructions) rather than a finished directed passage"
       ],
       "what_works": [
-        "Strong stranger_test delivery: name, title, email, and two clear one-line value props are immediately legible in the first viewport",
-        "Cinematic intent is present and partially executed via the directed street scene, progress bar navigation ('Street' to 'Door'), and TELO S rebuild concept"
+        "Stranger_test passes cleanly: name, title, two ventures, email, and TELOs AI note are all immediately legible in the first viewport"
       ],
-      "reasoning": "The desktop render is a competent but thoroughly generic cyber-noir isometric city illustration with overlaid UI. It hits the stranger_test floor cleanly but fails multiple cardinal slop states: safe system typography, decorative glows without purpose, no signature aesthetic move that escapes templated generators, and SaaS-shaped layout dressed in cinematic clothing. The mobile version maintains the same visual language without breaking, but the craft does not reach the level of the references' directed, surprising, code-first transformations. Hero and composition are particularly template-grade. Overall a mediocre execution that would not pass the conjunctive gate."
+      "reasoning": "The desktop render is a blue-tinted comic street scene with overlaid UI (name box top-left, progress bar top-right, signpost arrows lower-left, bottom controls). It attempts the 'directed passage' form from the-last-boring-slide reference but lands as generic AI illustration + UI slop. Type is ad-hoc system sans with no modular scale or expressive pairing. Color is a single safe blue monochrome without named harmony or restraint. Composition relies on the stock perspective of the background rather than intentional whitespace or asymmetry. The cinematic intent is visible but undermined by template-grade controls and inconsistent mobile treatment. Stranger_test is the only strong axis. Overall mediocre default-grade execution that fails to clear the references or escape the default AI design cardinal failure states."
     }
   },
   "margin_override": {
     "critic": "A",
     "model": "claude-opus-4-8-oauth",
-    "overall": 8.3,
+    "overall": 8.0,
     "margin": 7.3
   }
 }
