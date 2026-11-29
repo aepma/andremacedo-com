@@ -43,6 +43,25 @@ Exit codes: 0 = a pick was installed (the runner gates and deploys it);
 3 = not a weekly or event pulse, or disabled; 4 = nothing to install this run.
 Anything else is a crash. The runner deploys only on 0.
 
+Andre's direction (order of 2026-11-28). A site-run request may carry a short
+text field, direction. The site run hands it over as the one-shot brief
+data/operator-brief.md, marked as a direction (DIRECTION_MARK). andre_direction()
+reads it; every candidate's prompt then carries it ABOVE the fan-out's own
+guidance, and it overrides the instruction to be clearly different: candidates
+differ only where the direction leaves a choice open, and keep everything else
+of the version Andre picked. The direction is recorded with the run in the
+fan-out log and cleared after the run (moved to state/directions/, which never
+deploys), whatever the outcome. A direction while an earlier offer still waits
+closes that offer (its buttons are removed) and builds: Andre has asked for a
+new rebuild. No direction: today's behaviour.
+
+Every scene (order of 2026-11-28). The mobile gate and the visitor floor step
+through every scene and fail on clipped, overlapping, off-screen or edge-jammed
+text and UI (scene-steps.js). Each candidate is then captured at every scene,
+desktop 1280x800 and mobile 390x844 (capture_references.py), both critics score
+the whole set (craft-judge.py --scenes, the weakest scene caps the score), and
+the pick message shows every scene of every option.
+
 Kill switch: ANDREMACEDO_FANOUT_DISABLE=1 builds nothing (a waiting pick still
 installs).
 """
@@ -56,7 +75,12 @@ import site_pick  # noqa: E402
 NOT_A_PICK_PULSE = 3
 NOTHING_TO_INSTALL = 4
 CANDIDATES = 3
-GATE_TIMEOUT = 180            # per deterministic gate call, seconds
+GATE_TIMEOUT = 600            # per deterministic gate call, seconds (every scene since 2026-11-28)
+SCENES_DIR = "scenes"        # per candidate: desktop-N.jpg, mobile-N.jpg
+DIRECTION_MARK = "<!-- andre-direction"
+DIRECTION_MAX = 1000         # characters; a direction is short
+BRIEF = os.path.join("data", "operator-brief.md")
+DIRECTIONS_DONE = os.path.join("state", "directions")
 LEDGER = "epoch-fanout-log.jsonl"
 
 # One direction per slot, so the three candidates differ clearly even when an
@@ -179,6 +203,54 @@ def capture_reference_pictures(site):
         log(f"could not capture reference pictures: {e}; the run goes on without them")
 
 
+def andre_direction(site):
+    """Andre's direction for this run, or None. It is the one-shot brief the site
+    run wrote, marked `<!-- andre-direction request=ID -->` on its first line. A
+    brief without the mark is not a direction (build_prompt.py still reads it as
+    before). A marked brief with no text, or over DIRECTION_MAX, raises."""
+    path = os.path.join(site, BRIEF)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        first, _, rest = f.read().partition("\n")
+    if not first.startswith(DIRECTION_MARK):
+        return None
+    m = re.match(r"<!-- andre-direction request=([A-Za-z0-9_.:-]{1,80}) -->\Z", first.strip())
+    assert m, f"direction mark unreadable: {first[:120]!r}"
+    text = rest.strip()
+    assert text, "a direction brief with no text"
+    assert len(text) <= DIRECTION_MAX, f"a direction over {DIRECTION_MAX} characters"
+    return {"text": text, "request": m.group(1), "path": path}
+
+
+def clear_direction(site, direction, run_id):
+    """One run only: move the direction out of the brief into state/directions/
+    (never deployed). Idempotent: a brief already gone is left gone."""
+    if not direction or not os.path.isfile(direction["path"]):
+        return None
+    done = os.path.join(site, DIRECTIONS_DONE)
+    os.makedirs(done, exist_ok=True)
+    dest = os.path.join(done, f"{run_id}-{direction['request']}.md")
+    os.replace(direction["path"], dest)
+    log(f"direction of request {direction['request']} cleared after run {run_id}")
+    return dest
+
+
+def direction_lines(direction):
+    """The block every candidate's prompt carries above the fan-out guidance."""
+    return [
+        "## ANDRE'S DIRECTION FOR THIS RUN (overrides everything below)", "",
+        "Andre wrote this for this rebuild:", "", "> " + "\n> ".join(direction["text"].splitlines()), "",
+        "Follow it. Start from the live index.html: it is the version Andre picked, and he "
+        "likes it. Change what the direction asks and keep everything else of that version: "
+        "its idea, scenes, structure, words and motion, unless the direction says otherwise. "
+        "Where the guidance below asks for a clearly different version, a fresh idea or a "
+        "different direction per candidate, ignore it: all candidates follow this direction. "
+        "Candidates differ from each other only where the direction leaves a choice open "
+        "(for example, which other colour), and each candidate makes a different choice there.",
+        ""]
+
+
 def append_ledger(site, entry):
     with open(os.path.join(site, "state", LEDGER), "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -219,13 +291,23 @@ def make_candidate_tree(site, dest):
     return tree_hashes(dest, INSTALL_DIRS, INSTALL_FILES)
 
 
-def fanout_brief(slot, total, prior, tree, fresh=False):
+def fanout_brief(slot, total, prior, tree, fresh=False, direction=None):
     refs = os.path.join(tree, "references")
     passes = os.path.join(tree, PASSES_DIR)
-    lines = ["", "", f"## WEEKLY CANDIDATE {slot} OF {total}", "",
-             f"This run builds {total} clearly different versions of the page. Andre sees "
-             "a desktop and a phone screenshot of each version that passes the gates, and "
-             "picks one or none. Only his pick goes live.",
+    if direction:
+        own = (f"Variant {slot} of {total}: follow Andre's direction above. Where it leaves a "
+               "choice open, make a choice of your own that differs from the earlier "
+               "candidates listed below; change nothing the direction does not ask for.")
+        fresh = False   # a direction keeps the picked version: never a fresh start
+    else:
+        own = (FRESH_DIRECTIONS if fresh else DIRECTIONS)[
+            (slot - 1) % len(FRESH_DIRECTIONS if fresh else DIRECTIONS)]
+    lines = ["", ""] + (direction_lines(direction) if direction else []) + [
+             f"## WEEKLY CANDIDATE {slot} OF {total}", "",
+             (f"This run builds {total} versions of the page, each following Andre's direction. "
+              if direction else f"This run builds {total} clearly different versions of the page. ")
+             + "Andre sees every scene of each version that passes the gates, at desktop and "
+             "phone size, and picks one or none. Only his pick goes live.",
              "", "The job, from SOUL.md: within 10 seconds a stranger understands who Andre "
              "is and what he does, and wants to contact him. The self-rebuilding AI is the "
              "twist, not the subject.",
@@ -235,8 +317,7 @@ def fanout_brief(slot, total, prior, tree, fresh=False):
              "", f"The target: read {refs}/README.md and every note in {refs}/, and look at "
              f"the screenshots in {refs}/ and {refs}/picks/. Both critics score your page "
              "against them. Learn their techniques; copy nothing.",
-             "", "Your direction for this candidate: " + (FRESH_DIRECTIONS if fresh else DIRECTIONS)[
-                 (slot - 1) % len(FRESH_DIRECTIONS if fresh else DIRECTIONS)],
+             "", "Your direction for this candidate: " + own,
              "", "THE FORM (SOUL.md, The form) supersedes every instruction above about "
              "sections, bands, the hero-then-sections layout, the archive or experiments grid, "
              "the Consciousness Stream, scroll hints and the visit counter. The home page is "
@@ -259,9 +340,17 @@ def fanout_brief(slot, total, prior, tree, fresh=False):
              "pass folder.",
              "", "Write a one-line plain summary of your version in generation-meta.json "
              "`summary`: Andre reads it next to the screenshot.",
+             "", "EVERY SCENE is checked and shown to Andre, not only the opening screen: "
+             "the mobile gate and the visitor floor step through every scene at phone and "
+             "desktop size and fail on text that is clipped, overlapping or off screen, and on "
+             "screen-fixed marks (a route strip, a dock) closer than 8px to an edge. Both "
+             "critics score every scene, and a weak later scene lowers the score.",
              "", "Everything in the protocol above still binds you: gates, craft judge, "
              "the verdict line, the files you may write."]
-    if prior:
+    if prior and direction:
+        lines += ["", "Earlier candidates in this run made these choices. Follow the same "
+                  "direction, and make a different choice only where it leaves one open:"]
+    elif prior:
         lines += ["", "Earlier candidates in this run already chose the following. Make "
                   "yours CLEARLY different from them:"]
         for p in prior:
@@ -456,7 +545,23 @@ def fresh_gate(cand, meta, prior_ideas):
     return gate("fresh_start", True, idea[:120])
 
 
-def judge(site, desk, mob, json_out, judge_path=None):
+def capture_scenes(site, cand, out_dir, capture=None):
+    """Every scene of the candidate, desktop and mobile, with the TRUSTED capture
+    script in the live site. Returns (gate, [paths] | None)."""
+    try:
+        if capture is None:
+            sys.path.insert(0, os.path.join(site, "scripts"))
+            import capture_references
+            capture = capture_references.capture_tree
+        paths = capture(cand, out_dir)
+    except Exception as e:  # noqa: BLE001 — a candidate whose scenes cannot be shown is not offered
+        return gate("scenes", False, f"could not capture every scene: {e}"), None
+    if not paths:
+        return gate("scenes", False, "no scene pictures"), None
+    return gate("scenes", True, f"{len(paths)} scene pictures"), list(paths)
+
+
+def judge(site, desk, mob, json_out, judge_path=None, scenes_dir=None):
     """craft-judge.py, both critics, fail-closed. Returns (gate, scores|None)."""
     judge_path = judge_path or os.path.join(site, "scripts", "craft-judge.py")
     try:
@@ -468,6 +573,8 @@ def judge(site, desk, mob, json_out, judge_path=None):
     assert wall > 0, "judge wall budget must be positive"
     argv = ["python3", judge_path, "--desktop", desk, "--mobile", mob, "--margin", "7.3",
             "--wall-budget", str(wall), "--json-out", json_out, "--quiet"]
+    if scenes_dir:
+        argv += ["--scenes", scenes_dir]
     if os.path.exists(json_out):
         os.remove(json_out)
     rc = run_bounded(argv, None, dict(os.environ), wall + 30,
@@ -481,14 +588,20 @@ def judge(site, desk, mob, json_out, judge_path=None):
         return gate("craft_judge", False, f"judge exit {rc}: {str(v.get('error', ''))[:300]}", rc), None
     scores = {"verdict": v.get("verdict"), "gate_rule": v.get("gate_rule"), "reason": v.get("reason"),
               "craft_min": min(float(crit["A"]["overall"]), float(crit["B"]["overall"])),
+              "scenes_judged": v.get("scenes_judged"),
               "critics": {k: {"model": crit[k].get("model"), "overall": crit[k].get("overall"),
+                              "scene_scores": crit[k].get("scene_scores"),
+                              "weakest_scene": crit[k].get("weakest_scene"),
                               "findings": (crit[k].get("findings") or [])[:5]} for k in ("A", "B")}}
+    if scenes_dir and not v.get("scenes_judged"):
+        return gate("craft_judge", False, "the critics did not judge every scene", rc), scores
     return gate("craft_judge", rc == 0, f"{v.get('verdict')} ({v.get('reason')})", rc), scores
 
 
 def gate_candidate(site, cand, shots, helper_exit, verdict, log_path, rundir, slot, judge_path,
-                   fresh=False, prior_ideas=()):
-    """Every gate in order, first failure wins. Returns (gates, shots|None, meta, scores)."""
+                   fresh=False, prior_ideas=(), capture=None):
+    """Every gate in order, first failure wins. Returns (gates, shots|None, meta, scores).
+    A passing candidate's shots are (desktop, mobile, [scene pictures])."""
     gates = [gate("session_verdict",
                   helper_exit == 0 and verdict.startswith("GENERATION_VERDICT: OK"),
                   f"helper exit {helper_exit}; {verdict or 'no verdict'}", helper_exit)]
@@ -512,10 +625,15 @@ def gate_candidate(site, cand, shots, helper_exit, verdict, log_path, rundir, sl
     gates += more
     if shot_paths is None:
         return gates, None, meta, None
-    g, scores = judge(site, shot_paths[0], shot_paths[1],
-                      os.path.join(rundir, f"judge-cand{slot}.json"), judge_path)
+    scenes_dir = os.path.join(os.path.dirname(shots), SCENES_DIR)
+    g, scene_paths = capture_scenes(site, cand, scenes_dir, capture)
     gates.append(g)
-    return gates, (shot_paths if g["passed"] else None), meta, scores
+    if scene_paths is None:
+        return gates, None, meta, None
+    g, scores = judge(site, shot_paths[0], shot_paths[1],
+                      os.path.join(rundir, f"judge-cand{slot}.json"), judge_path, scenes_dir)
+    gates.append(g)
+    return gates, ((shot_paths[0], shot_paths[1], scene_paths) if g["passed"] else None), meta, scores
 
 
 def count_tokens(site, usage):
@@ -531,8 +649,10 @@ def count_tokens(site, usage):
 
 
 def candidate_record(c):
-    return {k: c.get(k) for k in ("slot", "helper_exit", "verdict", "summary", "idea", "passes", "topic",
-                                  "visual_strategy", "passed", "gates", "scores", "elapsed_s")}
+    rec = {k: c.get(k) for k in ("slot", "helper_exit", "verdict", "summary", "idea", "passes", "topic",
+                                 "visual_strategy", "passed", "gates", "scores", "elapsed_s")}
+    rec["scene_pictures"] = len(c["shots"][2]) if c.get("shots") and len(c["shots"]) > 2 else 0
+    return rec
 
 
 # ── run ──────────────────────────────────────────────────────────────
@@ -542,23 +662,42 @@ def cmd_run(args):
     if pulse not in ("weekly", "event"):
         log(f"pulse {pulse!r} is not a pick pulse")
         return NOT_A_PICK_PULSE
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    direction = andre_direction(site)
+    if direction:
+        log(f"Andre's direction (request {direction['request']}): {direction['text'][:200]!r}")
+    try:
+        return build_or_install(site, args, pulse, run_id, direction)
+    finally:
+        clear_direction(site, direction, run_id)
+
+
+def build_or_install(site, args, pulse, run_id, direction):
     if site_pick.install(site, args.output) == 0:
+        if direction:
+            append_ledger(site, {"run_id": run_id, "event": "direction_unused", "at": utcnow(),
+                                 "direction": direction["text"], "direction_request": direction["request"],
+                                 "reason": "this run installed Andre's pick"})
         return 0
     if os.environ.get("ANDREMACEDO_FANOUT_DISABLE") == "1":
         log("disabled by ANDREMACEDO_FANOUT_DISABLE=1")
         return NOT_A_PICK_PULSE
     waiting = site_pick.open_offer()
-    if waiting is not None:
+    if waiting is not None and direction:
+        site_pick.supersede(waiting["run_id"], run_id)
+        log(f"offer {waiting['run_id']} closed: Andre asked for a new rebuild with a direction")
+    elif waiting is not None:
         log(f"offer {waiting['run_id']} still waits for Andre (until {waiting['expires_at']}); "
             "nothing built")
         return NOTHING_TO_INSTALL
     assert args.wall > 0, "per-candidate wall must be positive"
     t0 = time.time()
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     rundir = os.path.join(os.path.abspath(os.path.expanduser(args.root)), run_id)
     os.makedirs(rundir)
     append_ledger(site, {"run_id": run_id, "event": "started", "at": utcnow(),
-                         "candidates_planned": CANDIDATES, "rundir": rundir})
+                         "candidates_planned": CANDIDATES, "rundir": rundir,
+                         "direction": direction["text"] if direction else None,
+                         "direction_request": direction["request"] if direction else None})
     log(f"weekly candidates start: {CANDIDATES}; rundir {rundir}")
     cands, usage_total = [], {"input_tokens": 0, "cache_creation_input_tokens": 0,
                               "cache_read_input_tokens": 0, "output_tokens": 0}
@@ -566,6 +705,7 @@ def cmd_run(args):
     def finish(outcome, **extra):
         count_tokens(site, usage_total)
         append_ledger(site, {"run_id": run_id, "event": "finished", "at": utcnow(), "outcome": outcome,
+                             "direction": direction["text"] if direction else None,
                              "elapsed_s": round(time.time() - t0, 1), "usage_total": usage_total,
                              "candidates": [candidate_record(c) for c in cands], **extra})
         for c in cands:
@@ -580,8 +720,9 @@ def cmd_run(args):
         return NOTHING_TO_INSTALL
 
     pick = first_pick(site)
-    fresh = pick is None
-    log("no pick yet: every candidate starts from its own idea" if fresh
+    fresh = pick is None and not direction
+    log("following Andre's direction" if direction else
+        "no pick yet: every candidate starts from its own idea" if fresh
         else f"evolving from Andre's pick of run {pick.get('run_id')}")
     capture_reference_pictures(site)
     session = os.path.join(site, "scripts", "generation-session.sh")
@@ -594,7 +735,7 @@ def cmd_run(args):
         baseline = make_candidate_tree(site, tree)
         jsonl = os.path.join(cdir, "input.jsonl")
         out = os.path.join(cdir, "helper-output.jsonl")
-        candidate_input(args.input_jsonl, jsonl, site, tree, fanout_brief(slot, CANDIDATES, prior, tree, fresh),
+        candidate_input(args.input_jsonl, jsonl, site, tree, fanout_brief(slot, CANDIDATES, prior, tree, fresh, direction),
                         fresh)
         env = dict(os.environ, INPUT_JSONL=jsonl, OUTPUT_FILE=out, BUILD_TREE=tree,
                    PULSE_TYPE=pulse, TELOS_AGENT=f"andremacedo-creative:weekly-c{slot}")
@@ -631,7 +772,7 @@ def cmd_run(args):
     if not passing:
         finish("none_passed")
         return NOTHING_TO_INSTALL
-    o = site_pick.offer(site, run_id, passing)
+    o = site_pick.offer(site, run_id, passing, direction=direction["text"] if direction else None)
     finish("offered", offer_status=o["status"], offered=[c["slot"] for c in passing], fresh_start=fresh)
     return NOTHING_TO_INSTALL
 

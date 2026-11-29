@@ -13,6 +13,12 @@ attempt, slot "single"), and writes into the cwd:
   state/passes/pass-N/        one scene picture per recorded pass
 and a Claude-shaped result event (GENERATION_VERDICT: OK) at OUTPUT_FILE.
 It also records what it saw in STUB_TRACE (one JSON line per call).
+
+Since 2026-11-28 every scene is checked. The live page of that day (the city
+walk) draws its fifth route stop flush against the phone's right edge, which the
+new scene check fails; the stub moves the strip in from the edge, except for a
+slot listed in STUB_KEEP_EDGE, which keeps the defect so the test can see the
+mobile gate catch it.
 """
 import json, os, re, sys
 
@@ -33,6 +39,8 @@ html = open(src, encoding="utf-8").read()
 if slot in os.environ.get("STUB_FAIL_GATE", "").split(","):
     html = html.replace("</body>", "<script>function (</script>\n</body>", 1)
 html = re.sub(r"khipu|quipu|knot", "piece", html, flags=re.I)
+if slot not in os.environ.get("STUB_KEEP_EDGE", "").split(","):
+    html = html.replace("</head>", "<style>.route{margin-right:16px !important}</style>\n</head>", 1)
 html = html.replace("</body>", f"<!-- stub candidate {slot} -->\n</body>", 1)
 with open(os.path.join(cwd, "index.html"), "w", encoding="utf-8") as f:
     f.write(html)
@@ -57,7 +65,11 @@ with open(os.environ["STUB_TRACE"], "a", encoding="utf-8") as f:
                         "saw_fresh": "FRESH START" in text,
                         "saw_form": "THE FORM (SOUL.md, The form)" in text,
                         "saw_images": any(p.get("type") == "image" for p in msg["message"]["content"]),
-                        "saw_job": "within 10 seconds a stranger understands" in text}) + "\n")
+                        "saw_job": "within 10 seconds a stranger understands" in text,
+                        "saw_direction": "ANDRE'S DIRECTION FOR THIS RUN" in text,
+                        "direction_above": 0 <= text.find("ANDRE'S DIRECTION FOR THIS RUN") < text.find("WEEKLY CANDIDATE"),
+                        "saw_clearly_different": "CLEARLY different" in text or "clearly different versions" in text,
+                        "saw_every_scene": "EVERY SCENE is checked" in text}) + "\n")
 
 event = {"type": "result", "subtype": "success", "is_error": False,
          "result": f"stub {slot} done\nGENERATION_VERDICT: OK",

@@ -2,6 +2,8 @@
 // Visitor-floor gate for andremacedo.com (SOUL.md "Visitor floor", INV-17).
 // Usage: node scripts/visitor-floor.js <path/to/index.html | https://url>
 // Output: JSON to stdout (same shape as mobile-gate.js: {gate, checks, summary})
+// Since 2026-11-28 the same floor is also measured in every later scene, and each
+// scene's text is audited (scene-steps.js); the opening checks stay interaction-free.
 // Exit: 0 = every check passed at both viewports, 1 = any check failed, 2 = script error
 //
 // Three elements are law: data-floor="name" (text "André Macedo"), data-floor="role"
@@ -22,6 +24,11 @@
 
 const { chromium } = require('playwright');
 const path = require('path');
+// 2026-11-28 (Andre's order): SOUL.md keeps name, role and email on screen in
+// every scene, so after the no-interaction checks above the floor is measured
+// again in every later scene, stepping the way a visitor does, and every scene's
+// text is audited for clipping, overlap and text running off screen.
+const scenes = require('./scene-steps.js');
 
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },
@@ -175,15 +182,33 @@ async function setTextTransparent(page, on) {
   }, on);
 }
 
-async function measure(page, vp, timing) {
+async function measure(page, vp, timing, floorOnly = false) {
   const { width, height } = vp;
   const dom = await page.evaluate(([w, h]) => window.__floorDomReport(w, h), [width, height]);
-  const normal = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width, height } });
+  // In the later scenes (floorOnly, 2026-11-28) pixels are read only inside the
+  // union of the floor boxes: no check reads a pixel outside a floor box, and
+  // reading the whole viewport back for every scene made the gate take minutes.
+  // The opening measurements keep the full-viewport capture: its timing decides
+  // which frame of an opening animation first paint samples, and a faster
+  // capture changed that frame (measured 2026-11-28 on the city walk).
+  const boxes = FLOOR_KEYS.map((k) => dom.report[k]).filter((r) => r.count === 1).map((r) => r.rect);
+  const ux0 = Math.max(0, Math.floor(Math.min(...boxes.map((b) => b.left), width)));
+  const uy0 = Math.max(0, Math.floor(Math.min(...boxes.map((b) => b.top), height)));
+  const ux1 = Math.min(width, Math.ceil(Math.max(...boxes.map((b) => b.right), 0)));
+  const uy1 = Math.min(height, Math.ceil(Math.max(...boxes.map((b) => b.bottom), 0)));
+  const U = !floorOnly ? { x: 0, y: 0, width, height }
+    : (ux1 > ux0 && uy1 > uy0) ? { x: ux0, y: uy0, width: ux1 - ux0, height: uy1 - uy0 }
+    : { x: 0, y: 0, width: 1, height: 1 };
+  const normal = await page.screenshot({ type: 'png', clip: U });
   await setTextTransparent(page, true);
-  const blank = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width, height } });
+  const blank = await page.screenshot({ type: 'png', clip: U });
   await setTextTransparent(page, false);
-  const normalPx = await screenshotPixels(page, normal, width, height);
-  const blankPx = await screenshotPixels(page, blank, width, height);
+  const normalBuf = await screenshotPixels(page, normal, U.width, U.height);
+  const blankBuf = await screenshotPixels(page, blank, U.width, U.height);
+  const clampX = (x) => Math.min(U.width - 1, Math.max(0, x - U.x));
+  const clampY = (y) => Math.min(U.height - 1, Math.max(0, y - U.y));
+  const normalPx = { data: normalBuf }, blankPx = { data: blankBuf };
+  const at = (px, x, y) => pixelAt(px.data, U.width, clampX(x), clampY(y));
 
   const checks = [];
   const ctx = `${vp.name} ${width}x${height} @${timing.name}`;
@@ -231,7 +256,7 @@ async function measure(page, vp, timing) {
     for (let y = y0; y < y1; y++) {
       for (let x = x0; x < x1; x++) {
         total++;
-        const a = pixelAt(normalPx, width, x, y), b = pixelAt(blankPx, width, x, y);
+        const a = at(normalPx, x, y), b = at(blankPx, x, y);
         if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24) differing++;
       }
     }
@@ -245,7 +270,7 @@ async function measure(page, vp, timing) {
       for (let gx = 0; gx < SAMPLE_GRID.cols; gx++) {
         const x = Math.min(width - 1, Math.floor(rc.left + ((gx + 0.5) / SAMPLE_GRID.cols) * rc.width));
         const y = Math.min(height - 1, Math.floor(rc.top + ((gy + 0.5) / SAMPLE_GRID.rows) * rc.height));
-        const bg = pixelAt(blankPx, width, x, y);
+        const bg = at(blankPx, x, y);
         // composite a translucent text colour over the sampled background
         const fgc = fg.alpha >= 1 ? fg.rgb : fg.rgb.map((c, i) => c * fg.alpha + bg[i] * (1 - fg.alpha));
         const ratio = contrastRatio(fgc, bg);
@@ -284,6 +309,16 @@ async function runGate() {
         if (remaining > 0) await page.waitForTimeout(remaining);
         checks.push(...(await measure(page, vp, timing)));
       }
+      const perScene = [];
+      for (let n = 1; n <= scenes.SCENES; n++) {
+        if (n > 1) {
+          await scenes.step(page, vp, n - 1);
+          checks.push(...(await measure(page, vp, { name: 'scene-' + n, settleMs: 0 }, true)));
+        }
+        perScene.push({ scene: n, issues: await page.evaluate(
+          `(${scenes.textAudit.toString()})(${vp.width}, ${vp.height})`) });
+      }
+      checks.push(scenes.sceneCheck(vp.name, perScene));
       await page.close();
     }
     await browser.close();
@@ -300,7 +335,7 @@ runGate()
     const gate = failed.length === 0 ? 'pass' : 'fail';
     const names = [...new Set(failed.map((c) => `${c.element}:${c.name}@${c.viewport}/${c.timing}`))];
     const summary = gate === 'pass'
-      ? `All visitor-floor checks passed (${checks.length} checks, 2 viewports, 2 timings)`
+      ? `All visitor-floor checks passed (${checks.length} checks, 2 viewports, opening and every scene)`
       : 'Failed: ' + names.join(', ');
     console.log(JSON.stringify({ gate, target, checks, summary }, null, 2));
     process.exit(gate === 'pass' ? 0 : 1);

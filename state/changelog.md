@@ -871,3 +871,6 @@ gen 267 weekly: the khipu re-cut in sans. Name in a tall condensed face on archi
 
 ## gen 268 (weekly, 2026-11-28)
 A walk through a city drawn in black ink on pink: down a street to a lit door, into a vault where a watch becomes a loan, out to a thousand windows where 12 light up, up to the workshop where TELOS redraws the page, and back to the front door to write to Andre.
+
+## gen 269 (weekly, 2026-11-29)
+Andre's city walk on a bright azure ground: hand-drawn black ink with three line weights, solid black masses and hatched shadow, lit doors and windows that glow and spill light, the two companies on a real street signpost, and a clean phone header.

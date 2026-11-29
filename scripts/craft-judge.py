@@ -131,6 +131,18 @@ DEFAULT_TONE_RUBRIC = os.path.join(HERE, "tone-rubric.md")
 # as the target. A missing folder is an error, never a silent rubric-only verdict.
 DEFAULT_REFERENCES = os.path.join(os.path.dirname(HERE), "references")
 MAX_REFERENCE_IMAGES = 4
+# 2026-11-28 (Andre's order): with --scenes both critics see every scene of the
+# directed piece, at desktop and phone size, and score each one. A critic's
+# overall can sit at most SCENE_SLACK above its weakest scene, so one weak later
+# scene lowers the score.
+# 2026-11-29 (Andre's order, run 20261128T225019Z): a critic that leaves out its
+# scene scores, or sends the wrong count or unreadable values, is asked once more
+# for them alone, with the same pictures (rescore_scenes). Still missing, its own
+# reported overall is the cap: a formatting omission is not a quality failure.
+# A scene a critic actually scored low still caps the score.
+SCENE_SLACK = 1.0
+MIN_SCENE_IMAGES = 2
+SCENE_REASK_ATTEMPTS = 1
 
 AXES = ["type_scale", "spacing_system", "focal_hierarchy", "restraint",
         "hero", "composition", "type_craft", "color", "stranger_test"]
@@ -209,8 +221,14 @@ def wall_budget_seconds(timeout_a, timeout_b, retries, overhead=CRITIC_OVERHEAD_
     Worst case per critic, with every retry exhausted:
 
         critic A : retries * timeout_a
+                 + timeout_a                      (one scene re-ask)
         critic B : retries * timeout_b            (grok)
                  + retries * timeout_a            (fallback, run at A's budget)
+                 + timeout_a                      (the fallback's scene re-ask)
+
+    The scene re-ask (rescore_scenes) is one attempt at the answering critic's
+    own budget. A failed grok call never reaches its re-ask, so B's worst path
+    is the fallback's.
 
     The two critics run CONCURRENTLY (see main), so the pair costs max(A, B),
     not their sum, plus `overhead`.
@@ -225,17 +243,22 @@ def wall_budget_seconds(timeout_a, timeout_b, retries, overhead=CRITIC_OVERHEAD_
     assert timeout_b > 0, "critic B budget must be positive"
     assert retries >= 1, "retries is an attempt count and must be at least 1"
     assert overhead >= 0, "overhead must not be negative"
-    a_path = retries * timeout_a
-    b_path = retries * timeout_b + retries * timeout_a
+    a_path, b_path = _critic_paths(timeout_a, timeout_b, retries)
     return int(math.ceil(max(a_path, b_path) + overhead))
+
+
+def _critic_paths(timeout_a, timeout_b, retries):
+    reask = SCENE_REASK_ATTEMPTS * timeout_a
+    return (retries * timeout_a + reask,
+            retries * timeout_b + retries * timeout_a + reask)
 
 
 def wall_budget_derivation(timeout_a, timeout_b, retries, overhead=CRITIC_OVERHEAD_SECONDS):
     """Human-readable arithmetic behind wall_budget_seconds, for stderr and logs."""
-    a_path = retries * timeout_a
-    b_path = retries * timeout_b + retries * timeout_a
-    return ("critic A worst case {r}x{ta}s = {a}s; critic B worst case {r}x{tb}s + "
-            "fallback {r}x{ta}s = {b}s; critics run concurrently so the pair costs "
+    a_path, b_path = _critic_paths(timeout_a, timeout_b, retries)
+    return ("critic A worst case {r}x{ta}s + scene re-ask {ta}s = {a}s; critic B worst "
+            "case {r}x{tb}s + fallback {r}x{ta}s + scene re-ask {ta}s = {b}s; critics "
+            "run concurrently so the pair costs "
             "max({a}, {b}) = {m}s; + {o}s overhead = {total}s".format(
                 r=retries, ta=timeout_a, tb=timeout_b, a=a_path, b=b_path,
                 m=max(a_path, b_path), o=overhead,
@@ -279,7 +302,27 @@ def load_references(ref_dir):
     return "\n\n".join(notes), images[:MAX_REFERENCE_IMAGES]
 
 
-def build_user_content(rubric, desktop, mobile, tone_rubric=None, references=None):
+def scene_images(scene_dir):
+    """[(scene number, kind, path)] from a capture_references.py scenes folder,
+    desktop-N.jpg and mobile-N.jpg, in scene order, desktop before phone. Raises
+    when the folder holds fewer than MIN_SCENE_IMAGES pictures."""
+    found = []
+    for name in os.listdir(scene_dir):
+        stem, ext = os.path.splitext(name)
+        kind, _, num = stem.partition("-")
+        if ext.lower() in (".jpg", ".jpeg", ".png") and kind in ("desktop", "mobile") and num.isdigit():
+            found.append((int(num), 0 if kind == "desktop" else 1, kind, os.path.join(scene_dir, name)))
+    found.sort()
+    if len(found) < MIN_SCENE_IMAGES:
+        raise ValueError(f"{scene_dir} holds {len(found)} scene pictures, need at least {MIN_SCENE_IMAGES}")
+    return [(n, kind, path) for n, _, kind, path in found]
+
+
+def scene_count(scenes):
+    return len({n for n, _, _ in scenes}) if scenes else 0
+
+
+def build_user_content(rubric, desktop, mobile, tone_rubric=None, references=None, scenes=None):
     tone_text = ""
     if tone_rubric is not None:
         tone_text = (
@@ -311,6 +354,23 @@ def build_user_content(rubric, desktop, mobile, tone_rubric=None, references=Non
     if mobile and os.path.isfile(mobile):
         parts.append({"type": "text", "text": "MOBILE render follows:"})
         parts.append({"type": "image_url", "image_url": {"url": b64_data_url(mobile)}})
+    if scenes:
+        n = scene_count(scenes)
+        parts.append({"type": "text", "text": (
+            f"\n===== EVERY SCENE ({n} scenes) =====\nThe home page is a directed piece "
+            "that plays as a run of scenes. The renders above are only its opening. The "
+            "pictures below are every scene, in the order a visitor sees them, each at "
+            "desktop and phone size. Score the WHOLE set: the page is only as good as its "
+            "weakest scene. Look hard at the later scenes and at the phone pictures: "
+            "clipped or cut-off elements, text running off screen, overlapping text and "
+            "stray line fragments are craft failures. ALSO return `scene_scores`: a list "
+            f"of exactly {n} numbers 0-10, one per scene in order, and `weakest_scene`: "
+            "the 1-based number of the weakest scene. Name the weakest scene's flaws in "
+            "findings. Your `overall` may be at most "
+            f"{SCENE_SLACK:g} above your weakest scene score.")})
+        for num, kind, path in scenes:
+            parts.append({"type": "text", "text": f"SCENE {num} of {n}, {kind}:"})
+            parts.append({"type": "image_url", "image_url": {"url": b64_data_url(path)}})
     if references is not None:
         notes, images = references
         parts.append({"type": "text", "text": (
@@ -325,11 +385,14 @@ def build_user_content(rubric, desktop, mobile, tone_rubric=None, references=Non
     return parts
 
 
-def call_proxy(url, model, system, user_content, timeout, retries):
+def call_proxy(url, model, system, user_content, timeout, retries, follow=None):
+    """One critic call. `follow` appends turns after the first user turn: the
+    critic's own first answer and a follow-up question, so a re-ask sends the
+    same pictures to the same model."""
     payload = json.dumps({
         "model": model,
         "messages": [{"role": "system", "content": system},
-                     {"role": "user", "content": user_content}],
+                     {"role": "user", "content": user_content}] + list(follow or []),
         "temperature": 0.2,
     }).encode("utf-8")
     last = None
@@ -373,10 +436,79 @@ def extract_json(text):
     raise ValueError("unbalanced JSON in model output")
 
 
-def normalize(v, tone=False):
+def scene_scores(v, scenes):
+    """The critic's per-scene scores when usable: a list of exactly `scenes`
+    finite numbers, each clamped to 0-10. Anything else (missing, the wrong
+    count, a value that is not a number) is None: unusable, never a 0."""
+    assert scenes > 0, "scene scores need at least one scene"
+    raw = v.get("scene_scores") if isinstance(v, dict) else v
+    if not isinstance(raw, list) or len(raw) != scenes:
+        return None
+    out = []
+    for x in raw:
+        if isinstance(x, bool) or not isinstance(x, (int, float, str)):
+            return None
+        try:
+            f = float(x)
+        except ValueError:
+            return None
+        if not math.isfinite(f):
+            return None
+        out.append(max(0.0, min(10.0, f)))
+    return out
+
+
+def scene_reask_prompt(scenes):
+    assert scenes > 0, "a scene re-ask needs at least one scene"
+    return (f"Your answer above has no usable `scene_scores`. Using the same pictures, "
+            f"return ONLY a JSON object {{\"scene_scores\": [...]}} with exactly {scenes} "
+            "numbers 0-10, one per scene in the order shown. Do not change your other "
+            "scores. JSON only, no prose, no code fences.")
+
+
+def rescore_scenes(v, scenes, ask, critic, candidate, log=None):
+    """Make sure a critic's verdict carries usable scene scores before it is
+    normalized. Scores present: kept as given. Missing, the wrong count or
+    unreadable: `ask(prompt)` asks that same critic once more for the per-scene
+    scores only and returns its raw text. Still missing: scene_scores is None, so
+    normalize caps with the critic's own reported overall instead of zero, and one
+    plain line names the critic and the candidate. Returns a new dict."""
+    assert isinstance(v, dict), "rescore_scenes needs a parsed critic answer"
+    assert scenes > 0, "rescore_scenes needs at least one scene"
+    assert callable(ask), "rescore_scenes needs a way to ask the critic again"
+    log = log if log is not None else sys.stderr
+    first = scene_scores(v, scenes)
+    if first is not None:
+        return dict(v, scene_scores=first, scene_scores_source="first_answer")
+    why = ""
+    second = None
+    for _ in range(SCENE_REASK_ATTEMPTS):
+        try:
+            second = scene_scores(extract_json(ask(scene_reask_prompt(scenes))), scenes)
+        except Exception as e:  # noqa: BLE001 — a failed re-ask is still "missing"
+            why = f" ({str(e)[:160]})"
+        if second is not None:
+            return dict(v, scene_scores=second, scene_scores_source="second_ask")
+    line = (f"craft-judge: critic {critic} gave no usable scene scores for {candidate}, "
+            f"even when asked again{why}; its own overall {v.get('overall')} is the cap")
+    print(line, file=log, flush=True)
+    # The fan-out discards the judge's stderr; the line also rides in the verdict file.
+    return dict(v, scene_scores=None, scene_scores_source="missing", scene_scores_note=line)
+
+
+def normalize(v, tone=False, scenes=0):
     axes = {a: float(v.get("axes", {}).get(a, 0) or 0) for a in AXES}
     overall = v.get("overall")
     overall = float(overall) if overall is not None else round(sum(axes.values()) / len(axes), 2)
+    per_scene = None
+    if scenes:
+        # Usable scores cap the overall at the weakest scene plus SCENE_SLACK.
+        # None (still missing after rescore_scenes) caps with the critic's own
+        # reported overall, which is the overall itself.
+        per_scene = scene_scores(v, scenes)
+        reported = overall
+        if per_scene is not None:
+            overall = round(min(overall, min(per_scene) + SCENE_SLACK), 2)
     if tone:
         # Added after overall is derived, so a missing overall never averages tone
         # in. A missing tone normalizes to 0: an unscored axis is not a pass.
@@ -388,13 +520,29 @@ def normalize(v, tone=False):
         "findings": [str(x) for x in (v.get("findings") or [])],
         "what_works": [str(x) for x in (v.get("what_works") or [])],
         "reasoning": str(v.get("reasoning", "")),
+        **({"scene_scores": per_scene,
+            "weakest_scene": per_scene.index(min(per_scene)) + 1 if per_scene else None,
+            "scene_scores_source": v.get("scene_scores_source",
+                                         "first_answer" if per_scene is not None else "missing"),
+            "overall_reported": reported} if scenes else {}),
+        **({"scene_scores_note": str(v["scene_scores_note"])} if v.get("scene_scores_note") else {}),
     }
 
 
-def judge_one(url, model, content, timeout, retries, tone=False):
-    """Run a single critic; returns a normalized verdict or raises."""
-    return normalize(extract_json(call_proxy(url, model, SYSTEM, content, timeout, retries)),
-                     tone=tone)
+def judge_one(url, model, content, timeout, retries, tone=False, scenes=0,
+              critic=None, candidate="this candidate", call=None):
+    """Run a single critic; returns a normalized verdict or raises. With scenes,
+    a missing scene score list is asked for once more (rescore_scenes)."""
+    call = call or call_proxy
+    first_text = call(url, model, SYSTEM, content, timeout, retries)
+    v = extract_json(first_text)
+    if scenes:
+        def ask(prompt):
+            follow = [{"role": "assistant", "content": first_text},
+                      {"role": "user", "content": [{"type": "text", "text": prompt}]}]
+            return call(url, model, SYSTEM, content, timeout, SCENE_REASK_ATTEMPTS, follow=follow)
+        v = rescore_scenes(v, scenes, ask, f"{critic or model} ({model})" if critic else model, candidate)
+    return normalize(v, tone=tone, scenes=scenes)
 
 
 def combined_score(v):
@@ -486,7 +634,12 @@ def build_parser():
     ap.add_argument("--print-wall-budget", action="store_true",
                     help="print the required wall bound (integer seconds) to "
                          "stdout, the arithmetic to stderr, and exit")
+    ap.add_argument("--scenes", default=None,
+                    help="folder of scene pictures (desktop-N.jpg, mobile-N.jpg): every scene is judged")
     ap.add_argument("--json-out")
+    ap.add_argument("--candidate", default=None,
+                    help="the candidate's name in log lines; default from --json-out "
+                         "(judge-cand2.json reads as cand2)")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--tone", action="store_true",
                     help="also score the tone axis (see --tone-rubric); reported per "
@@ -495,6 +648,17 @@ def build_parser():
     ap.add_argument("--references", default=DEFAULT_REFERENCES,
                     help="references folder sent to both critics as the target")
     return ap
+
+
+def candidate_label(args):
+    """The candidate named in log lines: --candidate, else the --json-out file
+    name without its judge- prefix, else the desktop picture's folder."""
+    if args.candidate:
+        return args.candidate
+    if args.json_out:
+        stem = os.path.splitext(os.path.basename(args.json_out))[0]
+        return stem[len("judge-"):] if stem.startswith("judge-") and len(stem) > 6 else stem
+    return os.path.basename(os.path.dirname(os.path.abspath(args.desktop or "."))) or "this candidate"
 
 
 def main():
@@ -551,7 +715,15 @@ def main():
         references = load_references(args.references)
     except (OSError, ValueError) as e:
         emit({"verdict": "ERROR", "is_slop": True, "error": f"references unreadable: {e}"}, 2)
-    content = build_user_content(rubric, args.desktop, args.mobile, tone_rubric, references)
+    scenes = None
+    if args.scenes is not None:
+        try:
+            scenes = scene_images(args.scenes)
+        except (OSError, ValueError) as e:
+            emit({"verdict": "ERROR", "is_slop": True, "error": f"scene pictures unreadable: {e}"}, 2)
+    n_scenes = scene_count(scenes)
+    candidate = candidate_label(args)
+    content = build_user_content(rubric, args.desktop, args.mobile, tone_rubric, references, scenes)
 
     # Resolve every critic against the proxy's LIVE model list before spending a
     # single call. A retired id used to surface as an exception inside the critic
@@ -621,7 +793,7 @@ def main():
     # Critic A — no fallback; if it cannot be obtained, we cannot verify craft.
     def run_critic_a():
         return judge_one(args.url, args.critic_a, content, args.timeout_a, args.retries,
-                         tone=args.tone)
+                         tone=args.tone, scenes=n_scenes, critic="A", candidate=candidate)
 
     # Critic B — grok; fall back to another family ONLY if grok is slow/flaky.
     # The fallback runs INSIDE this worker so the pair stays bounded by one path.
@@ -631,7 +803,7 @@ def main():
     def run_critic_b():
         try:
             v = judge_one(args.url, args.critic_b, content, args.timeout_b, args.retries,
-                          tone=args.tone)
+                          tone=args.tone, scenes=n_scenes, critic="B", candidate=candidate)
             return v, args.critic_b, None
         except Exception as e_b:  # noqa: BLE001
             if not args.critic_b_fallback:
@@ -639,7 +811,8 @@ def main():
                                    "no live fallback model to try") from e_b
             try:
                 v = judge_one(args.url, args.critic_b_fallback, content,
-                              args.timeout_a, args.retries, tone=args.tone)
+                              args.timeout_a, args.retries, tone=args.tone, scenes=n_scenes,
+                              critic="B", candidate=candidate)
                 return v, args.critic_b_fallback, f"{args.critic_b} ({e_b})"
             except Exception as e_fb:  # noqa: BLE001
                 raise RuntimeError(
@@ -730,6 +903,8 @@ def main():
         verdict["tone_axis"] = True
         verdict["combined_min"] = min(verdict["critics"]["A"]["combined"],
                                       verdict["critics"]["B"]["combined"])
+    if n_scenes:
+        verdict["scenes_judged"] = n_scenes
     if critic_b_degraded:
         # A verdict reached without the designed second family is still a verdict,
         # but it must never read as the designed configuration having passed.

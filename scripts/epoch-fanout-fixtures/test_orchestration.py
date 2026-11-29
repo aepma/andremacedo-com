@@ -27,6 +27,16 @@ Cases:
   6. None: recorded, nothing to install.
   7. runner.sh: the weekly block deploys nothing on exit 4, and the daily pulse
      calls site_pick.py daily.
+  8. Andre's direction (2026-11-28): a marked brief puts the direction above the
+     fan-out guidance in every prompt, drops "clearly different", closes the
+     offer still open, is recorded in the ledger and cleared after the run; the
+     offer quotes it. A candidate whose route strip sits on the phone's edge is
+     stopped by the mobile gate's every-scene check.
+Since 2026-11-28 every passing candidate carries twelve scene pictures, the
+judge gets --scenes, and each option is its own photo (sheet-N.jpg) with its
+own Pick button; the last photo also carries None.
+PICK_TEST_GROUPS=base,judge,direction (default all) runs a subset: base is cases
+1-3 and 5-7, judge is case 4, direction is case 8.
 Fail-closed: exit 1 if ANY assertion fails.
 """
 import hashlib, importlib.util, json, os, shutil, subprocess, sys, tempfile, time
@@ -51,9 +61,13 @@ def sha(p):
     return hashlib.sha256(open(p, "rb").read()).hexdigest()
 
 
-def make_site(root, name):
+def make_site(root, name, keep_pick=False):
+    """A scratch copy of this repo. Andre's picks are dropped unless keep_pick, so
+    a case starts before any pick (the live repo holds one since 2026-11-28)."""
     site = os.path.join(root, name)
     shutil.copytree(REPO, site, symlinks=True, ignore=ep.copy_ignore(REPO))
+    if not keep_pick:
+        shutil.rmtree(os.path.join(site, "references", "picks"), ignore_errors=True)
     nm = os.path.realpath(os.path.join(REPO, "node_modules"))
     assert os.path.isdir(nm), "node_modules required for the real gates"
     os.symlink(nm, os.path.join(site, "node_modules"))
@@ -128,10 +142,30 @@ def runner_block():
     return "\n".join(src[start - 1:end + 1])
 
 
+GROUPS = set((os.environ.get("PICK_TEST_GROUPS") or "base,judge,direction").split(","))
+
+
 def main():
     root = tempfile.mkdtemp(prefix="pick-test.", dir=os.environ.get("TMPDIR"))
     print(f"scratch: {root}")
     try:
+        if "base" in GROUPS:
+            base_cases(root)
+        if "judge" in GROUPS:
+            judge_case(root)
+        if "direction" in GROUPS:
+            direction_case(root)
+    finally:
+        if os.environ.get("PICK_TEST_KEEP") != "1":
+            shutil.rmtree(root, ignore_errors=True)
+
+    failed = [n for n, ok in RESULTS if not ok]
+    print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} passed")
+    sys.exit(1 if failed else 0 if RESULTS else 1)
+
+
+def base_cases(root):
+    if True:
         # ── case 1 ──────────────────────────────────────────────────
         site = make_site(root, "site1")
         env = env_for(root, site, STUB_FAIL_GATE="2")
@@ -148,14 +182,28 @@ def main():
               [c["slot"] for c in o.get("candidates", [])] == [1, 3]
               and all(set(sp.REQUIRED) <= set(c["changes"]) for c in o["candidates"]))
         tg = lines(env["STUB_TG_LOG"])
-        check("case1: exactly one photo and one button edit", len(tg) == 2
-              and tg[0][:3] == ["file", "sendPhoto", "2040883772"] and tg[1][0] == "markup", str(tg)[:300])
-        mk = json.loads(tg[1][3]) if len(tg) == 2 else {}
-        check("case1: buttons Pick 1, Pick 2, None",
-              [b["text"] for b in mk.get("inline_keyboard", [[]])[0]] == ["Pick 1", "Pick 2", "None"])
-        check("case1: the photo is the rendered contact sheet",
-              len(tg) == 2 and tg[0][4].endswith("sheet.jpg") and os.path.getsize(tg[0][4]) > 0
-              and "Nothing changes without your pick" in tg[0][5])
+        check("case1: one photo per option, each followed by its buttons", len(tg) == 4
+              and [t[0] for t in tg] == ["file", "markup", "file", "markup"]
+              and all(t[:3] == ["file", "sendPhoto", "2040883772"] for t in tg[0::2]), str(tg)[:300])
+        mks = [json.loads(t[3]) for t in tg[1::2]] if len(tg) == 4 else [{}, {}]
+        check("case1: option 1 has Pick 1; the last option has Pick 2 and None",
+              [[b["text"] for b in m.get("inline_keyboard", [[]])[0]] for m in mks] == [["Pick 1"], ["Pick 2", "None"]])
+        check("case1: each photo is that option's rendered sheet of every scene",
+              len(tg) == 4 and tg[0][4].endswith("sheet-1.jpg") and tg[2][4].endswith("sheet-2.jpg")
+              and all(os.path.getsize(t[4]) > 0 for t in tg[0::2])
+              and "Version 1:" in tg[0][5] and "Version 2:" in tg[2][5]
+              and "Nothing changes without your pick" in tg[2][5])
+        check("case1: every offered option keeps twelve scene pictures",
+              all(len(c.get("scenes") or []) == 12 for c in o.get("candidates", [])) and all(
+                  os.path.getsize(os.path.join(sp.offer_dir(o["run_id"]), f"cand{c['slot']}", "scenes", n)) > 0
+                  for c in o.get("candidates", []) for n in c.get("scenes") or []))
+        led1 = lines(os.path.join(site, "state", ep.LEDGER))
+        c1 = {c["slot"]: c for c in (led1[-1].get("candidates") or [])} if led1 else {}
+        check("case1: passing candidates were judged on every scene",
+              all(c1.get(s, {}).get("scene_pictures") == 12 and (c1[s].get("scores") or {}).get("scenes_judged") == 6
+                  for s in (1, 3)), str(c1.get(1, {}).get("scores"))[:200])
+        check("case1: every prompt says every scene is checked",
+              all(t.get("saw_every_scene") for t in lines(env["STUB_TRACE"])))
         check("case1: site untouched", sha(os.path.join(site, "index.html")) == idx_before
               and not os.path.exists(os.path.join(site, "state", "generation-meta.json")))
         check("case1: tokens of all three sessions counted", tokens(site) - tok_before == 330,
@@ -181,7 +229,7 @@ def main():
         rc2, log2 = run_fanout(root, site, env, os.path.join(root, "out2.jsonl"))
         check("case2: open offer -> exit 4, nothing built, nothing sent",
               rc2 == 4 and "still waits" in log2 and len(lines(env["STUB_TRACE"])) == 3
-              and len(lines(env["STUB_TG_LOG"])) == 2, log2[-300:])
+              and len(lines(env["STUB_TG_LOG"])) == 4, log2[-300:])
 
         # ── case 3 ──────────────────────────────────────────────────
         queued, edits = [], []
@@ -209,6 +257,11 @@ def main():
         check("case3: offer reads installed, no session ran", sp.read_offer(o["run_id"])["status"] == "installed"
               and len(lines(env["STUB_TRACE"])) == 3)
 
+        case5to7(root, site, o)
+
+
+def judge_case(root):
+    if True:
         # ── case 4 ──────────────────────────────────────────────────
         site4 = make_site(root, "site4")
         env4 = env_for(root, site4, STUB_FAIL_GATE="1", STUB_JUDGE_SLOP="2", STUB_JUDGE_ERROR="3")
@@ -222,6 +275,10 @@ def main():
         check("case4: SLOP and critic error both fail at craft_judge",
               all(any(g["name"] == "craft_judge" and not g["passed"] for g in c4[s]["gates"]) for s in (2, 3)))
 
+
+
+def case5to7(root, site, o):
+    if True:
         # ── case 5 ──────────────────────────────────────────────────
         def clone_offer(src, new_id):
             shutil.copytree(sp.offer_dir(src), sp.offer_dir(new_id))
@@ -234,7 +291,7 @@ def main():
         edits5 = []
         sp.daily(now=time.time() + 49 * 3600, queue=lambda: None, edit=lambda m, k: edits5.append(k))
         check("case5: daily pass expires the unanswered offer and drops its buttons",
-              sp.read_offer(o5["run_id"])["status"] == "expired" and edits5 == [{"inline_keyboard": []}])
+              sp.read_offer(o5["run_id"])["status"] == "expired" and edits5 == [{"inline_keyboard": []}] * 2)
         late = sp.tap(o5["run_id"], "1", site=site, queue=lambda: None, edit=lambda m, k: None)
         check("case5: a late tap changes nothing", "closed" in late and sp.pending_pick() is None, late)
 
@@ -265,12 +322,57 @@ def main():
               and "ERR:" not in p.stdout, (p.stdout + p.stderr)[-400:])
         daily = open(os.path.join(SCRIPTS, "runner.sh")).read().split('if [ "$PULSE_TYPE" = "daily" ]; then', 1)[1].split("\nfi\n", 1)[0]
         check("case7: the daily pulse runs site_pick.py daily", 'site_pick.py" daily' in daily)
-    finally:
-        shutil.rmtree(root, ignore_errors=True)
 
-    failed = [n for n, ok in RESULTS if not ok]
-    print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} passed")
-    sys.exit(1 if failed else 0)
+
+def direction_case(root):
+    # ── case 8 ──────────────────────────────────────────────────────
+    site = make_site(root, "site8", keep_pick=True)
+    if ep.first_pick(site) is None:   # a repo with no pick yet: give the copy one
+        pdir = os.path.join(site, "references", "picks")
+        os.makedirs(pdir, exist_ok=True)
+        with open(os.path.join(pdir, "picks.jsonl"), "w") as f:
+            f.write(json.dumps({"run_id": "20261127T231744Z", "slot": 3}) + "\n")
+    env = env_for(root, site, STUB_FAIL_GATE="1", STUB_KEEP_EDGE="2")
+    sp.PICKS = env["ANDREMACEDO_PICKS_ROOT"]
+    check("case8: the copied site holds a pick, so this is not a fresh start", ep.first_pick(site) is not None)
+    # An offer still open from an earlier run.
+    od = os.path.join(sp.PICKS, "20261128T000001Z")
+    os.makedirs(od)
+    json.dump({"run_id": "20261128T000001Z", "status": "offered", "expires_at": "x",
+               "expires_at_s": time.time() + 3600, "candidates": [], "choice": None,
+               "message_id": 7, "messages": [{"index": 1, "slot": 1, "message_id": 7}]},
+              open(os.path.join(od, "offer.json"), "w"))
+    words = "Keep the city walk. Try a colour other than pink."
+    with open(os.path.join(site, "data", "operator-brief.md"), "w") as f:
+        f.write("<!-- andre-direction request=20261128T150000Z-abc123 -->\n" + words + "\n")
+    rc, logtxt = run_fanout(root, site, env, os.path.join(root, "out8.jsonl"))
+    check("case8: exit 4, nothing deploys", rc == 4, logtxt[-600:])
+    trace = lines(env["STUB_TRACE"])
+    check("case8: every prompt carries the direction above the fan-out guidance",
+          len(trace) == 3 and all(t["saw_direction"] and t["direction_above"] for t in trace), str(trace)[:300])
+    check("case8: no prompt asks for a clearly different version",
+          len(trace) == 3 and not any(t["saw_clearly_different"] or t["saw_fresh"] for t in trace))
+    led = lines(os.path.join(site, "state", ep.LEDGER))
+    check("case8: the direction is recorded with the run (started and finished)",
+          len(led) == 2 and led[0].get("direction") == words and led[1].get("direction") == words
+          and led[0].get("direction_request") == "20261128T150000Z-abc123")
+    check("case8: the direction is cleared after the run, into state/directions",
+          not os.path.exists(os.path.join(site, "data", "operator-brief.md"))
+          and os.listdir(os.path.join(site, "state", "directions")) == [
+              led[0]["run_id"] + "-20261128T150000Z-abc123.md"])
+    old = sp.read_offer("20261128T000001Z")
+    check("case8: the offer still open was closed by the direction run",
+          old["status"] == "expired" and old.get("superseded_by") == led[0]["run_id"])
+    c8 = {c["slot"]: c for c in led[1].get("candidates") or []}
+    g2 = next((g for g in c8.get(2, {}).get("gates", []) if not g["passed"]), {})
+    check("case8: the candidate with its route strip on the phone's edge is stopped by the mobile gate",
+          g2.get("name") == "mobile_gate", str(g2)[:300])
+    new = [x for x in sp.offers() if x["run_id"] == led[0]["run_id"]]
+    tg = lines(env["STUB_TG_LOG"])
+    photos = [t for t in tg if t[0] == "file"]
+    check("case8: candidate 3 is offered, and its photo quotes the direction",
+          len(new) == 1 and [c["slot"] for c in new[0]["candidates"]] == [3]
+          and new[0].get("direction") == words and len(photos) == 1 and words in photos[0][5], str(tg)[:300])
 
 
 if __name__ == "__main__":

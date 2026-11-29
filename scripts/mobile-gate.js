@@ -7,6 +7,8 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
+// 2026-11-28 (Andre's order): every scene of a directed piece is checked, not only the opening screen.
+const scenes = require('./scene-steps.js');
 
 const INDEX_PATH = path.resolve(
   process.argv[2] || path.join(process.env.HOME, 'andremacedo.com/index.html')
@@ -270,6 +272,19 @@ async function runGate() {
       passed: mastheadPassed,
       details: mastheadDetails,
     });
+
+    // CHECK 4b - SCENE_TEXT (2026-11-28): step through every scene the way a
+    // visitor does and fail on clipped, overlapping or off-screen text in any of
+    // them. Runs on its own page so the checks above and below see scene 1.
+    const scenePage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    try {
+      try {
+        await scenePage.goto(fileUrl, { waitUntil: 'load', timeout: 15000 });
+      } catch (_) {}
+      checks.push(scenes.sceneCheck('phone', await scenes.auditScenes(scenePage, { width: 390, height: 844 })));
+    } finally {
+      await scenePage.close();
+    }
 
     // CHECK 5 - MOBILE_INTERACTIVITY
     // INV-5 (amended 2026-09-07): the instrument scaffold is required only on a

@@ -30,6 +30,14 @@ The flow, end to end:
      detached `queue-when-idle` waiter once the daily runner has exited: the
      run queue and its launcher refuse a run while any runner.sh is alive.
 
+Every scene (Andre's order of 2026-11-28). Each option arrives as its own photo:
+one contact sheet of every scene of that version, desktop scenes on top and phone
+scenes below, with its own Pick button; the last photo also carries None. The
+same one-tap pick, now on the message that shows the version. A run asked for
+with a direction (`run --direction TEXT`, or the direction field of a site-run
+request) quotes it at the top of the first photo. A direction run closes any
+offer still open (supersede): Andre has asked for a new rebuild.
+
 Statuses: offered, held (the gate did not deliver it), picked, declined,
 expired, installed. Exit codes: 0 ok; 3 nothing to install; 64 usage; 70 a
 failed invariant. Python 3.9+. Loads no secrets: Telegram sends go through
@@ -150,58 +158,77 @@ def keep_candidate(site, run_id, c):
         check(rel in changes, f"candidate {c['slot']} did not write {rel}")
     for kind, src in zip(("desktop", "mobile"), c["shots"]):
         shutil.copy2(src, os.path.join(cdir, f"{kind}.jpg"))
+    scenes = list(c["shots"][2]) if len(c["shots"]) > 2 else []
+    check(scenes, f"candidate {c['slot']} has no scene pictures")
+    os.makedirs(os.path.join(cdir, "scenes"))
+    for src in scenes:
+        shutil.copy2(src, os.path.join(cdir, "scenes", os.path.basename(src)))
     with open(os.path.join(cdir, "result.json"), "w", encoding="utf-8") as f:
         json.dump(c["result_event"], f)
     scores = c.get("scores") or {}
     return {"slot": c["slot"], "topic": c.get("topic"), "visual_strategy": c.get("visual_strategy"),
             "summary": c.get("summary"), "changes": changes, "deleted": deleted,
-            "craft_min": scores.get("craft_min")}
+            "craft_min": scores.get("craft_min"), "scenes": sorted(os.path.basename(p) for p in scenes)}
 
 
-def sheet_html(offer):
-    cols = []
-    for i, c in enumerate(offer["candidates"], start=1):
-        d = f"cand{c['slot']}"
-        cols.append(
-            f'<div class="col"><div class="n">{i}</div>'
-            f'<div class="d"><img src="{d}/desktop.jpg"></div>'
-            f'<div class="m"><img src="{d}/mobile.jpg"></div></div>')
+def scene_names(entry, kind):
+    """The candidate's scene pictures of one kind, in scene order."""
+    names = [n for n in entry.get("scenes") or [] if n.startswith(kind + "-")]
+    return sorted(names, key=lambda n: int(n.rsplit("-", 1)[1].split(".")[0]))
+
+
+def sheet_html(offer, i):
+    """One option's contact sheet: every desktop scene on top, every phone scene below."""
+    c = offer["candidates"][i - 1]
+    d = f"cand{c['slot']}/scenes"
+    desk = "".join(f'<figure><img src="{d}/{n}"><figcaption>Scene {k}</figcaption></figure>'
+                   for k, n in enumerate(scene_names(c, "desktop"), start=1))
+    mob = "".join(f'<figure class=m><img src="{d}/{n}"><figcaption>{k}</figcaption></figure>'
+                  for k, n in enumerate(scene_names(c, "mobile"), start=1))
     return ("<!doctype html><meta charset=utf-8><style>"
-            "body{margin:0;background:#111;font:600 40px/1 Helvetica,Arial,sans-serif;color:#fff}"
-            ".row{display:flex;gap:24px;padding:24px}.col{flex:1;display:flex;flex-direction:column;gap:16px}"
-            ".n{font-size:56px}.d{height:520px;overflow:hidden;border-radius:8px}"
-            ".m{height:640px;width:300px;overflow:hidden;border-radius:8px}"
-            "img{width:100%;display:block}</style><div class=row>" + "".join(cols) + "</div>")
+            "body{margin:0;background:#111;font:600 28px/1 Helvetica,Arial,sans-serif;color:#fff;padding:24px}"
+            "h1{margin:0 0 20px;font-size:56px}.g{display:grid;gap:16px;margin-bottom:28px}"
+            ".d{grid-template-columns:repeat(3,1fr)}.p{grid-template-columns:repeat(6,1fr)}"
+            "figure{margin:0}img{width:100%;display:block;border-radius:6px}"
+            "figcaption{margin-top:6px;font-size:22px;color:#bbb}"
+            f"</style><h1>Version {i}</h1><div class='g d'>{desk}</div><div class='g p'>{mob}</div>")
 
 
-def render_sheet(offer):
+def render_sheet(offer, i):
     od = offer_dir(offer["run_id"])
-    html = os.path.join(od, "sheet.html")
+    html = os.path.join(od, f"sheet-{i}.html")
     with open(html, "w", encoding="utf-8") as f:
-        f.write(sheet_html(offer))
-    out = os.path.join(od, "sheet.jpg")
+        f.write(sheet_html(offer, i))
+    out = os.path.join(od, f"sheet-{i}.jpg")
     cp = subprocess.run(["bash", SHEET_RENDER, html, out], capture_output=True, text=True, timeout=180)
-    check(cp.returncode == 0 and os.path.getsize(out) > 0,
-          f"contact sheet render failed (exit {cp.returncode}): {cp.stderr.strip()[-200:]}")
+    check(cp.returncode == 0 and os.path.isfile(out) and os.path.getsize(out) > 0,
+          f"contact sheet {i} render failed (exit {cp.returncode}): {cp.stderr.strip()[-200:]}")
     return out
 
 
-def caption(offer):
+def caption(offer, i):
+    """The words under option i's photo. The first carries the heading, the last the close."""
     n = len(offer["candidates"])
-    head = ("Three new versions of andremacedo.com are ready." if n == 3 else
-            f"{n} new version{'s' if n != 1 else ''} of andremacedo.com passed the checks.")
-    lines = [head, "Each shows the desktop page on top and the phone page below.", ""]
-    for i, c in enumerate(offer["candidates"], start=1):
-        lines.append(f"{i}. {(c.get('summary') or c.get('topic') or 'untitled')[:150]}")
-    lines += ["", "Tap a number to put that version live, or None to keep today's page. "
-              f"Nothing changes without your pick. This stays open for {OFFER_HOURS} hours."]
+    c = offer["candidates"][i - 1]
+    lines = []
+    if i == 1:
+        head = ("Three new versions of andremacedo.com are ready." if n == 3 else
+                f"{n} new version{'s' if n != 1 else ''} of andremacedo.com passed the checks.")
+        if offer.get("direction"):
+            head += f" They follow your direction: \u201c{offer['direction'][:200]}\u201d"
+        lines += [head, "Each version comes as one picture: every scene on a computer on top, "
+                  "every scene on a phone below.", ""]
+    lines.append(f"Version {i}: {(c.get('summary') or c.get('topic') or 'untitled')[:300]}")
+    if i == n:
+        lines += ["", "Tap Pick under the version you want live, or None to keep today's page. "
+                  f"Nothing changes without your pick. This stays open for {OFFER_HOURS} hours."]
     return "\n".join(lines)[:1020]
 
 
-def markup(offer):
-    row = [{"text": f"Pick {i}", "callback_data": f"/sitepick {offer['run_id']} {i}"}
-           for i in range(1, len(offer["candidates"]) + 1)]
-    row.append({"text": "None", "callback_data": f"/sitepick {offer['run_id']} none"})
+def markup(offer, i):
+    row = [{"text": f"Pick {i}", "callback_data": f"/sitepick {offer['run_id']} {i}"}]
+    if i == len(offer["candidates"]):
+        row.append({"text": "None", "callback_data": f"/sitepick {offer['run_id']} none"})
     for b in row:
         check(len(b["callback_data"].encode()) <= 64, "callback data too long")
     return {"inline_keyboard": [row]}
@@ -218,14 +245,14 @@ def tg_json(stdout):
     return {}
 
 
-def telegram_photo(offer, sheet):
+def telegram_photo(offer, sheet, text, i):
     env = dict(os.environ, TG_INTERVENTION_PRODUCER=PRODUCER, TG_INTERVENTION_KIND="requested",
                TG_INTERVENTION_REQUEST_REF=REQUEST_REF,
-               TG_INTERVENTION_SUBJECT="andremacedo-site-pick-" + offer["run_id"].lower(),
+               TG_INTERVENTION_SUBJECT=f"andremacedo-site-pick-{offer['run_id'].lower()}-v{i}",
                TG_INTERVENTION_EVIDENCE=os.path.join(offer_dir(offer["run_id"]), "offer.json"),
-               TELEGRAM_SEND_HISTORY_TEXT=caption(offer))
+               TELEGRAM_SEND_HISTORY_TEXT=text)
     cp = subprocess.run(["/bin/bash", TG_SEND, "file", "sendPhoto", OWNER_CHAT, "photo", sheet,
-                         caption(offer)], capture_output=True, text=True, timeout=120, env=env)
+                         text], capture_output=True, text=True, timeout=120, env=env)
     resp = tg_json(cp.stdout)
     if resp.get("ok") is True:
         return {"status": "offered", "message_id": (resp.get("result") or {}).get("message_id")}
@@ -238,8 +265,14 @@ def telegram_markup(message_id, mk):
     return cp.returncode == 0
 
 
-def offer(site, run_id, cands, send_photo=None, send_markup=None):
-    """Keep every passing candidate, then send the one pick message. Returns the offer."""
+def message_ids(o):
+    """Every delivered message of an offer (older offers kept one message_id)."""
+    ids = [m["message_id"] for m in o.get("messages") or [] if m.get("message_id")]
+    return ids or ([o["message_id"]] if o.get("message_id") else [])
+
+
+def offer(site, run_id, cands, send_photo=None, send_markup=None, direction=None):
+    """Keep every passing candidate, then send one photo per option. Returns the offer."""
     check(cands, "offer needs at least one passing candidate")
     check(len(cands) <= 3, "at most three candidates per offer")
     os.makedirs(offer_dir(run_id))
@@ -247,18 +280,40 @@ def offer(site, run_id, cands, send_photo=None, send_markup=None):
     now = time.time()
     o = {"run_id": run_id, "created_at": iso(now), "expires_at": iso(now + OFFER_HOURS * 3600),
          "expires_at_s": now + OFFER_HOURS * 3600, "status": "building", "candidates": entries,
-         "choice": None, "message_id": None}
+         "choice": None, "message_id": None, "messages": [], "direction": direction}
     write_offer(o)
-    sheet = render_sheet(o)
-    sent = (send_photo or telegram_photo)(o, sheet)
-    o["status"] = sent["status"]
-    o["message_id"] = sent.get("message_id")
-    o["send_detail"] = sent.get("detail")
-    if o["status"] == "offered":
-        check(o["message_id"], "delivered pick message has no message id")
-        o["buttons"] = bool((send_markup or telegram_markup)(o["message_id"], markup(o)))
+    sheets = [render_sheet(o, i) for i in range(1, len(entries) + 1)]
+    held = []
+    for i, sheet in enumerate(sheets, start=1):
+        sent = (send_photo or telegram_photo)(o, sheet, caption(o, i), i)
+        if sent["status"] != "offered":
+            held.append(f"version {i}: {sent.get('detail')}")
+            continue
+        check(sent.get("message_id"), f"delivered pick message {i} has no message id")
+        o["messages"].append({"index": i, "slot": entries[i - 1]["slot"], "message_id": sent["message_id"],
+                              "buttons": bool((send_markup or telegram_markup)(sent["message_id"], markup(o, i)))})
+    o["status"] = "offered" if o["messages"] else "held"
+    o["message_id"] = o["messages"][-1]["message_id"] if o["messages"] else None
+    o["buttons"] = bool(o["messages"]) and all(m["buttons"] for m in o["messages"])
+    o["send_detail"] = "; ".join(held) or None
     write_offer(o)
-    log(f"offer {run_id}: {len(entries)} candidate(s), status {o['status']}, buttons {o.get('buttons')}")
+    log(f"offer {run_id}: {len(entries)} candidate(s), {len(o['messages'])} photo(s) delivered, "
+        f"status {o['status']}, buttons {o['buttons']}" + (f", held: {o['send_detail']}" if held else ""))
+    return o
+
+
+def supersede(run_id, by_run, now=None, edit=None):
+    """A direction run closes the offer still open: its buttons go, a late tap changes nothing."""
+    now = time.time() if now is None else now
+    with locked():
+        o = read_offer(run_id)
+        if o["status"] != "offered":
+            return o
+        o.update(status="expired", expired_at=iso(now), superseded_by=by_run)
+        write_offer(o)
+        for mid in message_ids(o):
+            (edit or telegram_markup)(mid, {"inline_keyboard": []})
+    log(f"offer {run_id} closed by direction run {by_run}")
     return o
 
 
@@ -279,8 +334,9 @@ def save_reference(site, o, entry):
                             "summary": entry.get("summary"), **names}, ensure_ascii=False) + "\n")
 
 
-def queue_site_run():
-    """One run through the Creative run queue. Returns None, or why it waits."""
+def queue_site_run(direction=None):
+    """One run through the Creative run queue. Returns None, or why it waits.
+    A direction rides on the request; the site run hands it to the fan-out."""
     sys.path.insert(0, os.path.join(TELOS, "scripts", "lib"))
     import agents_run
 
@@ -289,7 +345,10 @@ def queue_site_run():
             super().__init__(msg)
 
     try:
-        agents_run.start_site_run(Refused, Refused)
+        if direction is None:
+            agents_run.start_site_run(Refused, Refused)
+        else:
+            agents_run.start_site_run(Refused, Refused, direction=direction)
     except Refused as e:
         return str(e)
     return None
@@ -311,20 +370,22 @@ def tap(run_id, choice, site=SITE, now=None, queue=queue_site_run, edit=telegram
             if o["status"] != "expired":
                 o["status"] = "expired"
                 write_offer(o)
+            if o.get("superseded_by"):
+                return "This choice closed when you asked for a new rebuild. Nothing changed."
             return f"This choice closed after {OFFER_HOURS} hours. The live page stayed as it is."
         if choice == "none":
             o.update(status="declined", choice="none", answered_at=iso(now))
             write_offer(o)
-            if o.get("message_id"):
-                edit(o["message_id"], {"inline_keyboard": [[{"text": "None chosen", "callback_data": "/sitepick done"}]]})
+            for mid in message_ids(o):
+                edit(mid, {"inline_keyboard": [[{"text": "None chosen", "callback_data": "/sitepick done"}]]})
             return "Kept the live page as it is. The next run starts from it."
         check(choice.isdigit() and 1 <= int(choice) <= len(o["candidates"]), f"no version {choice}")
         entry = o["candidates"][int(choice) - 1]
         o.update(status="picked", choice=int(choice), slot=entry["slot"], picked_at=iso(now))
         write_offer(o)
         save_reference(site, o, entry)
-        if o.get("message_id"):
-            edit(o["message_id"], {"inline_keyboard": [[{"text": f"Picked {choice}", "callback_data": "/sitepick done"}]]})
+        for mid in message_ids(o):
+            edit(mid, {"inline_keyboard": [[{"text": f"Picked {choice}", "callback_data": "/sitepick done"}]]})
         waits = queue()
         o["queued"] = waits is None
         o["queue_detail"] = waits
@@ -467,8 +528,8 @@ def daily(now=None, queue=None, edit=telegram_markup):
             if o["status"] == "offered" and now >= o["expires_at_s"]:
                 o.update(status="expired", expired_at=iso(now))
                 write_offer(o)
-                if o.get("message_id"):
-                    edit(o["message_id"], {"inline_keyboard": []})
+                for mid in message_ids(o):
+                    edit(mid, {"inline_keyboard": []})
                 log(f"offer {o['run_id']} expired with no pick; the live page stays")
     if queue is not None:
         queue_due(queue)
@@ -485,6 +546,8 @@ def main(argv=None):
     sub.add_parser("daily")
     sub.add_parser("queue-when-idle")
     sub.add_parser("status")
+    r = sub.add_parser("run", help="queue one site run, optionally with Andre's direction")
+    r.add_argument("--direction", default=None)
     a = ap.parse_args(argv)
     try:
         if a.cmd == "tap":
@@ -496,6 +559,10 @@ def main(argv=None):
             return daily()
         if a.cmd == "queue-when-idle":
             return queue_when_idle()
+        if a.cmd == "run":
+            waits = queue_site_run(a.direction)
+            print(waits or ("Site run queued" + (" with your direction." if a.direction else ".")))
+            return 75 if waits else 0
         print(json.dumps([{k: o.get(k) for k in ("run_id", "status", "choice", "created_at", "expires_at")}
                           for o in offers()], indent=2))
         return 0
