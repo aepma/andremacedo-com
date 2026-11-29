@@ -286,7 +286,10 @@ async function measure(page, vp, timing, floorOnly = false) {
 
 async function runGate() {
   const target = usageTarget();
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--allow-file-access-from-files'] });
+  // --allow-file-access-from-files (2026-11-29, engine-craft-depth): this gate opens the page
+  // from a file:// URL, where Chromium refuses import() of the vendored assets/three/ module,
+  // so a 3D scene would never load here and only its fallback would be checked.
   const checks = [];
   try {
     for (const vp of VIEWPORTS) {

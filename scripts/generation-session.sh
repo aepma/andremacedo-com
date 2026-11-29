@@ -25,6 +25,14 @@ set -euo pipefail
 # Andre, 2026-09-25: Claude Opus 5.5.
 GENERATION_MODEL="claude-opus-5-5"
 
+# The generation effort, defined here beside the model (Andre, 2026-11-29: more
+# craft per option). xhigh is what every candidate already ran at: the TELOS
+# metering shim pins claude-opus-5-5 to xhigh and replaces any other caller
+# value, and all 30 sessions of 2026-10 and 2026-11 in state/metering ran xhigh
+# (effort_source policy), the longest 2,445s against epoch_fanout's 10,800s
+# per-candidate wall. Stating it here keeps the level if the fleet policy moves.
+GENERATION_EFFORT="xhigh"
+
 MODE="${1:-}"
 case "$MODE" in
   agentic|single) ;;
@@ -65,6 +73,7 @@ if [ "$MODE" = "agentic" ]; then
   # 2026-06-27 (Andre): doubled per-generation budget — dollar floor 50→100.
   CLAUDE_MAX_BUDGET_USD=100.00 exec bash "$HELPER_SCRIPT" \
     --model "$GENERATION_MODEL" \
+  --effort "$GENERATION_EFFORT" \
     --input-format stream-json --output-format stream-json \
     --verbose \
     --tools "Bash,Read,Write,Edit" \
@@ -76,6 +85,7 @@ fi
 # Event pulse keeps the single-turn blind-shot path (f328732).
 CLAUDE_MAX_BUDGET_USD=12.00 exec bash "$HELPER_SCRIPT" \
   --model "$GENERATION_MODEL" \
+  --effort "$GENERATION_EFFORT" \
   --input-format stream-json --output-format stream-json \
   --max-turns 1 --verbose \
   --tools "" \

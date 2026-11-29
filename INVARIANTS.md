@@ -61,17 +61,21 @@ site is the entire extent of self-presentation; losing it breaks the premise.
 
 **Checked by:** `check_name_visible` (static).
 
-## INV-4 — Single HTML file, no build step
+## INV-4 — One page file plus vendored libraries, no build step
 
 **Rule:** The site is a single self-contained `index.html`: a complete HTML
 document (doctype through `</html>`), no bundler/build-tool output references
 (`dist/`, `build/`, `node_modules/`, `/src/` module entrypoints), no build
-script in `package.json`.
+script in `package.json`. A library the page uses is a vendored file under
+`assets/`, imported by a path relative to the page and never from a network
+address: three.js r187 at `assets/three/` (2026-11-29). The vendored files are
+never edited.
 
-**Why:** SOUL.md constraint: "Single HTML file. No build step. No framework."
-The body must remain a single self-contained document the agent regenerates
-whole each weekly run; a build step would break the regenerate-from-intent
-contract and the verbatim frozen-substrate paste.
+**Why:** SOUL.md constraint: "One page file plus vendored libraries in assets/.
+No build step. No framework." The body must remain a single self-contained
+document the agent regenerates whole each weekly run; a build step would break
+the regenerate-from-intent contract and the verbatim frozen-substrate paste. A
+vendored library is a fixed file beside the page, not build output.
 
 **Checked by:** `check_single_file` (static).
 

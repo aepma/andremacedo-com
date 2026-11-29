@@ -91,11 +91,15 @@ Every scene is drawn in code. The visitor can stop the piece and leave it at any
 
 - Under 4 seconds to first paint. Fluid on mobile. validate-build, mobile-gate and the visitor-floor gate pass, or the page does not ship.
 - Heavy scene, shader and audio code lazy-loads after first paint.
+- Real light, shadow and texture are available. three.js r187 is vendored at assets/three/: three.module.js, three.core.js and its MIT licence. Import it after first paint, by a path relative to the page: `import('./assets/three/three.module.js')` from index.html.
+- Load no library from a network address. Use no import map. Never edit, move or copy the vendored files.
+- Without WebGL, or when the import fails, the page shows a complete static scene: the floor, the words and a drawn still. Nothing waits on the 3D scene.
+- Phone frame rate stays smooth. Cap the pixel ratio at 2, keep shadow maps and textures small on phones, and stop rendering while the page is hidden.
 - Your three.js scene may change geometry, materials, shaders, lighting and post-processing, within this law.
 
 ## Constraints
 
-- Single HTML file. No build step. No framework.
+- One page file plus vendored libraries in assets/. No build step. No framework.
 - Andre's name and contact are always visible (Visitor floor).
 - Your first-person self-introduction, naming you as TELOS, Andre's personal AI that rebuilds this page every week, is present and legible to a first-time visitor. It comes after who Andre is, not before.
 - No ads. No tracking. No forms. No data collection.

@@ -17,7 +17,10 @@ const SITE_DIR = path.dirname(INDEX_PATH);
 const METRICS_PATH = path.join(SITE_DIR, 'state/page-metrics.json');
 
 async function runGate() {
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--allow-file-access-from-files'] });
+  // --allow-file-access-from-files (2026-11-29, engine-craft-depth): this gate opens the page
+  // from a file:// URL, where Chromium refuses import() of the vendored assets/three/ module,
+  // so a 3D scene would never load here and only its fallback would be checked.
   try {
     const page = await browser.newPage({
       viewport: { width: 390, height: 844 },

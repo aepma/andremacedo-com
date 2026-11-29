@@ -46,6 +46,32 @@ PAGES_PUBLIC_LINKED_RE='(assets|experiments|archive-screenshots|data)/[A-Za-z0-9
 # A hit fails the deploy rather than publishing it.
 PAGES_PRIVATE_RE='(^|/)\.|(^|/)(state|logs|scripts|references|outputs|launchd|worker|telos|memory|archive|node_modules|backups?)/|\.(md|sh|py|jsonl|log|toml|tar|gz|tgz|zip|bak)$|\.bak[.-]|(^|/)package(-lock)?\.json$'
 
+# Vendored libraries (2026-11-29, core change engine-craft-depth): a library's
+# own files import each other by relative name (three.module.js imports
+# ./three.core.js), which the link pattern above cannot see. When a staged file
+# links one file of a vendored folder, the folder's other plain files are staged
+# with it, so a page that imports the library never ships half of it.
+PAGES_PUBLIC_VENDOR_DIRS='assets/three'
+
+# pages_public_vendor SRC DEST REL LIST: REL was just staged; when it sits in a
+# vendored folder, stage that folder's other plain files and list them in LIST.
+pages_public_vendor() {
+  local src="$1" dest="$2" rel="$3" list="$4" dir g name
+  for dir in $PAGES_PUBLIC_VENDOR_DIRS; do
+    case "$rel" in "$dir"/*) ;; *) continue ;; esac
+    [ -d "$src/$dir" ] && [ ! -L "$src/$dir" ] || { echo "pages_public_stage: $dir is not a plain folder" >&2; return 70; }
+    for g in "$src/$dir"/*; do
+      [ -f "$g" ] && [ ! -L "$g" ] || continue
+      name="${g##*/}"
+      case "$name" in .*) continue ;; esac
+      [ -e "$dest/$dir/$name" ] && continue
+      mkdir -p "$dest/$dir" && cp "$g" "$dest/$dir/$name" || return 70
+      echo "$dir/$name" >> "$list"
+    done
+  done
+  return 0
+}
+
 # pages_public_stage SRC DEST: build DEST (absent or empty) holding only the
 # public files of the site folder SRC. Exit 0 staged, 64 usage, 70 refused.
 pages_public_stage() {
@@ -95,6 +121,7 @@ pages_public_stage() {
           if [ ! -e "$dest/$f" ]; then
             mkdir -p "$dest/$(dirname "$f")" && cp "$src/$f" "$dest/$f" || return 70
             echo "$f" >> "$next"
+            pages_public_vendor "$src" "$dest" "$f" "$next" || return 70
           fi
           break
         fi
