@@ -19,6 +19,7 @@
     --white:#ffffff;
     --dim:#d6d6d6;
     --gold-lo:#b08a52; --gold:#d4a865; --gold-hi:#f4d895; --navy:#162642;
+    --ivory:#f5eedb; --copper:#b87333;
     --din:"DIN Alternate","Bahnschrift","D-DIN","Roboto","Arial",sans-serif;
     --tall:"DIN Condensed","Bahnschrift Condensed","Roboto Condensed","Arial Narrow",sans-serif;
     --sans:"Avenir Next","Avenir","Segoe UI","Roboto","Arial",sans-serif;
@@ -101,6 +102,21 @@
   .go:hover,.go:focus-visible{background:var(--ink);color:var(--bg);outline:none}
   .go svg{width:18px;height:18px}
 
+  /* Laura's window: one lit window in the street. Its hit area follows the window */
+  .lw{position:fixed;z-index:4;left:0;top:0;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:6px;background:transparent;
+    cursor:pointer;display:none;-webkit-tap-highlight-color:transparent;will-change:transform}
+  .lw.on{display:block}
+  .lw:focus-visible{outline:3px solid var(--white);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+  /* the garden behind it: an ivory plaque on a stake, with her profile in a cameo */
+  .sign.gdn{background:var(--ivory);color:var(--ink);box-shadow:0 0 0 3px var(--ink);align-items:center}
+  .sign.gdn::before{inset:5px;background:none;border:1.5px solid var(--ink);clip-path:none}
+  .sign.gdn::after{display:none}
+  .sign.gdn .sign-t{color:var(--ink)}
+  .sign.gdn .sign-l{color:var(--ink)}
+  .sign.gdn .bolt{background:var(--copper)}
+  .cameo{flex:none;width:44px;height:53px;color:var(--ink)}
+  .go.back svg{transform:scaleX(-1)}
+
   .dock{position:fixed;z-index:10;left:var(--edge);bottom:calc(var(--u) * 4);display:flex;align-items:center;gap:calc(var(--u) * 2);
     font:500 var(--s0)/1.2 var(--mono);background:var(--bg);padding:4px var(--u);margin-left:calc(var(--u) * -1)}
   .dock button{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:4px;padding:5px 12px;cursor:pointer}
@@ -151,6 +167,7 @@
     .bolt{left:11px}
     .bolt.t{top:11px}.bolt.b{bottom:11px}
     .sign .arw{width:28px;height:28px}
+    .cameo{width:34px;height:41px}
     .sign-t{font-size:var(--s3)}
     .sign-l{font-size:var(--s1)}
     .note{font-size:var(--s0);margin-left:24px}
@@ -167,6 +184,7 @@
 <body class="plain" data-scene="0">
 <canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="world" aria-hidden="true"></canvas>
+<button type="button" class="lw" id="lw" aria-label="A lit window. Open it."></button>
 
 <header class="floor" id="floor">
   <h1 class="floor-name" data-floor="name">André Macedo</h1>
@@ -228,6 +246,17 @@
       <svg class="shade" viewBox="0 0 150 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17 L148 12 M6 17 l9 -9 M18 17 l9 -9 M30 16.5 l9 -9 M42 16 l9 -8.5 M54 15.7 l9 -8.5 M66 15.3 l9 -8 M78 15 l8 -7.5 M90 14.6 l8 -7 M102 14.2 l7 -6.5 M114 13.8 l6 -6 M126 13.4 l5 -5" stroke="#121212" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
     </div>
   </div>
+  <div class="scene-copy" data-copy="5">
+    <div class="post">
+      <span class="pole" aria-hidden="true"></span>
+      <div class="sign flat gdn"><span class="bolt t" aria-hidden="true"></span><span class="bolt b" aria-hidden="true"></span>
+        <svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>
+        <div><p class="sign-t" role="heading" aria-level="2">For Laura</p><p class="sign-l">A quiet garden in the city.</p><p class="sign-l">The lamp stays on for her.</p></div>
+      </div>
+      <button type="button" class="go back" id="lauraBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>Back to the street</button>
+      <svg class="shade" viewBox="0 0 150 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17 L148 12 M6 17 l9 -9 M18 17 l9 -9 M30 16.5 l9 -9 M42 16 l9 -8.5 M54 15.7 l9 -8.5 M66 15.3 l9 -8 M78 15 l8 -7.5 M90 14.6 l8 -7 M102 14.2 l7 -6.5 M114 13.8 l6 -6 M126 13.4 l5 -5" stroke="#121212" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+    </div>
+  </div>
 </main>
 <!-- @section:overlay-center:end -->
 
@@ -252,6 +281,8 @@ var AZURE='#1f8fff', BLACK='#121212', WHITE='#ffffff';
 /* RealWorld.fi's gold and navy, and four colours kept for one or two objects each */
 var GOLD='#d4a865', GOLDHI='#f4d895', GOLDLO='#b08a52', NAVY='#162642';
 var VERM='#e34234', GREEN='#1d5c3e', COPPER='#b87333', IVORY='#f5eedb';
+/* Laura's window is lit a little warmer than the rest */
+var WARM='#fff3dc';
 /* the scene being drawn sets the ground, the ink and the colour of its light */
 var BG=AZURE, INK=BLACK, LIGHTC='255,255,255';
 var TAU=Math.PI*2;
@@ -430,6 +461,46 @@ function KO(a,w,col){ ctx.strokeStyle=col||BG; ctx.lineWidth=w||1.4; ctx.lineCap
 
 /* ---------- scene 0: the street ---------- */
 var END=40;
+/* ---------- Laura's window: one lit window on the far facade, with a woman in profile ----------
+   It takes the place of one window in the grid and is a little larger, with a window box.
+   Her profile faces into the street. u runs to the right, v runs up; mirrored when drawn. */
+var LWS={ex:-1.2, ey:7.6};
+var LW={x0:-1.45, x1:0.15, y0:7.25, y1:9.55};
+var LWQ=[LW.x0,LW.y1,END, LW.x1,LW.y1,END, LW.x1,LW.y0,END, LW.x0,LW.y0,END];
+var LPANE={x0:LW.x0+0.08, x1:LW.x1-0.08, y0:LW.y0+0.06, y1:LW.y1-0.08};
+var SIL=[[4,0],[6,14],[12,24],[22,32],[30,40],[33,52],[34,64],[33,76],[30,82],[24,86],[20,93],[21,101],[26,106],[32,107],[38,111],[47,116],[57,118],[66,116],[73,111],[78,104],[81,96],[82,90],[84,86],[86,83],[89,78],[92,73],[88,71],[88,69],[89,67],[86,65],[88,63],[86,60],[86,56],[83,52],[78,50],[73,50],[70,45],[70,38],[73,32],[80,26],[87,18],[91,8],[92,0]];
+(function(){ var d=''; for(var i=0;i<SIL.length;i++) d+=(i?'L':'M')+(100-SIL[i][0])+' '+(120-SIL[i][1]); var el=document.getElementById('cameoPath'); if(el) el.setAttribute('d',d+'Z'); })();
+function paneQ(a){
+  var pw=LPANE.x1-LPANE.x0, c=Math.cos(a), sn=Math.sin(a), x=LPANE.x0;
+  return [x,LPANE.y1,END, x+pw*c,LPANE.y1,END+pw*sn, x+pw*c,LPANE.y0,END+pw*sn, x,LPANE.y0,END];
+}
+function silPts(a){
+  var pw=LPANE.x1-LPANE.x0, sc=pw*0.8/88, c=Math.cos(a), sn=Math.sin(a), out=[];
+  for(var i=0;i<SIL.length;i++){ var lx=pw/2+((100-SIL[i][0])-52)*sc, y=LPANE.y0+SIL[i][1]*sc; out.push(LPANE.x0+lx*c, y, END-0.002+lx*sn); }
+  return out;
+}
+var LWM=[], LWL=(function(){
+  var o=mk(), x0=LW.x0, x1=LW.x1, y0=LW.y0, y1=LW.y1, i;
+  o.h(x0,y0,END,x1,y0,END); o.h(x1,y0,END,x1,y1,END); o.h(x1,y1,END,x0,y1,END); o.h(x0,y1,END,x0,y0,END);
+  LWM.push([x0-0.16,y1+0.22,END, x1+0.16,y1+0.22,END, x1+0.16,y1+0.07,END, x0-0.16,y1+0.07,END]);
+  /* a window box on the sill, with leaves: a first hint of the garden behind */
+  LWM.push([x0-0.1,y0+0.04,END-0.32, x1+0.1,y0+0.04,END-0.32, x1+0.1,y0-0.26,END-0.32, x0-0.1,y0-0.26,END-0.32]);
+  var r=rng(523);
+  for(i=0;i<15;i++){ var bx=x0-0.06+(x1-x0+0.12)*(i+0.5)/15, hh=0.12+r()*0.2, lean=(r()-0.5)*0.16;
+    o.m(bx,y0+0.04,END-0.36,bx+lean,y0+0.04+hh,END-0.36); o.f(bx+lean*0.5,y0+0.04+hh*0.55,END-0.36,bx+lean*0.5+(i%2?0.09:-0.09),y0+0.04+hh*0.75,END-0.36); }
+  return o.done();
+})();
+var LOPEN=0, LHOV=0;
+function lauraWin(){
+  if(!LOPEN){ P(paneQ(0),WARM,null); P(silPts(0),INK); }
+  segs(LWL); flush(); masses(LWM);
+}
+/* the window swings in on its left hinge, her profile with it */
+function lauraFore(t,p,k){
+  var a=1.5*ease(p/0.62);
+  ctx.globalAlpha=1-k; P(paneQ(a),WARM,1);
+  ctx.globalAlpha=1-k; P(silPts(a),INK); ctx.globalAlpha=1;
+}
 var MS0=[], LIT0=[], SHOP0=[], LAMP0=[], BLD0=[], BOL0=[], BOLM=[], SF0=[];
 var S0=(function(){
   var o=mk(), r=rng(11), r2=rng(77), x, z, side, i;
@@ -481,6 +552,7 @@ var S0=(function(){
   MS0.push([-8.2,EH-0.7,END, 8.2,EH-0.7,END, 8.2,EH-1.0,END, -8.2,EH-1.0,END]);
   o.h(-8.2,0,END,-8.2,EH,END); o.h(8.2,0,END,8.2,EH,END); o.m(-8.2,4.0,END,8.2,4.0,END);
   for(var ey=5.0; ey+1.7<EH-1.2; ey+=2.6){ for(var ex=-7.2; ex+1.1<7.8; ex+=2.0){
+    if(Math.abs(ey-LWS.ey)<0.01 && Math.abs(ex-LWS.ex)<0.01){ r2(); continue; }
     o.m(ex,ey,END,ex+1.1,ey,END); o.m(ex,ey+1.6,END,ex+1.1,ey+1.6,END); o.m(ex,ey,END,ex,ey+1.6,END); o.m(ex+1.1,ey,END,ex+1.1,ey+1.6,END);
     var eq=[ex,ey+1.6,END, ex+1.1,ey+1.6,END, ex+1.1,ey,END, ex,ey,END], er=r2();
     if(er<0.1) LIT0.push(eq); else if(er<0.45) MS0.push(eq);
@@ -536,10 +608,12 @@ SC[0]={
       glowQ(s.q,1.3);
     }
     for(i=0;i<LIT0.length;i++) glowQ(LIT0[i],1.5,0.5);
+    if(!LOPEN) glowQ(LWQ,LHOV?2.4:1.9,LHOV?0.85:0.62);
     masses(MS0);
     segs(S0); flush();
     for(i=0;i<SHOP0.length;i++) lightQ(SHOP0[i].q,1);
     for(i=0;i<LIT0.length;i++) lightQ(LIT0[i],1);
+    lauraWin();
     awning();
     for(i=0;i<LAMP0.length;i++){ L0=LAMP0[i]; P(hoodQ(L0),COPPER,1); bulb(L0[0],L0[1],L0[2],0.09); }
     if(!ex) P(DOOR,WHITE,1);
@@ -1013,14 +1087,139 @@ SC[4]={
   }
 };
 
+/* ---------- the garden behind Laura's window: off the walk ----------
+   A small walled garden at dusk: a lawn, stepping stones, one tree, a hedge of white
+   flowers along the back wall, a bench and a lamp that lights it. The city stands
+   beyond the wall with a few windows on. */
+var GARDEN=5;
+var GLP={x:-1.0, z:6.9}, GB={x0:0, x1:1.8, zf:6.62, zb:7.08, ys:0.45}, GTR={x:-4.1, z:10.2};
+var GCITY=[[-13,-6.5,8.5,22],[-6,-1.6,11,26],[-1.2,4.4,7.4,21],[4.8,11,10,24],[11.4,17,6.8,20]];
+var GMS=[], GLIT=[], GDARK=[];
+var GS=(function(){
+  var o=mk(), r=rng(97), i, x, z, b;
+  o.h(-7,0,12,7,0,12); o.h(-7,2.6,12,7,2.6,12); o.m(-7,2.45,11.99,7,2.45,11.99);
+  GMS.push([-7.1,2.76,11.95, 7.1,2.76,11.95, 7.1,2.6,11.95, -7.1,2.6,11.95]);
+  o.h(-7,0,-2,-7,0,12); o.h(-7,2.6,-2,-7,2.6,12); o.h(7,0,-2,7,0,12); o.h(7,2.6,-2,7,2.6,12);
+  hatch(o,[-7,0,11.99],[3.4,0,0],[0,2.45,0],0.24,1);
+  hatch(o,[3.6,0,11.99],[3.4,0,0],[0,2.45,0],0.24,-1);
+  for(i=0;i<9;i++){ x=-6.6+i*0.38; o.f(x,1.2+0.25*(i%3),11.99,x+0.22,1.2+0.25*(i%3),11.99); }
+  hatch(o,[-7,0,-2],[0,0,14],[0,2.6,0],0.42,1);
+  hatch(o,[7,0,-2],[0,0,14],[0,2.6,0],0.42,-1);
+  /* the city beyond the wall: faces, a few lit and dark windows, shade hatching */
+  for(b=0;b<GCITY.length;b++){ var c=GCITY[b], x0=c[0], x1=c[1], h=c[2], cz=c[3];
+    o.h(x0,2.7,cz,x0,h,cz); o.h(x1,2.7,cz,x1,h,cz); o.h(x0,h,cz,x1,h,cz); o.m(x0,h-0.5,cz,x1,h-0.5,cz);
+    hatch(o,[x0,2.7,cz],[x1-x0,0,0],[0,h-2.7,0],0.7,b%2?1:-1);
+    for(var wy=4.7; wy+1.2<h-0.8; wy+=2.0){ for(var wx=x0+0.6; wx+0.8<x1-0.3; wx+=1.5){
+      var q=[wx,wy+1.1,cz-0.01, wx+0.8,wy+1.1,cz-0.01, wx+0.8,wy,cz-0.01, wx,wy,cz-0.01], rr=r();
+      if(rr<0.12) GLIT.push(q); else if(rr<0.34) GDARK.push(q); } } }
+  /* grass: short upright strokes in tufts */
+  for(i=0;i<170;i++){ x=-6.6+r()*13.2; z=2.6+r()*8.4; if(x>-0.6 && x<1.0 && z<6.3) continue; if(x>-0.2 && x<2.0 && z>6.3 && z<7.4) continue;
+    var hg=0.05+r()*0.07; o.f(x,0,z,x-0.03,hg,z); o.f(x+0.04,0,z,x+0.06,hg*0.8,z); }
+  /* the bench's shadow, falling away from the lamp */
+  hatch(o,[0.1,0.003,6.7],[2.3,0,0],[0,0,0.7],0.08,-1);
+  /* the hedge's lower half, in shade */
+  hatch(o,[-6.9,0,11.19],[13.8,0,0],[0,0.55,0],0.16,1);
+  return o.done();
+})();
+var HEDGE=(function(){ var q=[-6.9,0,11.2, 6.9,0,11.2]; for(var x=6.9; x>=-6.9; x-=0.23){ q.push(x, 1.04+0.1*Math.sin(x*3.1)+0.05*Math.sin(x*7.3+1), 11.2); } return q; })();
+var BLOS=(function(){ var r=rng(311), a=[]; for(var i=0;i<70;i++){ var x=-6.6+r()*13.2, y=0.35+r()*0.72; a.push([x,Math.min(y,1.0+0.1*Math.sin(x*3.1)),11.17,r()]); } return a; })();
+/* the crown is a cluster of round lobes; the ones facing the lamp carry a lit rim */
+var LOBES=(function(){ var r=rng(71), a=[]; for(var i=0;i<13;i++){ var an=i/13*TAU+r()*0.35, rd=0.55+r()*0.3; a.push([GTR.x+1.3*rd*Math.cos(an), 3.3+0.85*rd*Math.sin(an), 0.42+r()*0.2]); } a.push([GTR.x,3.3,0.8]); a.push([GTR.x+0.5,3.0,0.55]); return a; })();
+function crown(){
+  var i, l, c, R, pts=[];
+  for(i=0;i<LOBES.length;i++){ l=LOBES[i]; c=proj(l[0],l[1],GTR.z); if(!c) return; pts.push([c[0],c[1],F*l[2]/c[2]]); }
+  ctx.fillStyle=INK; ctx.beginPath(); for(i=0;i<pts.length;i++){ c=pts[i]; ctx.moveTo(c[0]+c[2],c[1]); ctx.arc(c[0],c[1],c[2],0,TAU); } ctx.fill();
+  ctx.strokeStyle=BG; ctx.lineCap='round';
+  /* only the lobes on the lamp's side catch a thin rim of light */
+  for(i=0;i<pts.length;i++){ c=pts[i]; l=LOBES[i]; if(l[0]<GTR.x+0.35 || l[1]>3.9) continue; R=c[2];
+    ctx.lineWidth=Math.max(1,R*0.06); ctx.beginPath(); ctx.arc(c[0],c[1],R*0.82,-0.2+hsh(i)*0.3,0.55+hsh(i+1)*0.3); ctx.stroke(); }
+}
+var STONES=[[-0.15,3.7,0.34,0.22],[0.1,4.55,0.3,0.2],[0.35,5.35,0.28,0.19],[0.62,6.05,0.25,0.17]];
+function stone(s){ var q=[]; for(var i=0;i<16;i++){ var a=i/16*TAU, w=1+0.08*Math.sin(a*3+s[1]); q.push(s[0]+s[2]*w*Math.cos(a),0.004,s[1]+s[3]*w*Math.sin(a)); } return q; }
+/* near the camera, two clumps of long arching leaves and seed heads frame the view in ink */
+var FORE=(function(){ var r=rng(613), cl=[[1.6,4.15,1],[-2.15,5.7,-1]], out=[];
+  for(var c=0;c<cl.length;c++){ var cx=cl[c][0], cz=cl[c][1], sd=cl[c][2], n=c===1?8:12;
+    for(var i=0;i<n;i++){ var a=(i/(n-1)-0.5)*1.7+(r()-0.5)*0.2, len=(c===1?0.55:0.85)*(0.65+r()*0.45), bx=cx+(r()-0.5)*0.25, s2=Math.sin(a)*sd;
+      out.push({b:[bx,0,cz], m:[bx+s2*len*0.32, Math.cos(a*0.8)*len*0.85, cz], t:[bx+s2*len, Math.cos(a)*len*0.62, cz], w:0.05+r()*0.025}); }
+    for(var k=0;k<(c===1?2:3);k++){ var sx=cx+(r()-0.4)*0.5*sd, sh=(c===1?0.6:0.85)+r()*0.4; out.push({stem:[sx,0,cz+0.02, sx+0.08*sd,sh,cz+0.02], head:[sx+0.08*sd,sh,cz+0.02]}); } }
+  return out; })();
+function foreground(){
+  ctx.fillStyle=INK;
+  for(var i=0;i<FORE.length;i++){ var f=FORE[i];
+    if(f.b){ var B=proj(f.b[0],f.b[1],f.b[2]), M=proj(f.m[0],f.m[1],f.m[2]), T2=proj(f.t[0],f.t[1],f.t[2]); if(!B||!M||!T2) continue;
+      var dx=T2[0]-B[0], dy=T2[1]-B[1], dl=Math.hypot(dx,dy)||1, nx=-dy/dl, ny=dx/dl, w=F*f.w/B[2];
+      ctx.beginPath(); ctx.moveTo(B[0]-nx*w*0.45,B[1]-ny*w*0.45);
+      ctx.quadraticCurveTo(M[0]-nx*w,M[1]-ny*w,T2[0],T2[1]); ctx.quadraticCurveTo(M[0]+nx*w,M[1]+ny*w,B[0]+nx*w*0.45,B[1]+ny*w*0.45); ctx.fill(); }
+    else { L(f.stem[0],f.stem[1],f.stem[2],f.stem[3],f.stem[4],f.stem[5],1,700+i); flush(); ctx.fillStyle=INK; var h=proj(f.head[0],f.head[1],f.head[2]); if(h){ var R=Math.max(2,F*0.04/h[2]); ctx.beginPath(); ctx.arc(h[0],h[1],R,0,TAU); ctx.fill(); } } }
+}
+function gardenBench(){
+  var b=GB, i, y;
+  /* back legs, back slats, seat slats, then front legs and arms: far to near */
+  P([b.x0+0.03,1.02,b.zb+0.07, b.x0+0.12,1.02,b.zb+0.07, b.x0+0.12,0,b.zb+0.07, b.x0+0.03,0,b.zb+0.07],INK);
+  P([b.x1-0.12,1.02,b.zb+0.07, b.x1-0.03,1.02,b.zb+0.07, b.x1-0.03,0,b.zb+0.07, b.x1-0.12,0,b.zb+0.07],INK);
+  for(i=0;i<3;i++){ y=0.6+i*0.145; P([b.x0,y+0.1,b.zb+0.02+y*0.06, b.x1,y+0.1,b.zb+0.02+y*0.06, b.x1,y,b.zb+0.02+y*0.06, b.x0,y,b.zb+0.02+y*0.06],BG,1); }
+  for(i=0;i<3;i++){ var z0=b.zf+0.02+i*0.15, z1=z0+0.12; P([b.x0,b.ys,z1, b.x1,b.ys,z1, b.x1,b.ys,z0, b.x0,b.ys,z0],BG,1); }
+  spill([b.x0,b.ys+0.002,b.zf, b.x1,b.ys+0.002,b.zf, b.x1,b.ys+0.002,b.zb, b.x0,b.ys+0.002,b.zb],[b.x0,b.ys,b.zf],[b.x1,b.ys,b.zf],0.38);
+  P([b.x0,b.ys,b.zf, b.x1,b.ys,b.zf, b.x1,b.ys-0.05,b.zf, b.x0,b.ys-0.05,b.zf],INK);
+  P([b.x0+0.03,0.66,b.zf-0.02, b.x0+0.12,0.66,b.zf-0.02, b.x0+0.12,0,b.zf-0.02, b.x0+0.03,0,b.zf-0.02],INK);
+  P([b.x1-0.12,0.66,b.zf-0.02, b.x1-0.03,0.66,b.zf-0.02, b.x1-0.03,0,b.zf-0.02, b.x1-0.12,0,b.zf-0.02],INK);
+  L(b.x0+0.02,0.66,b.zf-0.06,b.x0+0.02,0.66,b.zb+0.05,0,901); L(b.x1-0.02,0.66,b.zf-0.06,b.x1-0.02,0.66,b.zb+0.05,0,902);
+  L(b.x0-0.02,0.64,b.zf-0.08,b.x0+0.16,0.69,b.zf-0.08,1,903); L(b.x1+0.02,0.64,b.zf-0.08,b.x1-0.16,0.69,b.zf-0.08,1,904);
+  flush();
+}
+function gardenLamp(){
+  var x=GLP.x, z=GLP.z;
+  P([x-0.045,2.56,z, x+0.045,2.56,z, x+0.055,0.25,z, x-0.055,0.25,z],INK);
+  P([x-0.11,0.25,z, x+0.11,0.25,z, x+0.13,0,z, x-0.13,0,z],INK);
+  P([x-0.08,2.56,z-0.12, x+0.08,2.56,z-0.12, x+0.13,2.5,z-0.12, x-0.13,2.5,z-0.12],INK);
+  P([x-0.13,2.94,z-0.13, x+0.13,2.94,z-0.13, x+0.11,2.56,z-0.13, x-0.11,2.56,z-0.13],WHITE,1);
+  L(x,2.94,z-0.14,x,2.56,z-0.14,1,905); flush();
+  P([x-0.2,2.94,z-0.15, x+0.2,2.94,z-0.15, x+0.05,3.13,z-0.15, x-0.05,3.13,z-0.15],COPPER,1);
+  P([x-0.025,3.13,z-0.15, x+0.025,3.13,z-0.15, x+0.01,3.24,z-0.15, x-0.01,3.24,z-0.15],INK);
+}
+SC[GARDEN]={
+  name:'Garden',
+  idle:function(t){ var u=RM?0.5:eout(t/14); return pose(-0.35+0.12*Math.sin(t*0.23), 1.5, -0.5+0.8*u, {pitch:0.05,cx:0.62,cy:0.5,mx:0.5,my:0.48}); },
+  draw:function(t,ex){
+    setFog(5,36);
+    var i, x=GLP.x, z=GLP.z, breathe=RM?1:1+0.04*Math.sin(t*1.3);
+    var lc=proj(x,2.75,z-0.13); if(lc) glowAt(lc[0],lc[1],F*3.4/lc[2]*breathe,0.62);
+    pool(x+0.9,0.005,z-0.3,3.1,0.55);
+    for(i=0;i<GLIT.length;i++) glowQ(GLIT[i],1.3,0.4);
+    for(i=0;i<GCITY.length;i++){ var c=GCITY[i]; P([c[0],c[2],c[3], c[1],c[2],c[3], c[1],2.7,c[3], c[0],2.7,c[3]],BG,null); }
+    P([-7,2.6,12, 7,2.6,12, 7,0,12, -7,0,12],BG,null);
+    masses(GDARK); masses(GMS);
+    segs(GS); flush();
+    for(i=0;i<GLIT.length;i++) lightQ(GLIT[i],1);
+    P(HEDGE,'~'+GREEN,null);
+    for(i=2;i<HEDGE.length/3-1;i++) L(HEDGE[i*3],HEDGE[i*3+1],HEDGE[i*3+2],HEDGE[i*3+3],HEDGE[i*3+4],HEDGE[i*3+5],1,800+i);
+    L(-6.9,0,11.2,6.9,0,11.2,0,799); flush();
+    /* white flowers: they catch the lamp, brightest near it */
+    for(i=0;i<BLOS.length;i++){ var bl=BLOS[i], d=Math.abs(bl[0]-x), on=clamp(1.25-d/4.2); if(on<0.12) continue;
+      var bp=proj(bl[0],bl[1],bl[2]); if(!bp) continue; var br=Math.max(1.4,F*0.045/bp[2]);
+      if(on>0.5) glowAt(bp[0],bp[1],br*4,0.3*on);
+      ctx.globalAlpha=on; ctx.fillStyle=WHITE; ctx.beginPath(); ctx.arc(bp[0],bp[1],br,0,TAU); ctx.fill(); ctx.globalAlpha=1; }
+    /* the tree: an ink trunk and a dark crown, with leaves cut out where the lamp reaches */
+    P([GTR.x-0.13,0,GTR.z, GTR.x+0.13,0,GTR.z, GTR.x+0.08,2.5,GTR.z, GTR.x-0.08,2.5,GTR.z],INK);
+    L(GTR.x,2.2,GTR.z,GTR.x+0.7,3.0,GTR.z,0,906); L(GTR.x,2.3,GTR.z,GTR.x-0.6,3.1,GTR.z,0,907); flush();
+    crown();
+    /* stepping stones to the bench */
+    for(i=0;i<STONES.length;i++){ var st=STONES[i], sq=stone([st[0],st[1]+0.035,st[2],st[3]]); P(sq,INK); P(stone(st),BG,1); }
+    gardenBench();
+    gardenLamp();
+    bulb(x,2.75,z-0.14,0.035);
+    foreground();
+  }
+};
+
 /* ---------- the walk ---------- */
-var N=SC.length;
+var N=5; /* the walk has five places; the garden is off it */
 /* each place has a ground, an ink and a light. The vault is RealWorld.fi's: gold, navy, warm */
-var GROUND=[[AZURE,BLACK,'255,255,255'],[GOLD,NAVY,'255,216,140'],[AZURE,BLACK,'255,255,255'],[AZURE,BLACK,'255,255,255'],[AZURE,BLACK,'255,255,255']];
+var GROUND=[[AZURE,BLACK,'255,255,255'],[GOLD,NAVY,'255,216,140'],[AZURE,BLACK,'255,255,255'],[AZURE,BLACK,'255,255,255'],[AZURE,BLACK,'255,255,255'],[AZURE,BLACK,'255,240,212']];
 function useScene(i){ var g=GROUND[i]; BG=g[0]; INK=g[1]; LIGHTC=g[2]; }
 function hexRGB(h){ return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]; }
 var headC=hexRGB(AZURE), headTo=hexRGB(AZURE);
-var HOLD=[7.5,7.8,8.6,7.8,14];
+var HOLD=[7.5,7.8,8.6,7.8,14,12];
 var cur=0, sceneT0=nowS(), holdT0=sceneT0, trans=null, auto=true, built=false;
 var copies=[].slice.call(document.querySelectorAll('.scene-copy'));
 var routeLis=[].slice.call(document.querySelectorAll('#route li')), playBtn=document.getElementById('playBtn');
@@ -1028,22 +1227,25 @@ document.getElementById('winN').textContent=WIN.length.toLocaleString('en-US');
 document.getElementById('litN').textContent=String(WIN.filter(function(w){return w.lit;}).length);
 document.getElementById('wk').textContent=String(WEEK);
 var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints>0);
-if(touch || window.innerWidth<700) document.getElementById('hint').textContent='Tap or swipe to walk on.';
+var hintEl=document.getElementById('hint');
+if(touch || window.innerWidth<700) hintEl.textContent='Tap or swipe to walk on.';
+var HINT0=hintEl.textContent, HINTG=(touch || window.innerWidth<700)?'Tap or swipe to go back.':'Click, scroll or press Esc to go back.';
 
 function showCopy(i){
   headTo=hexRGB(GROUND[i][0]);
   for(var k=0;k<copies.length;k++) copies[k].classList.toggle('on', k===i);
   body.setAttribute('data-scene', String(i));
+  hintEl.textContent = i===GARDEN ? HINTG : HINT0;
   for(var r=0;r<routeLis.length;r++){ routeLis[r].classList.toggle('on', r===i); if(r===i) routeLis[r].setAttribute('aria-current','step'); else routeLis[r].removeAttribute('aria-current'); }
 }
 function hideCopy(){ for(var k=0;k<copies.length;k++) copies[k].classList.remove('on'); }
 
 function renderPortal(T, p){
   var u=ease(p), outer=SC[T.outer], inner=SC[T.inner];
-  var ps=lp(T.fromPose, outer.approach(), u);
-  useScene(T.outer); setCam(ps); outer.draw(T.tOuter, p);
-  if(GLR) GLR.pass(T.outer, T.tOuter, p, null);
-  var q=quadScreen(outer.aperture()), k=smooth(0.55,1,p), R=[0,0, W,0, W,H, 0,H], Q=[], i;
+  var ex=T.lau?0:p, ps=lp(T.fromPose, T.appr||outer.approach(), u);
+  useScene(T.outer); setCam(ps); outer.draw(T.tOuter, ex);
+  if(GLR) GLR.pass(T.outer, T.tOuter, ex, null);
+  var q=T.apS?apScreen(T.apS,p):quadScreen(T.ap||outer.aperture()), k=smooth(0.55,1,p), R=[0,0, W,0, W,H, 0,H], Q=[], i;
   for(i=0;i<8;i++) Q.push(q? lerp(q[i],R[i],k) : R[i]);
   ctx.save(); ctx.beginPath(); ctx.moveTo(Q[0],Q[1]); for(i=2;i<8;i+=2) ctx.lineTo(Q[i],Q[i+1]); ctx.closePath(); ctx.clip();
   useScene(T.inner); clearBG();
@@ -1055,10 +1257,39 @@ function renderPortal(T, p){
   ctx.restore();
   useScene(T.outer);
   ctx.globalAlpha=1-k; ctx.strokeStyle=INK; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(Q[0],Q[1]); for(i=2;i<8;i+=2) ctx.lineTo(Q[i],Q[i+1]); ctx.closePath(); ctx.stroke(); ctx.globalAlpha=1;
-  setCam(ps); if(outer.fore) outer.fore(T.tOuter, p, k);
+  setCam(ps); var fo=T.lau?T.fore:outer.fore; if(fo) fo(T.tOuter, p, k);
+}
+/* from a place without her window, a lit window opens in the middle of the screen */
+function apScreen(S,p){ var e=eout(p/0.5), hw=S[2]/2*e, hh=S[3]/2*e; return [S[0]-hw,S[1]-hh, S[0]+hw,S[1]-hh, S[0]+hw,S[1]+hh, S[0]-hw,S[1]+hh]; }
+
+/* Laura's garden: opened by her window, or by typing her name. It never joins the walk */
+var LORIG=0, LT=null;
+function openLaura(){
+  if(cur===GARDEN || trans) return;
+  if(!built) finishBuild();
+  setAuto(false);
+  var t=nowS(), o=cur, tO=t-sceneT0, fp=SC[o].idle(tO);
+  LORIG=o; LOPEN=1;
+  var T={outer:o, inner:GARDEN, dir:1, target:GARDEN, tOuter:tO, tInner:0, live:true, lau:true, fromPose:fp, innerPose:SC[GARDEN].idle(0)};
+  if(o===0){ T.appr=pose((LW.x0+LW.x1)/2,(LW.y0+LW.y1)/2,END-1.4,{cx:0.5,cy:0.5,mx:0.5,my:0.5}); T.ap=LWQ; T.fore=lauraFore; }
+  else { T.appr=fp; var m=Math.min(W,H); T.apS=[W*0.5,H*0.5,m*0.16,m*0.23]; }
+  LT=T;
+  if(RM){ cur=GARDEN; sceneT0=holdT0=t; showCopy(GARDEN); return; }
+  T.t0=t; T.dur=2.1; T.shown=false; trans=T; hideCopy();
+}
+function leaveGarden(){
+  if(cur!==GARDEN || trans) return false;
+  var t=nowS(), L=LT||{tOuter:0}, o=LORIG;
+  if(RM || !LT){ cur=o; sceneT0=t-L.tOuter; holdT0=t; LOPEN=0; showCopy(o); return true; }
+  var tin=t-sceneT0;
+  trans={outer:o, inner:GARDEN, dir:-1, target:o, tOuter:L.tOuter, tInner:tin, live:false, lau:true, fromPose:L.fromPose, innerPose:SC[GARDEN].idle(tin),
+    appr:L.appr, ap:L.ap, apS:L.apS, fore:L.fore, resume:L.tOuter, t0:t, dur:1.8, shown:false};
+  hideCopy();
+  return true;
 }
 
 function go(d){
+  if(cur===GARDEN) return leaveGarden();
   if(trans) return false;
   var t=nowS(), T=null;
   if(d>0){
@@ -1122,7 +1353,7 @@ function frame(ms){
   clearBG();
   if(trans){
     var p=(t-trans.t0)/trans.dur;
-    if(p>=1){ cur=trans.target; sceneT0=trans.live?trans.t0:t; holdT0=t; trans=null; showCopy(cur); useScene(cur); clearBG(); var ta=t-sceneT0; setCam(SC[cur].idle(ta)); SC[cur].draw(ta,0); if(GLR) GLR.pass(cur, ta, 0, null); }
+    if(p>=1){ cur=trans.target; sceneT0=trans.resume!=null?t-trans.resume:(trans.live?trans.t0:t); holdT0=t; if(trans.lau && trans.dir<0) LOPEN=0; trans=null; showCopy(cur); useScene(cur); clearBG(); var ta=t-sceneT0; setCam(SC[cur].idle(ta)); SC[cur].draw(ta,0); if(GLR) GLR.pass(cur, ta, 0, null); }
     else{
       var pp = trans.dir>0 ? p : 1-p;
       renderPortal(trans, pp);
@@ -1130,14 +1361,33 @@ function frame(ms){
     }
   } else {
     var ts=RM?8:(t-sceneT0);
-    setCam(SC[cur].idle(ts)); SC[cur].draw(ts,0);
+    setCam(SC[cur].idle(ts)); SC[cur].draw(ts,0); placeLW();
     if(GLR) GLR.pass(cur, ts, 0, null);
     if(auto && built && !RM && t-holdT0>HOLD[cur]) go(1);
     else if(auto && built && RM && t-holdT0>HOLD[cur]+4) go(1);
   }
+  if(trans && lwOn) placeLW();
   headBand();
   requestAnimationFrame(frame);
 }
+
+/* her window's hit area follows the window on screen, and only in the street */
+var lwEl=document.getElementById('lw'), lwOn=false;
+function placeLW(){
+  var show=built && !trans && cur===0, q=show?quadScreen(LWQ):null;
+  if(q){
+    var x0=Math.min(q[0],q[6]), x1=Math.max(q[2],q[4]), y0=Math.min(q[1],q[3]), y1=Math.max(q[5],q[7]);
+    var w=Math.max(44,x1-x0+16), h=Math.max(44,y1-y0+16);
+    lwEl.style.width=w.toFixed(1)+'px'; lwEl.style.height=h.toFixed(1)+'px';
+    lwEl.style.transform='translate('+((x0+x1)/2-w/2).toFixed(1)+'px,'+((y0+y1)/2-h/2).toFixed(1)+'px)';
+  } else show=false;
+  if(show!==lwOn){ lwOn=show; lwEl.classList.toggle('on',show); if(!show) LHOV=0; }
+}
+lwEl.addEventListener('click', function(e){ e.stopPropagation(); openLaura(); });
+lwEl.addEventListener('pointerenter', function(){ LHOV=1; });
+lwEl.addEventListener('pointerleave', function(){ LHOV=0; });
+document.getElementById('lauraBack').addEventListener('click', function(e){ e.stopPropagation(); step(-1); });
+var typed='';
 
 /* input: any input takes over from the autoplay */
 var lockUntil=0;
@@ -1149,12 +1399,14 @@ function step(d){
   setAuto(false);
   if(go(d)) lockUntil=t+(RM?350:1800);
 }
-playBtn.addEventListener('click', function(e){ e.stopPropagation(); if(!built) finishBuild(); setAuto(!auto); });
+playBtn.addEventListener('click', function(e){ e.stopPropagation(); if(!built) finishBuild(); setAuto(!auto); if(auto && cur===GARDEN) leaveGarden(); });
 document.getElementById('ask').addEventListener('click', function(e){ e.stopPropagation(); var fab=document.getElementById('telos-chat-fab'); if(fab) fab.click(); });
 document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a,button,#telos-chat-panel')) return; if(swiped){ swiped=false; return; } step(1); });
 document.addEventListener('keydown', function(e){
   var k=e.key;
   if(e.target.closest && e.target.closest('input,textarea')) return;
+  if(k && k.length===1 && /[a-z]/i.test(k) && !e.metaKey && !e.ctrlKey && !e.altKey){ typed=(typed+k.toLowerCase()).slice(-5); if(typed==='laura'){ typed=''; openLaura(); return; } }
+  if(k==='Escape' && cur===GARDEN){ e.preventDefault(); step(-1); return; }
   if(e.target.closest && e.target.closest('a,button') && (k===' '||k==='Enter')) return;
   if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){ e.preventDefault(); step(1); }
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); step(-1); }
@@ -1275,7 +1527,7 @@ function initGL(T){
   var G=[], i, k;
   /* the drawing's world has +x to the right while looking down +z: mirror it once here, so the camera stays a true rotation */
   var WR=new T.Group(); WR.scale.x=-1; scene.add(WR);
-  for(i=0;i<5;i++){ G.push(new T.Group()); WR.add(G[i]); }
+  for(i=0;i<6;i++){ G.push(new T.Group()); WR.add(G[i]); }
 
   /* the street */
   var g=G[0];
@@ -1333,6 +1585,22 @@ function initGL(T){
   box(g,1.84,2.74,7.62,2.06,3.08,7.84,5);
   box(g,PB.x0,PB.y0,PB.z,PB.x1,PB.y1,8,5,true,'v');
 
+  /* the garden behind Laura's window */
+  g=G[5];
+  box(g,-40,-0.3,-6,40,0,40,0,false);
+  box(g,-7,0,12,7,2.6,12.4,1); box(g,-7.1,2.6,11.95,7.1,2.76,12.45,3);
+  box(g,-7.4,0,-3,-7,2.6,12.4,1,false); box(g,7,0,-3,7.4,2.6,12.4,1,false);
+  box(g,-6.9,0,11.2,6.9,0.92,12,0,true,'g');
+  var SPH=new T.SphereGeometry(1,10,7);
+  for(i=0;i<17;i++){ var hm=new T.Mesh(SPH,mat(0,'g')); hm.scale.set(0.52,0.22,0.42); hm.position.set(-6.6+i*0.83,0.94,11.6); hm.castShadow=true; hm.receiveShadow=true; g.add(hm); }
+  for(i=0;i<GCITY.length;i++){ var gc=GCITY[i]; box(g,gc[0],0,gc[3],gc[1],gc[2],gc[3]+8,6,false); }
+  box(g,GB.x0,0.4,GB.zf,GB.x1,0.45,GB.zb,4); box(g,GB.x0,0.58,GB.zb+0.02,GB.x1,1.02,GB.zb+0.08,4);
+  box(g,GB.x0+0.03,0,GB.zf-0.04,GB.x0+0.12,0.66,GB.zf+0.04,5); box(g,GB.x1-0.12,0,GB.zf-0.04,GB.x1-0.03,0.66,GB.zf+0.04,5);
+  box(g,GB.x0+0.03,0,GB.zb+0.03,GB.x0+0.12,1.02,GB.zb+0.11,5); box(g,GB.x1-0.12,0,GB.zb+0.03,GB.x1-0.03,1.02,GB.zb+0.11,5);
+  cyl(g,GLP.x,GLP.z,0.05,0,2.55,5);
+  cyl(g,GTR.x,GTR.z,0.13,0,2.5,0);
+  var cnp=new T.Mesh(SPH,mat(0,'g')); cnp.scale.set(1.2,0.9,1.0); cnp.position.set(GTR.x,3.3,GTR.z); cnp.castShadow=true; g.add(cnp);
+
   /* the dusk sky: deep azure overhead, the last light low on the horizon */
   var sky=new T.Mesh(new T.SphereGeometry(500,24,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false, uniforms:{uDpr:U.uDpr},
     vertexShader:'varying vec3 vD; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vD=w.xyz-cameraPosition; gl_Position=projectionMatrix*viewMatrix*w; }',
@@ -1347,7 +1615,7 @@ function initGL(T){
   function sp(x,y,z,tx,ty,tz,I,dist,ang,pen){ spot.position.set(-x,y,z); spot.target.position.set(-tx,ty,tz); spot.intensity=I; spot.distance=dist; spot.angle=ang; spot.penumbra=pen; spot.shadow.camera.far=dist; spot.target.updateMatrixWorld(); }
   function dl(x,y,z,tx,ty,tz,I,ext){ dir.position.set(-x,y,z); dir.target.position.set(-tx,ty,tz); dir.intensity=I; var c=dir.shadow.camera; c.left=-ext; c.right=ext; c.top=ext; c.bottom=-ext; c.near=0.5; c.far=400; c.updateProjectionMatrix(); dir.target.updateMatrixWorld(); }
   function pt(n,x,y,z,I,dist){ pts[n].position.set(-x,y,z); pts[n].intensity=I; pts[n].distance=dist; }
-  var FOGS=[[34,110],[30,60],[70,220],[30,60],[30,80]];
+  var FOGS=[[34,110],[30,60],[70,220],[30,60],[30,80],[20,70]];
   function rig(s,t,ex){
     if(s===0){ hemi.intensity=0.5; sp(5,2.6,39.4, 5,0,25, 150,44,0.9,0.6); dl(-40,46,70, 0,0,18, 0.2,40);
       pt(0,-5,5.4,3,7,10); pt(1,5,5.4,3,7,10); pt(2,-5,5.4,13,7,10); pt(3,5,5.4,13,7,10); }
@@ -1357,15 +1625,18 @@ function initGL(T){
       for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,30); } }
     else if(s===3){ hemi.intensity=0.42; var bc=onBoard(0.6,0.55); sp(0.27,1.8,4.07, bc[0],bc[1],bc[2], 7,7,0.95,0.7); dl(-16,7.5,1.2, 0,0,4.6, 0.95,9);
       pt(0,-4.4,2.5,3.0,1.2,3); pt(1,0,3.3,6.5,2.5,9); pt(2,-1,0.3,1.0,0,1); pt(3,0,0,-50,0,1); }
+    else if(s===5){ hemi.intensity=0.4; sp(GLP.x,2.7,GLP.z-0.13, GLP.x+1.3,0,GLP.z, 34,11,1.05,0.75); dl(-24,34,-26, 0,0,8, 0.16,16);
+      pt(0,GLP.x,2.74,GLP.z-0.5,3.2,7); pt(1,1,6,21,8,14); pt(2,4,1.3,10.4,0.9,5); pt(3,0,0,-50,0,1); }
     else { var op=doorOpen(t); hemi.intensity=0.46; sp(0,2.9,10.8, 0,0,4.2, 4+30*op,24,0.62,0.5); dl(30,60,-20, 0,0,8, 0.1,18);
       leaf.parent.rotation.y=-op*1.3;
       pt(0,1.95,2.9,7.0,2.2,5); pt(1,5,2.0,6.6,4,6); pt(2,0,5.9,6.8,2.5,5); pt(3,5,9.4,6.8,2.5,5); }
     U.uFog.value.set(FOGS[s][0],FOGS[s][1]);
     var pl=(s===1)?PAL.au:PAL.az; SCP.uDeep.value.fromArray(pl[0]); SCP.uMid.value.fromArray(pl[1]); SCP.uHi.value.fromArray(pl[2]);
-    if(s===1){ INKU.value.set(0.086,0.149,0.259); TOPU.value.set(0.985,0.89,0.62); U.uHaze.value.set(0.9,0.74,0.46); } else { INKU.value.set(0.071,0.071,0.071); TOPU.value.set(1,1,1); U.uHaze.value.set(0.42,0.71,1.0); }
+    if(s===1){ INKU.value.set(0.086,0.149,0.259); TOPU.value.set(0.985,0.89,0.62); U.uHaze.value.set(0.9,0.74,0.46); }
+    else if(s===5){ INKU.value.set(0.071,0.071,0.071); TOPU.value.set(1.0,0.95,0.84); U.uHaze.value.set(0.42,0.71,1.0); } else { INKU.value.set(0.071,0.071,0.071); TOPU.value.set(1,1,1); U.uHaze.value.set(0.42,0.71,1.0); }
   }
   function pass(s,t,ex,rect){
-    for(var n=0;n<5;n++) G[n].visible=(n===s);
+    for(var n=0;n<G.length;n++) G[n].visible=(n===s);
     rig(s,t,ex);
     var c=C, cy=Math.cos(c.yaw), sy=Math.sin(c.yaw), cp=Math.cos(c.pitch), sq=Math.sin(c.pitch);
     cam.matrix.set(-cy, -sq*sy, cp*sy, -c.x,  0, cp, sq, c.y,  -sy, sq*cy, -cp*cy, c.z,  0,0,0,1);
@@ -1381,7 +1652,7 @@ function initGL(T){
   }
   var api={pass:pass, t0:0};
   rig(cur,0,0);
-  for(i=0;i<5;i++) G[i].visible=true;
+  for(i=0;i<G.length;i++) G[i].visible=true;
   function go(){ api.t0=nowS(); GLR=api; }
   if(R.compileAsync){ R.compileAsync(scene,cam).then(go, go); } else go();
 }
@@ -1401,6 +1672,9 @@ window.addEventListener('resize', resize);
 resize();
 showCopy(0);
 requestAnimationFrame(frame);
+/* a direct way in, for whoever has the link: /#laura */
+function hashLaura(){ if(location.hash.toLowerCase()!=='#laura') return; (function w(){ if(!built || trans){ setTimeout(w,200); return; } setTimeout(openLaura, RM?0:700); })(); }
+window.addEventListener('hashchange', hashLaura); hashLaura();
 requestAnimationFrame(function(){ setTimeout(loadGL, 250); });
 })();
 </script>

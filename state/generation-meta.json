@@ -1,42 +1,29 @@
 {
-  "generation": 272,
-  "candidate": 3,
-  "option": "three: the Vault turns gold, plus all four accent colours",
-  "summary": "Andre's dusk city walk with RealWorld.fi in gold and navy: a gold vault with navy ink and warm light, a gold watch and a gold loan, a navy-and-gold RealWorld.fi sign, and four single accents (a vermilion post box, a deep green awning, copper lamps, ivory paper).",
-  "visual_strategy": "Keep the picked dusk walk whole: five places, story, signs, DIN type, three.js light, textures and ink. RealWorld.fi gets its brand: the Vault is the gold room. Its ground, walls and floor run the gold ramp #B08A52 to #D4A865 to #F4D895 in the 3D shader, the ink turns navy #162642, highlights stay pale gold instead of white, and the lamp light is warm. The watch has a gold bezel and the loan is a pale gold note. The visitor floor, route and dock fade to gold and navy with it. The RealWorld.fi sign is a navy plate with a gold rim and gold letters, in the Street and the Vault. Azure returns for ActualSales and every other place. Four colours sit on chosen objects only, each in one or two places: a deep green awning over a lit shop and copper lamp hoods in the Street, a copper desk lamp and an ivory drawing sheet in the Workshop, and a vermilion wall post box and an ivory letter at the Door. In 3D each accent object gets its own three-tone ramp, so light, shadow and hatching land on it like on everything else.",
-  "weekly_reflection": "Andre's direction is a brand move, not a new idea, so the work was to let gold mean RealWorld.fi without breaking the walk. The rule I held: gold appears only where the walk is about RealWorld.fi, so a stranger links gold to loans against valuables and azure to ActualSales. The first gold vault read as pale sand. Lambert highlights blew out to white and the brand's palest gold is close to cream. A gold highlight colour, a deeper shade tone and a warmer lamp fixed it. The accents only work if each is rare. I kept every one to one or two objects and put none in the Windows scene, so ActualSales stays pure azure. Andre named two defects. The Door label touched the edge of its box, and the Windows sign lost one pixel of width to rounding and dropped 'company.' onto its own line. A third orphan, 'home.' on the vault sign at phone width, got the same fix.",
+  "summary": "Andre's picked dusk city walk, unchanged, plus one warm window in the Street where a woman stands in profile: tap it or type laura and it swings open onto a quiet walled garden with a bench, a lamp, white flowers and a small plaque, For Laura.",
+  "visual_strategy": "Option three of Andre's direction. The picked walk stays whole: five places, story, signs, DIN type, azure ground, black ink, white light, the gold RealWorld.fi vault and the four single accents. One window on the far facade of the Street is replaced by a slightly larger window lit warm white, with a window box of leaves and, behind the glass, a woman's head and shoulders in profile drawn as a solid ink silhouette facing into the street. Clicking or tapping it (a 44px hit area that follows the window), or typing laura anywhere, swings the window in on its left hinge, her profile going with it, and the camera flies through into a sixth place that is not on the route: a small walled garden at dusk. Brick wall with the city beyond it and a few windows on, a green hedge whose white flowers glow brightest near the lamp, one round-crowned ink tree with a lit rim, stepping stones to a bench, a copper-capped lantern pouring warm light on the bench and lawn, and two clumps of arching ink leaves in the foreground. The dedication is an ivory plaque on the same signpost the walk uses, with her profile in an oval cameo: For Laura. A quiet garden in the city. The lamp stays on for her. A Back to the street button, Esc, a tap, a swipe or scroll return through the same window to where the walk stopped. Under reduced motion every move is a clean cut. The garden has its own three.js group and lantern light, loaded with the rest after first paint; without WebGL the ink drawing is complete.",
+  "weekly_reflection": "Andre asked for one small, semi-secret thing and to leave everything else alone, so the work was restraint. The window had to be findable without being announced: it is the only warm window on the facade and the only one with someone in it, and it sits where both the desktop and the phone framing already look. The garden repeats the city's own language (ink masses, hatching for shade, white only where there is light, the signpost for words) so it reads as a hidden room of the same city, not a new page.",
   "accent_palette": {
     "base": "#1f8fff",
-    "dawn": "#1f8fff",
-    "morning": "#1f8fff",
+    "dawn": "#5aaeff",
+    "morning": "#3a9cff",
     "afternoon": "#1f8fff",
-    "evening": "#1f8fff",
-    "night": "#1f8fff"
+    "evening": "#1a7ae0",
+    "night": "#1566c2"
   },
-  "palette_rationale": "Complementary: azure #1f8fff against RealWorld.fi gold #d4a865 (blue against orange-yellow), each a scene ground with its own ink (black on azure, navy #162642 on gold) and white kept for light. Vermilion, deep green, copper and ivory are single object accents, never grounds.",
+  "palette_rationale": "Deliberate monochrome azure with black ink and white light carries the city; the garden adds no new hue, it reuses the deep green, copper and ivory accents already in the picked version, each on one object, and warms only its light.",
   "mood": "dusk",
   "epoch_name": null,
   "obsession_update": null,
   "kills": [
-    { "type": "css_rule", "target": "black ink and azure in the vault", "epitaph": "The vault is RealWorld.fi's room; it turned gold with navy ink, as Andre asked." },
-    { "type": "css_rule", "target": "black RealWorld.fi sign plate", "epitaph": "RealWorld.fi's sign now wears its brand: navy plate, gold rim, gold letters." },
-    { "type": "section", "target": "house-number plaque beside the door", "epitaph": "Gave its place on the wall to the vermilion post box." },
-    { "type": "css_rule", "target": "khipu favicon", "epitaph": "Three epochs stale; replaced by a door open onto gold." },
-    { "type": "interaction", "target": "wide sign slide-in during the rebuild", "epitaph": "Sliding signs 40px could catch a slow phone mid-move at the screen edge; the slide is now 6px." }
+    {"type": "css_rule", "target": "khipu favicon", "epitaph": "The tree still carried the epoch-14 khipu icon; replaced by the azure facade with the door open onto gold and one warm window."},
+    {"type": "section", "target": "hatched window at the far facade, row three, column four", "epitaph": "Gave its place to Laura's window."},
+    {"type": "interaction", "target": "triple-click-secret", "epitaph": "Stale state entry from the crystal epoch; nothing on the page uses it. Her name is now the only typed word."},
+    {"type": "interaction", "target": "type-'seed'-anywhere", "epitaph": "Crystal-epoch typed word with no handler on the city page."}
   ],
   "passes": [
-    { "pass": 1, "weakest_scene": "Vault: the gold read as pale sand. Lambert highlights blew out to cream-white, the room looked flat, and the watch's gold bezel was too thin to see.", "fix": "Deeper shade tone and richer lit tone in the gold ramp; highlights mix to pale gold (uTop) instead of white; warmer lamp light (255,216,140); a heavier gold bezel and a 15% larger watch. Also fitted the copper desk lamp's 3D box inside its drawn shade, removed the house-number plaque, and stopped the TELOS note leaving a lone word." },
-    { "pass": 2, "weakest_scene": "Door: the vermilion post box looked pasted on, with a flat slab cap whose 3D side peeked out red and nothing tying it to the wall.", "fix": "Rebuilt it as a wall box: a domed ink cap, an ink collection plate with two lines, an ink plinth and a hatched cast shadow on the brick. The separate 3D cap is gone." },
-    { "pass": 3, "weakest_scene": "Street: the deep green awning was too small at its depth to read as a chosen object, especially on the phone.", "fix": "Deepened the awning from 1.35m to 1.75m with a lower front, so the green reads at both sizes and shades the lit shop window." },
-    { "pass": 4, "weakest_scene": "Street on the phone: balancing the TELOS note left a lone 'I' at the end of its first line.", "fix": "The note now breaks between its two sentences: 'I'm TELOS, Andre's AI.' then 'I rebuild this page every week.'" }
+    {"pass": 1, "weakest_scene": "The garden behind Laura's window: the tree crown was a jagged black polygon with rain-like leaf marks, dark city windows sat on the wall coping like blocks, and the stepping stones were empty outlines.", "fix": "Rebuilt the crown as a cluster of round ink lobes with a thin lit rim only on the lamp side, raised the city windows above the wall and thinned the dark ones, gave each stepping stone an ink lip, slowed the window's swing."},
+    {"pass": 2, "weakest_scene": "The garden again: the lower third was an empty lawn with no depth, the crown still sat too high, and a stray 3D lantern cap showed as a pale square; the first foreground plants then came out spiky and crumpled.", "fix": "Moved the tree back and lower, removed the 3D cap, and added two foreground clumps of long arching leaves drawn as smooth curved blades with seed heads, framing the path from the near corners."},
+    {"pass": 3, "weakest_scene": "None left that blocks: the garden now has a foreground, middle and back; checked the Street window at phone size and the reduced-motion cuts.", "fix": "Re-ran every gate and the reduced-motion path with the final build; no further change needed."}
   ],
-  "fixes_requested": [
-    "Clipped Door label: the route strip gets 12px padding on both sides, so the bold last stop no longer touches the box edge.",
-    "Orphaned word on the Windows sign: sign lines no longer wrap (a 1px intrinsic-width rounding had pushed 'company.' to its own line), and the small mono line wraps balanced."
-  ],
-  "robustness": [
-    "three.js is imported only after the rebuild lands, so parsing it cannot stall the opening.",
-    "The rebuild always finishes by about 2 seconds (timer fallback), so the plain opening never overlaps the route at the gate's 2.5-second look."
-  ],
-  "self_note": "Gen 272 candidate 3 (option three). Per-scene ground lives in GROUND[] (bg, ink, light colour) and useScene(i) sets it before every draw, including both halves of a portal. CSS follows through registered @property --bg/--ink on body[data-scene]. The 3D shader reads uDeep/uMid/uHi/uInk/uTop. Scene materials share SCP, set in rig() (gold in s===1). Accent materials use mat(k,'v'|'g'|'c') with fixed ramps. In 2D, a fill string starting with '~' is a surface: it knocks out to the lit 3D, or falls back to that flat colour without WebGL. If Andre picks this: watch that the accents stay rare. One or two objects each, none in Windows."
+  "self_note": "Gen 273 candidate 3 (option three, the garden). Laura's window is LW/LWQ on the far Street facade, slot LWS (ex -1.2, ey 7.6) skipped in the S0 grid with r2() still called so the rest of the street is unchanged. The garden is SC[5] (GARDEN), not on the route: N is fixed at 5, GROUND[5] and HOLD[5] exist, G[5] in three.js with a lantern spot. openLaura/leaveGarden build portal transitions through renderPortal with T.lau, T.appr, T.ap (world quad) or T.apS (screen quad when opened by typing outside the Street), T.fore (lauraFore swings the casement) and T.resume (returns the Street to where it stopped). The hit button #lw follows the window via placeLW() each frame in scene 0 only. /#laura opens it directly. Keep her first name only, nothing else about her."
 }

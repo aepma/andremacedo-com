@@ -883,3 +883,6 @@ Andre's azure city walk at dusk: the same ink drawing over a real three.js city 
 
 ## gen 272 (weekly, 2026-11-29)
 Andre's dusk city walk with RealWorld.fi in gold and navy: a gold vault with navy ink and warm light, a gold watch and a gold loan, a navy-and-gold RealWorld.fi sign, and four single accents (a vermilion post box, a deep green awning, copper lamps, ivory paper).
+
+## gen 273 (weekly, 2026-11-29)
+Andre's picked dusk city walk, unchanged, plus one warm window in the Street where a woman stands in profile: tap it or type laura and it swings open onto a quiet walled garden with a bench, a lamp, white flowers and a small plaque, For Laura.
