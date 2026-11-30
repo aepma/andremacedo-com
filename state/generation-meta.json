@@ -1,0 +1,82 @@
+{
+  "generation": 275,
+  "candidate": 3,
+  "summary": "Andre's city walk at night, drawn only by light: the ink goes out and lamps, windows, his open door, a gold vault and TELOS's teal workshop carry everything, with bloom, grain, twinkling dust and stars, one large line per scene, and a crane shot down the lit street at the end.",
+  "visual_strategy": "Option three of Andre's direction, the furthest push of the light. The picked walk keeps its places, story and objects: the dusk-now-night 3D street, the white enamel name plate that hangs by the open door at the end, the gold RealWorld.fi vault, the five-stop route and Laura's window and garden. What changes is what draws the city. The page opens as the plain white page; TELOS's teal pen wipes it into the plan of the city in faint cool lines; when the three.js city loads, the lines go out and the city is drawn only by its light. Every surface is near-black albedo lit by real lights whose colour it takes: amber street lamps, shop windows and Andre's door; gold in the vault; TELOS teal in the workshop; a dim cool moon for the shade. A film pass composites the drawing's lights over the 3D render, lifts solid lights to HDR, blooms them on six levels, rolls highlights off on an ACES curve, opens a faint colour fringe toward the edges, closes a vignette and moves a fine grain; every cut zooms out of its opening with a soft radial blur. About 11,000 soft points twinkle at their own pace: dust under each lamp, in the shop light and in the door's light, gold dust in the vault, teal motes over TELOS's drawing, street lights and far windows across the city, stars, fireflies in the garden. The camera eases and drifts with the pointer. Each scene carries one short line of large condensed light type whose words come out of a blur one by one, with one warm word (gold in the vault, teal in the workshop); TELOS speaks in mono, teal on slate. Laura's window is now exactly the size of the other windows in its row.",
+  "weekly_reflection": "Andre picked the bold plate version and asked for the art of The Longest Second. The three options differ in how far they push the light; this one goes all the way, so the hand-drawn ink, which was the picked version's signature, becomes the opening plan and then dissolves. The risk was that a city drawn only by light turns into fog: the first render was blown out like daylight in smoke, because bloom summed six levels at full weight and the drawing's soft glows were lifted to HDR along with its solid lights. Gating the HDR lift to solid lights, dropping the bloom weight to about one level's worth and bringing exposure down turned the ground near-black and let single sources carry the scene. The Windows scene was next weakest, a uniform blue grid with round halos; it became a real night tower, most rooms dark, some faintly lit, a cool band of TELOS's search climbing each tower and the twelve ready companies burning warm. The return to the street was a repeat of the opening, so the second lap now comes back as a crane shot down the lit street. The workshop's 52-week grid glared next to the plate, so it dims to a faint teal record with this week lit, and TELOS's lamp pours a teal cone onto its drawing. Captures also showed the walk skipping the vault when autoplay fired during a slow first screenshot; the opening now holds eleven seconds, which also gives a stranger longer on who Andre is.",
+  "epoch_name": "the walk",
+  "mood": "night",
+  "accent_palette": {
+    "base": "#ffb45e",
+    "dawn": "#ffd59c",
+    "morning": "#ffc47a",
+    "afternoon": "#ffb45e",
+    "evening": "#f59a42",
+    "night": "#e8862e"
+  },
+  "palette_rationale": "Complementary: warm amber light for Andre (#FFB45E) against cool light for the machine (TELOS teal #5EC8CF on slate #0F141C, and a cool search blue), both on a near-black neutral ground, with amber dominant; RealWorld.fi keeps its gold inside the vault only.",
+  "kills": [
+    {
+      "type": "css_rule",
+      "target": "black ink line drawing over the lit city",
+      "epitaph": "The light now draws the city; the ink survives only as TELOS's faint plan before the 3D city loads."
+    },
+    {
+      "type": "css_rule",
+      "target": "azure ground",
+      "epitaph": "Replaced by a near-black night where light is the only colour."
+    },
+    {
+      "type": "section",
+      "target": "street signs on a post",
+      "epitaph": "The fingerpost signs became one short line of large type per scene with a few plain words under it."
+    },
+    {
+      "type": "css_rule",
+      "target": "ivory paper tag with a copper pin",
+      "epitaph": "TELOS's line now speaks in its own look: mono, teal on slate."
+    },
+    {
+      "type": "css_rule",
+      "target": "copper desk lamp and ivory drawing sheet",
+      "epitaph": "TELOS's workshop is slate and teal: the street is drawn in teal light on a slate sheet."
+    },
+    {
+      "type": "css_rule",
+      "target": "larger Laura window with a lintel",
+      "epitaph": "Her window is now the same size as the others in its row; only her profile marks it."
+    }
+  ],
+  "passes": [
+    {
+      "pass": 1,
+      "weakest_scene": "Windows (scene 3): the 965 windows read as a uniform blue grid with round blob halos, nothing showed the search finding the twelve, and the return to the street (scene 6) repeated the opening; the door also blew out to white.",
+      "fix": "Rebuilt the Windows scene as a night tower: most rooms dark, others faintly cool at random strengths, a cool band of the search climbing each tower, tighter warm glows on the twelve; the second lap of the street became a crane shot from above; the door became a warm hall burning hottest at its far end."
+    },
+    {
+      "pass": 2,
+      "weakest_scene": "Workshop (scene 4): the 52-week teal grid glared beside the name plate and TELOS's lamp hung as a dark floating shape; on phone the line broke with a single orphan word.",
+      "fix": "Dimmed past weeks to a faint teal record with only this week lit, gave the lamp a slate shade with a teal rim and a teal cone of light onto the drawing, and balanced the line wraps."
+    },
+    {
+      "pass": 3,
+      "weakest_scene": "The walk's pacing: autoplay fired during the slow first capture so the walk skipped the Vault, and words were still fading when scenes were captured.",
+      "fix": "The opening street now holds for 11 seconds before autoplay moves on, and the words fade in faster (0.85 s, 85 ms apart) so each line is whole about two seconds after a cut."
+    },
+    {
+      "pass": 4,
+      "weakest_scene": "The walk's stepping: on a busy frame the scroll queued after each arrow key was handled after the 1.8 s lock expired, so the capture took two steps and skipped the Workshop on desktop and every other scene on phone.",
+      "fix": "The step lock now reads each input's own timestamp, so a queued scroll never takes a second step; this also protects slow phones."
+    },
+    {
+      "pass": 5,
+      "weakest_scene": "Door (scene 5): still the hottest frame, its bloom spreading over the brick beside the plate; the street's shop windows read as flat white boxes (craft critic A).",
+      "fix": "Kept: the door is the walk's climax and passes every gate; flat shop windows are the first thing to detail next run. Final render, all six scenes step in order at both sizes; gates re-run on this build."
+    }
+  ],
+  "self_note": "Gen 275 candidate 3 (furthest push of light). The 2D canvas still draws everything first (plan lines, lights, masses, knock-outs) and is uploaded each frame as a texture into the GL film pass (initGL: pass() renders the 3D city into rtS, post() does bright pass, 6-level dual-filter bloom, ACES, fringe, vignette, grain, zoom blur). flush() with no colour draws the faint plan lines and fades them out with GLMIX; flush(TEAL,a,w) draws lines that are light (TELOS's drawing). The scn() HDR lift only applies to 2D pixels with alpha > 0.86, so soft glows never bloom; tune EXP[], uBloom and the rig intensities together. LAP counts wraps from the door back to the street; odd laps use the crane pose. The contrast audit reads body background: body stays white (the plain page) and html is near-black; scene lines are p role=heading, not h2. Laura's window is LWS-sized (1.1 x 1.6).",
+  "craft_judge": {
+    "verdict": "PASS",
+    "iterations": 1
+  }
+}

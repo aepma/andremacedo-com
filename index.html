@@ -5,51 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>André Macedo, co-founder of RealWorld.fi and ActualSales</title>
 <meta name="description" content="André Macedo is a Portuguese entrepreneur. He co-founded RealWorld.fi, which gives loans against valuables, and ActualSales, which finds sales leads.">
-<meta name="theme-color" content="#1f8fff">
+<meta name="theme-color" content="#06070a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  /* the city: one azure ground, one black ink, white only where there is light.
-     RealWorld.fi is the gold room: its vault and its sign turn gold and navy.
-     Four more colours live on one or two chosen objects each. */
-  @property --bg{syntax:'<color>';inherits:true;initial-value:#1f8fff}
-  @property --ink{syntax:'<color>';inherits:true;initial-value:#121212}
+  /* the city at night, drawn only by light. Near-black ground; light is the only colour.
+     Warm amber is Andre's: lamps, lit windows, his open door, his name plate's glow.
+     Cool blue and TELOS teal are the machine: its search across the windows, its workshop.
+     RealWorld.fi keeps its gold: the vault is lit gold. */
   :root{
-    --azure:#1f8fff;
-    --ink:#121212;
+    --night:#06070a;
+    --ink:#0a0b0f;
     --white:#ffffff;
-    --dim:#d6d6d6;
+    --text:#f3efe8;
+    --dim:#a7abb4;
+    --amber:#ffb45e; --amber-hi:#ffd59c;
     --gold-lo:#b08a52; --gold:#d4a865; --gold-hi:#f4d895; --navy:#162642;
-    --ivory:#f5eedb; --copper:#b87333;
+    --slate:#0f141c; --teal:#5ec8cf; --teal-dim:#9fdde1;
     --din:"DIN Alternate","Bahnschrift","D-DIN","Roboto","Arial",sans-serif;
     --tall:"DIN Condensed","Bahnschrift Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+    --cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
     --sans:"Avenir Next","Avenir","Segoe UI","Roboto","Arial",sans-serif;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
     /* one ratio, 1.333 */
     --s0:0.875rem; --s1:1rem; --s2:1.333rem; --s3:1.777rem; --s4:2.369rem; --s5:3.157rem; --s6:4.209rem; --s7:5.61rem; --s8:7.478rem;
     --u:8px;
     --edge:calc(var(--u) * 7);
-    --bg:var(--azure); --fg:var(--ink); --fg-dim:#3b3b3b; --accent:var(--azure);
+    --bg:var(--night); --fg:var(--text); --fg-dim:var(--dim); --accent:var(--amber);
   }
-  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
-  body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:none;
-    --bg:var(--azure);--ink:#121212;transition:--bg .6s ease, --ink .6s ease}
-  /* the vault is RealWorld.fi's room: gold ground, navy ink */
-  body[data-scene="1"]{--bg:var(--gold);--ink:var(--navy)}
+  html,body{margin:0;height:100%;overflow:hidden;color:var(--text)}
+  /* the page under the film is the plain white page it edits itself out of; the night is drawn over it */
+  html{background:var(--night)} body{background:#ffffff}
+  body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:none}
   #gl,#world{position:fixed;inset:0;width:100%;height:100%;display:block}
   #gl{z-index:0}
-  #world{z-index:1}
+  #world{z-index:1;transition:opacity .6s}
+  body.lit #world{opacity:0}
 
   /* visitor floor: his name plate. White enamel, black letters, an ink keyline and four
-     screws: the plain page's black-on-white text, made into a sign. It is biggest in the
-     street; in the vault it turns RealWorld.fi pale gold and navy; at the end it leaves
-     the corner and hangs, lit, on the wall beside his open door. */
-  body{--plate:#ffffff;--plate-ink:#121212;--plate-rule:#121212}
-  body[data-scene="1"]{--plate:var(--gold-hi);--plate-ink:var(--navy);--plate-rule:var(--navy)}
-  .floor{position:fixed;z-index:20;top:calc(var(--u) * 5);left:calc(var(--u) * 5);margin:0;padding:0;
-    transition:top .7s cubic-bezier(.2,.7,.2,1), left .7s cubic-bezier(.2,.7,.2,1)}
+     screws, lit from below by the street. In the vault it turns RealWorld.fi pale gold and
+     navy; at the end it leaves the corner and hangs, lit, on the wall beside his open door. */
+  body{--plate:#ffffff;--plate-ink:#121212;--plate-rule:#121212;--plate-glow:rgba(255,170,84,.20)}
+  body[data-scene="1"]{--plate:var(--gold-hi);--plate-ink:var(--navy);--plate-rule:var(--navy);--plate-glow:rgba(255,196,110,.26)}
+  body[data-scene="3"]{--plate-glow:rgba(94,200,207,.16)}
+  .floor{position:fixed;z-index:20;top:calc(var(--u) * 5);left:calc(var(--u) * 5);margin:0;padding:0}
   .plate{position:relative;box-sizing:border-box;width:max-content;will-change:transform;background:var(--plate);color:var(--plate-ink);
-    padding:calc(var(--u) * 3.5) calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) * 4);box-shadow:0 0 0 3px var(--bg);
-    transition:background-color .45s .2s, padding .7s cubic-bezier(.2,.7,.2,1), box-shadow .45s .2s}
+    padding:calc(var(--u) * 3.5) calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) * 4);
+    box-shadow:0 0 0 3px var(--night), 0 18px 70px 4px var(--plate-glow), 0 0 140px 30px var(--plate-glow);
+    transition:background-color .45s .2s, padding .7s cubic-bezier(.2,.7,.2,1), box-shadow .9s}
   .plate::before{content:"";position:absolute;inset:7px;border:2px solid var(--plate-rule);pointer-events:none;transition:border-color .45s .2s}
   .plate::after{content:"";position:absolute;inset:13px;pointer-events:none;
     background:radial-gradient(circle,var(--plate-rule) 0 2.4px,transparent 3px) left top/7px 7px no-repeat,
@@ -62,114 +64,99 @@
   .floor-mail{display:inline-block;margin-top:calc(var(--u) * 1.25);font:500 var(--s1)/1.3 var(--mono);color:var(--plate-ink);
     text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;transition:font-size .8s}
   .floor-mail:focus-visible{outline:3px solid var(--plate-ink);outline-offset:3px}
-  /* the street: the plate at full size, the name as large as a shop sign */
   body[data-scene="0"] .floor-name{font-size:var(--s8)}
   body[data-scene="0"] .floor-role{font-size:var(--s2)}
   body[data-scene="0"] .plate{padding:calc(var(--u) * 4) calc(var(--u) * 5) calc(var(--u) * 3.5) calc(var(--u) * 5)}
-  /* the door: the plate hangs on the wall and his address is lit */
+  /* the door: the plate hangs on the wall under the lamp, and his address is lit */
   body[data-scene="4"] .floor-name{font-size:var(--s6)}
   body[data-scene="4"] .floor-role{max-width:340px}
-  body[data-scene="4"] .plate{box-shadow:0 0 0 3px var(--bg), 0 0 48px 18px rgba(255,255,255,.5)}
-  body[data-scene="4"] .floor-mail{background:var(--ink);color:var(--white);font-size:var(--s2);padding:3px 10px 5px;margin-left:-10px;text-decoration-color:var(--azure)}
+  body[data-scene="4"] .plate{box-shadow:0 0 0 3px var(--night), 0 0 60px 14px rgba(255,186,104,.42), 0 0 180px 60px rgba(255,160,70,.22)}
+  body[data-scene="4"] .floor-mail{background:#121212;color:var(--amber-hi);font-size:var(--s2);padding:3px 10px 5px;margin-left:-10px;text-decoration-color:var(--amber)}
   @media (min-width:701px) and (max-width:1180px){
     body[data-scene="0"] .floor-name{font-size:var(--s7)}
     body[data-scene="0"] .floor-role{font-size:var(--s1)}
   }
 
-  /* the walk as a transit line: five stops, you are at the filled one */
-  .route{position:fixed;z-index:10;top:calc(var(--u) * 6);right:var(--edge);display:flex;margin:0;padding:var(--u) calc(var(--u) * 1.5) var(--u) calc(var(--u) * 1.5);list-style:none;background:var(--bg);
-    font:500 var(--s0)/1 var(--mono);transition:opacity .5s}
-  .route li{position:relative;padding:22px calc(var(--u) * 3) 0 0;white-space:nowrap}
+  /* the walk as a transit line: five stops; the one you are at is lit */
+  .route{position:fixed;z-index:10;top:calc(var(--u) * 6);right:var(--edge);display:flex;margin:0;padding:var(--u) calc(var(--u) * 1.5);list-style:none;
+    background:rgba(6,7,10,.62);font:500 var(--s0)/1 var(--mono);color:var(--dim);transition:opacity .5s}
+  .route li{position:relative;padding:22px calc(var(--u) * 3) 0 0;white-space:nowrap;transition:color .5s}
   .route li:last-child{padding-right:0}
-  .route li::before{content:"";position:absolute;left:0;top:2px;width:12px;height:12px;border:2px solid var(--ink);background:var(--bg);box-sizing:border-box;z-index:1}
-  .route li::after{content:"";position:absolute;left:12px;right:0;top:7px;height:2px;background:var(--ink)}
+  .route li::before{content:"";position:absolute;left:1px;top:3px;width:8px;height:8px;border-radius:50%;background:#3a3f4a;box-sizing:border-box;z-index:1;transition:background .5s, box-shadow .5s}
+  .route li::after{content:"";position:absolute;left:14px;right:6px;top:6px;height:1px;background:#3a3f4a}
   .route li:last-child::after{display:none}
-  .route li.on::before{background:var(--ink)}
-  .route li.on{font-weight:700}
+  .route li.on{color:var(--amber-hi)}
+  .route li.on::before{background:var(--amber);box-shadow:0 0 10px 3px rgba(255,170,80,.55)}
+  body[data-scene="3"] .route li.on{color:var(--teal)}
+  body[data-scene="3"] .route li.on::before{background:var(--teal);box-shadow:0 0 10px 3px rgba(94,200,207,.5)}
   body.plain .route, body.building .route{opacity:0}
 
-  /* scene words: street signs on a post that stands in the drawing */
+  /* one short line of large type per scene, its words coming out of the dark one by one,
+     one word lit warm. Under it, a few plain small words. */
   .stage-copy{position:fixed;inset:0;z-index:3;pointer-events:none}
-  .scene-copy{position:absolute;left:var(--edge);bottom:calc(var(--u) * 13);right:var(--edge);display:flex;flex-direction:column;align-items:flex-start;
-    visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .35s, transform .5s, visibility 0s .5s}
-  .scene-copy.on{visibility:visible;opacity:1;transform:none;transition:opacity .5s .05s, transform .7s .05s cubic-bezier(.2,.7,.2,1), visibility 0s}
-  .post{filter:drop-shadow(2px 0 0 var(--bg)) drop-shadow(-2px 0 0 var(--bg)) drop-shadow(0 2px 0 var(--bg)) drop-shadow(0 -2px 0 var(--bg));position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u) * 1.5);padding-bottom:calc(var(--u) * 2.5);max-width:100%}
-  .pole{position:absolute;left:0;top:-40px;bottom:0;width:14px;background:var(--ink)}
-  .pole::before{content:"";position:absolute;left:-4px;top:-16px;width:22px;height:18px;background:var(--ink);border-radius:11px 11px 2px 2px}
-  .pole::after{content:"";position:absolute;left:-8px;bottom:0;width:30px;height:10px;background:var(--ink)}
-  .shade{position:absolute;left:18px;bottom:0;width:150px;height:18px;overflow:visible}
-  .sign{position:relative;margin-left:7px;display:flex;align-items:flex-start;gap:calc(var(--u) * 2);background:var(--ink);color:var(--white);
-    padding:calc(var(--u) * 2.25) calc(var(--u) * 8) calc(var(--u) * 2.5) calc(var(--u) * 3.5);max-width:calc(100% - 7px);box-sizing:border-box;
-    --tip:40px;clip-path:polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
-    transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-  .sign::before,.sign::after{content:"";position:absolute;pointer-events:none}
-  .sign::before{inset:6px;background:var(--bg);clip-path:polygon(0 0, calc(100% - var(--tip) + 3px) 0, 100% 50%, calc(100% - var(--tip) + 3px) 100%, 0 100%)}
-  .sign::after{inset:8px;background:var(--ink) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.4 -1.5'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='.5'/></svg>");clip-path:polygon(0 0, calc(100% - var(--tip) + 4px) 0, 100% 50%, calc(100% - var(--tip) + 4px) 100%, 0 100%)}
-  .sign.flat{clip-path:none;padding-right:calc(var(--u) * 3.5)}
-  .sign .mbl{display:none}
-  .sign .arw.to-plate{--r:-30deg}
-  .sign.flat::before,.sign.flat::after{clip-path:none}
-  .sign > *{position:relative;z-index:1}
-  .bolt{position:absolute !important;left:14px;width:6px;height:6px;border-radius:50%;background:var(--bg)}
-  .bolt.t{top:14px}.bolt.b{bottom:14px}
-  .sign .arw{flex:none;width:calc(var(--s4) * .8);height:calc(var(--s4) * .8);color:var(--bg);transform:rotate(var(--r, 0deg))}
-  .sign-t{margin:0;font:700 var(--s4)/1 var(--din);color:var(--bg);letter-spacing:-0.01em}
-  .sign-l{margin:var(--u) 0 0;font:700 var(--s2)/1.25 var(--din);color:var(--white);white-space:nowrap}
-  .sign-l + .sign-l{margin-top:0}
-  .sign-m{margin:var(--u) 0 0;font:500 var(--s0)/1.3 var(--mono);color:var(--dim);text-wrap:balance}
-  /* RealWorld.fi's sign: a navy plate, a gold rim, gold letters */
-  .sign.rw{background:var(--navy)}
-  .sign.rw::before{background:var(--gold)}
-  .sign.rw::after{background-color:var(--navy)}
-  .sign.rw .sign-t{color:var(--gold)}
-  .sign.rw .bolt{background:var(--gold)}
-  /* TELOS's own line: an ivory paper tag pinned to the post with a copper pin */
-  .note{position:relative;margin:0 0 0 30px;font:700 var(--s1)/1.35 var(--din);background:var(--ivory);color:var(--ink);
-    border:2px solid var(--ink);padding:calc(var(--u) * 1.25) calc(var(--u) * 2.5) calc(var(--u) * 1.5) calc(var(--u) * 4.5)}
-  .note::before{content:"";position:absolute;left:13px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--copper);box-shadow:0 0 0 2px var(--ink)}
-  .note span{display:block}
-  .note .who{font-size:var(--s2);line-height:1.2}
-  .go{pointer-events:auto;margin-left:30px;display:inline-flex;align-items:center;gap:var(--u);font:600 var(--s1)/1.2 var(--sans);color:var(--ink);background:var(--bg);
-    border:2px solid var(--ink);border-radius:4px;padding:var(--u) calc(var(--u) * 2);text-decoration:none}
-  .go:hover,.go:focus-visible{background:var(--ink);color:var(--bg);outline:none}
+  .scene-copy{position:absolute;left:var(--edge);bottom:calc(var(--u) * 14);max-width:min(760px, 64vw);
+    visibility:hidden;opacity:0;transition:opacity .45s, visibility 0s .45s}
+  /* a full-bleed shade low on the screen, so the words sit in the dark, never on a light */
+  .scene-copy::before{content:"";position:fixed;left:0;right:0;bottom:0;height:64vh;z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse 62% 70% at 20% 92%, rgba(4,5,8,.74), rgba(4,5,8,.42) 55%, rgba(4,5,8,0) 100%)}
+  .scene-copy.on{visibility:visible;opacity:1;transition:opacity .3s, visibility 0s}
+  .line{margin:0 0 calc(var(--u) * 2.5);font:300 var(--s6)/1.02 var(--cond);letter-spacing:-0.012em;color:var(--text);text-wrap:balance;
+    text-shadow:0 0 28px rgba(0,0,0,.55)}
+  .line .w{display:inline-block;opacity:0}
+  .scene-copy.on .line .w{animation:wIn .85s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 85ms + 60ms)}
+  .line .k{color:var(--amber);font-weight:500;text-shadow:0 0 22px rgba(255,150,50,.55), 0 0 60px rgba(255,140,40,.35)}
+  .line .k.gold{color:var(--gold-hi);text-shadow:0 0 22px rgba(255,200,110,.55), 0 0 60px rgba(255,180,80,.3)}
+  .line .k.teal{color:var(--teal);text-shadow:0 0 22px rgba(94,200,207,.55), 0 0 60px rgba(94,200,207,.3)}
+  @keyframes wIn{from{opacity:0;filter:blur(12px);transform:translateY(.1em)}to{opacity:1;filter:blur(0);transform:none}}
+  .cos{margin:0;display:grid;grid-template-columns:max-content 1fr;column-gap:calc(var(--u) * 2.5);row-gap:calc(var(--u) * .75);align-items:baseline}
+  .cos dt{font:700 var(--s2)/1.2 var(--din);color:var(--text)}
+  .cos dt.rw{color:var(--gold)}
+  .cos dd{margin:0;font:500 var(--s1)/1.3 var(--sans);color:#d5d8de}
+  .cap{margin:0;font:500 var(--s2)/1.35 var(--sans);color:#dcdfe4;text-wrap:balance}
+  .cap b{font:700 var(--s2)/1.2 var(--din);color:var(--gold);margin-right:.35em}
+  .cap b.as{color:var(--text);margin-right:.2em}
+  .cap .n{color:var(--amber-hi);font-weight:600}
+  .cap .mbl{display:none}
+  /* TELOS's own voice: mono, teal on slate */
+  .tag{display:inline-block;margin:calc(var(--u) * 2.5) 0 0;padding:calc(var(--u) * 1.25) calc(var(--u) * 2) calc(var(--u) * 1.25) calc(var(--u) * 4);position:relative;
+    background:var(--slate);border:1px solid rgba(94,200,207,.45);font:500 var(--s0)/1.45 var(--mono);color:var(--teal-dim);max-width:100%;box-sizing:border-box}
+  .tag::before{content:"";position:absolute;left:13px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px 2px rgba(94,200,207,.7)}
+  .tag b{color:var(--teal);font-weight:700}
+  .cameo{display:inline-block;vertical-align:-0.06em;width:.62em;height:.75em;margin-right:.18em;color:var(--amber-hi)}
+  .go{pointer-events:auto;margin-top:calc(var(--u) * 2.5);display:inline-flex;align-items:center;gap:var(--u);font:600 var(--s1)/1.2 var(--sans);color:var(--text);
+    background:rgba(6,7,10,.7);border:1px solid rgba(255,214,160,.55);border-radius:3px;padding:var(--u) calc(var(--u) * 2);text-decoration:none;cursor:pointer}
+  .go:hover,.go:focus-visible{background:var(--amber);color:#121212;outline:none}
   .go svg{width:18px;height:18px}
+  .go.back svg{transform:scaleX(-1)}
 
   /* Laura's window: one lit window in the street. Its hit area follows the window */
   .lw{position:fixed;z-index:4;left:0;top:0;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:6px;background:transparent;
     cursor:pointer;display:none;-webkit-tap-highlight-color:transparent;will-change:transform}
   .lw.on{display:block}
-  .lw:focus-visible{outline:3px solid var(--white);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
-  /* the garden behind it: an ivory plaque on a stake, with her profile in a cameo */
-  .sign.gdn{background:var(--ivory);color:var(--ink);box-shadow:0 0 0 3px var(--ink);align-items:center}
-  .sign.gdn::before{inset:5px;background:none;border:1.5px solid var(--ink);clip-path:none}
-  .sign.gdn::after{display:none}
-  .sign.gdn .sign-t{color:var(--ink)}
-  .sign.gdn .sign-l{color:var(--ink)}
-  .sign.gdn .bolt{background:var(--copper)}
-  .cameo{flex:none;width:44px;height:53px;color:var(--ink)}
-  .go.back svg{transform:scaleX(-1)}
+  .lw:focus-visible{outline:2px solid var(--amber-hi);outline-offset:2px}
 
   .dock{position:fixed;z-index:10;left:var(--edge);bottom:calc(var(--u) * 4);display:flex;align-items:center;gap:calc(var(--u) * 2);
-    font:500 var(--s0)/1.2 var(--mono);background:var(--bg);padding:4px var(--u);margin-left:calc(var(--u) * -1)}
-  .dock button{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:4px;padding:5px 12px;cursor:pointer}
-  .dock button:hover{background:var(--ink);color:var(--bg)}
-  .dock button:focus-visible{outline:3px solid var(--white);outline-offset:2px}
+    font:500 var(--s0)/1.2 var(--mono);color:var(--dim)}
+  .dock button{font:inherit;color:var(--text);background:rgba(6,7,10,.7);border:1px solid rgba(255,255,255,.4);border-radius:3px;padding:5px 12px;cursor:pointer}
+  .dock button:hover{background:var(--text);color:#121212}
+  .dock button:focus-visible{outline:2px solid var(--amber-hi);outline-offset:2px}
+  .hint{background:rgba(6,7,10,.55);padding:2px 4px}
 
-  /* the help button: a solid black disc with a plain label, never a ghost */
-  html body #telos-chat-fab{opacity:1;width:56px;height:56px;right:28px;bottom:26px;background:var(--ink);color:var(--bg);border:0;
-    font:700 28px/1 var(--din);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+  /* the help button and its label are TELOS's: slate and teal */
+  html body #telos-chat-fab{opacity:1;width:56px;height:56px;right:28px;bottom:26px;background:var(--slate);color:var(--teal);border:1px solid rgba(94,200,207,.7);
+    font:700 26px/1 var(--din);box-shadow:0 0 0 3px var(--night),0 0 26px 2px rgba(94,200,207,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
   html body #telos-chat-fab:hover{transform:scale(1.06)}
-  html body #telos-chat-fab:focus-visible{outline:3px solid var(--white);outline-offset:6px}
-  .ask{position:fixed;z-index:10;right:100px;bottom:40px;display:flex;align-items:center;gap:var(--u);font:600 var(--s0)/1.2 var(--mono);color:var(--ink);
-    background:var(--bg);border:0;padding:4px var(--u);cursor:pointer}
+  html body #telos-chat-fab:focus-visible{outline:2px solid var(--teal);outline-offset:6px}
+  .ask{position:fixed;z-index:10;right:100px;bottom:40px;display:flex;align-items:center;gap:var(--u);font:600 var(--s0)/1.2 var(--mono);color:var(--teal);
+    background:var(--slate);border:1px solid rgba(94,200,207,.4);padding:5px 10px;cursor:pointer}
   .ask svg{width:22px;height:14px}
   .ask:hover span,.ask:focus-visible span{text-decoration:underline;text-underline-offset:3px}
-  .ask:focus-visible{outline:3px solid var(--white);outline-offset:2px}
+  .ask:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 
-  /* the plain page this one edits itself out of */
+  /* the plain page this one edits itself out of; TELOS's teal pen wipes it away */
   .plain-layer{position:fixed;inset:0;z-index:15;background:#fff;color:#000;font:400 16px/1.25 Arial,sans-serif;padding:120px 8px 0;box-sizing:border-box;display:none}
   .plain-layer p{margin:0 0 16px}
-  .pen{position:fixed;top:0;bottom:0;left:0;width:3px;background:var(--ink);z-index:16;display:none}
+  .pen{position:fixed;top:0;bottom:0;left:0;width:3px;background:var(--teal);box-shadow:0 0 18px 4px rgba(94,200,207,.7);z-index:16;display:none}
   body.plain .plain-layer, body.plain .pen, body.building .plain-layer, body.building .pen{display:block}
   body.plain .floor{top:8px;left:8px;padding:0}
   body.plain .plate{background:#fff;color:#000;padding:0;box-shadow:none}
@@ -177,7 +164,6 @@
   body.plain .floor-name{font:700 32px/1.15 Arial,sans-serif;letter-spacing:0;color:#000}
   body.plain .floor-role{margin:4px 0 0;font:400 16px/1.25 Arial,sans-serif;color:#000}
   body.plain .floor-mail{margin-top:4px;font:400 16px/1.25 Arial,sans-serif;color:#0000ee;text-decoration-thickness:1px;text-underline-offset:2px}
-  body.plain .scene-copy .sign{transform:translateX(-6px)}
 
   @media (max-width:700px){
     :root{--edge:20px}
@@ -189,43 +175,50 @@
     body[data-scene] .floor-role{font-size:var(--s0);margin-top:6px}
     body[data-scene] .floor-mail{font-size:var(--s0);margin-top:8px}
     body[data-scene="4"] .floor-mail{font-size:var(--s1)}
-    .note .who{font-size:var(--s1)}
-    .note{padding:8px 14px 9px 32px}
-    .note::before{left:11px;top:13px;width:8px;height:8px}
-    .sign .dsk{display:none}
-    .sign .mbl{display:inline}
-    .route{position:static;margin:16px 0 0;padding:0;background:transparent}
-    .route li{padding:21px 14px 0 0}
+    .route{position:static;margin:16px 0 0;padding:6px 10px;width:max-content;max-width:100%;box-sizing:border-box}
+    .route li{padding:20px 12px 0 0}
     .route li:last-child{padding-right:0}
-    .scene-copy{bottom:84px}
-    .post{gap:12px;padding-bottom:18px}
-    .pole{width:12px;top:-30px}
-    .pole::before{left:-4px;width:20px;height:16px;top:-14px}
-    .pole::after{left:-7px;width:26px}
-    .shade{left:16px;width:120px}
-    .sign{margin-left:6px;gap:12px;padding:14px 44px 15px 22px;--tip:28px}
-    .sign::before{inset:5px}
-    .sign::after{inset:7px}
-    .sign.flat{padding-right:18px}
-    .bolt{left:11px}
-    .bolt.t{top:11px}.bolt.b{bottom:11px}
-    .sign .arw{width:28px;height:28px}
-    .sign .arw.to-plate{--r:-90deg}
-    .cameo{width:34px;height:41px}
-    .sign-t{font-size:var(--s3)}
-    .sign-l{font-size:var(--s1)}
-    .note{font-size:var(--s0);margin-left:24px}
-    .go{margin-left:24px}
+    .scene-copy{left:20px;right:20px;bottom:84px;max-width:none}
+    .scene-copy::before{height:58vh;background:linear-gradient(rgba(4,5,8,0),rgba(4,5,8,.62) 42%,rgba(4,5,8,.7))}
+    .line{font-size:var(--s4);line-height:1.05;margin-bottom:12px}
+    .cos{column-gap:12px;row-gap:4px}
+    .cos dt{font-size:var(--s1)}
+    .cos dd{font-size:var(--s0)}
+    .cap{font-size:var(--s1)}
+    .cap b{font-size:var(--s1)}
+    .cap .dsk{display:none}
+    .cap .mbl{display:inline}
+    .tag{margin-top:14px;padding:8px 12px 8px 28px}
+    .tag::before{left:11px;top:14px;width:7px;height:7px}
+    .go{margin-top:14px}
     .dock{bottom:24px;left:20px;gap:12px}
-    html body #telos-chat-fab{width:50px;height:50px;right:18px;bottom:20px;font-size:24px}
+    html body #telos-chat-fab{width:50px;height:50px;right:18px;bottom:20px;font-size:23px}
     .ask{display:none}
   }
   @media (prefers-reduced-motion: reduce){
-    .floor,.scene-copy,.scene-copy.on,.sign,.floor-mail,.route{transition:none !important}
+    .floor,.scene-copy,.scene-copy.on,.floor-mail,.route,#world{transition:none !important}
+    .scene-copy.on .line .w{animation:none;opacity:1}
+  }
+  /* while the walk plays by itself his plate holds still: same corner, same size, same
+     letters, so his name, role and address never move or shrink under someone reading
+     them. It grows, shrinks and goes to hang by the door only when the visitor walks. */
+  @media (min-width:701px){
+    body.auto:not(.plain) .plate{padding:calc(var(--u) * 4) calc(var(--u) * 5) calc(var(--u) * 3.5) calc(var(--u) * 5)}
+  }
+  @media (min-width:1181px){
+    body.auto:not(.plain) .floor-name{font-size:var(--s8)}
+    body.auto:not(.plain) .floor-role{font-size:var(--s2)}
+  }
+  body.auto[data-scene="4"] .floor-role{max-width:none}
+  body.auto[data-scene="4"] .floor-mail{background:none;color:var(--plate-ink);font-size:var(--s1);padding:0;margin-left:0;text-decoration-color:currentColor}
+  body.auto .cap .dsk{display:none}
+  body.auto .cap .mbl{display:inline}
+  @media (max-width:700px){
+    body.auto[data-scene="4"] .floor-mail{font-size:var(--s0)}
   }
 </style>
 </head>
-<body class="plain" data-scene="0">
+<body class="plain auto" data-scene="0">
 <canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="world" aria-hidden="true"></canvas>
 <button type="button" class="lw" id="lw" aria-label="A lit window. Open it."></button>
@@ -241,68 +234,36 @@
 
 <!-- @section:overlay-center:start -->
 <main class="stage-copy" id="copy" aria-live="polite">
-  <div class="scene-copy on" data-copy="0">
-    <div class="post">
-      <span class="pole" aria-hidden="true"></span>
-      <div class="sign rw"><span class="bolt t" aria-hidden="true"></span><span class="bolt b" aria-hidden="true"></span>
-        <div><p class="sign-t" role="heading" aria-level="2">RealWorld.fi</p><p class="sign-l">Loans against your valuables.</p></div>
-      </div>
-      <div class="sign"><span class="bolt t" aria-hidden="true"></span><span class="bolt b" aria-hidden="true"></span>
-        <div><p class="sign-t" role="heading" aria-level="2">ActualSales</p><p class="sign-l">Finds you new customers.</p></div>
-      </div>
-      <p class="note"><span class="who">I'm TELOS, Andre's AI.</span> <span>I rebuild this page every week.</span></p>
-      <svg class="shade" viewBox="0 0 150 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17 L148 12 M6 17 l9 -9 M18 17 l9 -9 M30 16.5 l9 -9 M42 16 l9 -8.5 M54 15.7 l9 -8.5 M66 15.3 l9 -8 M78 15 l8 -7.5 M90 14.6 l8 -7 M102 14.2 l7 -6.5 M114 13.8 l6 -6 M126 13.4 l5 -5" stroke="#121212" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
-    </div>
-  </div>
-  <div class="scene-copy" data-copy="1">
-    <div class="post">
-      <span class="pole" aria-hidden="true"></span>
-      <div class="sign rw"><span class="bolt t" aria-hidden="true"></span><span class="bolt b" aria-hidden="true"></span>
-        <div><p class="sign-t" role="heading" aria-level="2">RealWorld.fi</p><p class="sign-l">Leave a watch in the vault.</p><p class="sign-l">Walk out with a loan.</p><p class="sign-m">Pay it back and the watch comes home.</p></div>
-      </div>
-      <svg class="shade" viewBox="0 0 150 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17 L148 12 M6 17 l9 -9 M18 17 l9 -9 M30 16.5 l9 -9 M42 16 l9 -8.5 M54 15.7 l9 -8.5 M66 15.3 l9 -8 M78 15 l8 -7.5 M90 14.6 l8 -7 M102 14.2 l7 -6.5 M114 13.8 l6 -6 M126 13.4 l5 -5" stroke="#121212" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
-    </div>
-  </div>
-  <div class="scene-copy" data-copy="2">
-    <div class="post">
-      <span class="pole" aria-hidden="true"></span>
-      <div class="sign"><span class="bolt t" aria-hidden="true"></span><span class="bolt b" aria-hidden="true"></span>
-        <div><p class="sign-t" role="heading" aria-level="2">ActualSales</p><p class="sign-l">Every window is a company.</p><p class="sign-l">It finds the few ready to buy.</p><p class="sign-m"><span id="litN">12</span> lit of <span id="winN">1,000</span></p></div>
-      </div>
-      <svg class="shade" viewBox="0 0 150 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17 L148 12 M6 17 l9 -9 M18 17 l9 -9 M30 16.5 l9 -9 M42 16 l9 -8.5 M54 15.7 l9 -8.5 M66 15.3 l9 -8 M78 15 l8 -7.5 M90 14.6 l8 -7 M102 14.2 l7 -6.5 M114 13.8 l6 -6 M126 13.4 l5 -5" stroke="#121212" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
-    </div>
-  </div>
-  <div class="scene-copy" data-copy="3">
-    <div class="post">
-      <span class="pole" aria-hidden="true"></span>
-      <div class="sign"><span class="bolt t" aria-hidden="true"></span><span class="bolt b" aria-hidden="true"></span>
-        <div><p class="sign-t" role="heading" aria-level="2">TELOS</p><p class="sign-l">I'm Andre's AI.</p><p class="sign-l">I redraw this page every week.</p><p class="sign-m">This is week <span id="wk">48</span>.</p></div>
-      </div>
-      <svg class="shade" viewBox="0 0 150 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17 L148 12 M6 17 l9 -9 M18 17 l9 -9 M30 16.5 l9 -9 M42 16 l9 -8.5 M54 15.7 l9 -8.5 M66 15.3 l9 -8 M78 15 l8 -7.5 M90 14.6 l8 -7 M102 14.2 l7 -6.5 M114 13.8 l6 -6 M126 13.4 l5 -5" stroke="#121212" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
-    </div>
-  </div>
-  <div class="scene-copy" data-copy="4">
-    <div class="post">
-      <span class="pole" aria-hidden="true"></span>
-      <div class="sign flat"><span class="bolt t" aria-hidden="true"></span><span class="bolt b" aria-hidden="true"></span>
-        <svg class="arw to-plate" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>
-        <div><p class="sign-t" role="heading" aria-level="2">Email Andre</p><p class="sign-l"><span class="dsk">It is on his name plate, by the door.</span><span class="mbl">His address is at the top.</span></p></div>
-      </div>
-      <a class="go" href="/archive.html">Earlier pages and experiments <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></a>
-      <svg class="shade" viewBox="0 0 150 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17 L148 12 M6 17 l9 -9 M18 17 l9 -9 M30 16.5 l9 -9 M42 16 l9 -8.5 M54 15.7 l9 -8.5 M66 15.3 l9 -8 M78 15 l8 -7.5 M90 14.6 l8 -7 M102 14.2 l7 -6.5 M114 13.8 l6 -6 M126 13.4 l5 -5" stroke="#121212" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
-    </div>
-  </div>
-  <div class="scene-copy" data-copy="5">
-    <div class="post">
-      <span class="pole" aria-hidden="true"></span>
-      <div class="sign flat gdn"><span class="bolt t" aria-hidden="true"></span><span class="bolt b" aria-hidden="true"></span>
-        <svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>
-        <div><p class="sign-t" role="heading" aria-level="2">For Laura</p><p class="sign-l">A quiet garden in the city.</p><p class="sign-l">The lamp stays on for her.</p></div>
-      </div>
-      <button type="button" class="go back" id="lauraBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>Back to the street</button>
-      <svg class="shade" viewBox="0 0 150 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17 L148 12 M6 17 l9 -9 M18 17 l9 -9 M30 16.5 l9 -9 M42 16 l9 -8.5 M54 15.7 l9 -8.5 M66 15.3 l9 -8 M78 15 l8 -7.5 M90 14.6 l8 -7 M102 14.2 l7 -6.5 M114 13.8 l6 -6 M126 13.4 l5 -5" stroke="#121212" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
-    </div>
-  </div>
+  <section class="scene-copy on" data-copy="0">
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Come</span> <span class="w" style="--i:1">in.</span> <span class="w" style="--i:2">The</span> <span class="w k" style="--i:3">lights</span> <span class="w" style="--i:4">are</span> <span class="w" style="--i:5">on.</span></p>
+    <dl class="cos">
+      <dt class="rw">RealWorld.fi</dt><dd>Loans against your valuables.</dd>
+      <dt>ActualSales</dt><dd>Finds you new customers.</dd>
+    </dl>
+    <p class="tag"><b>I'm TELOS, Andre's AI.</b> I rebuild this page every week.</p>
+  </section>
+  <section class="scene-copy" data-copy="1">
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Leave</span> <span class="w" style="--i:1">a</span> <span class="w" style="--i:2">watch.</span> <span class="w" style="--i:3">Take</span> <span class="w" style="--i:4">a</span> <span class="w k gold" style="--i:5">loan.</span></p>
+    <p class="cap"><b>RealWorld.fi</b> Pay it back and the watch comes home.</p>
+  </section>
+  <section class="scene-copy" data-copy="2">
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Every</span> <span class="w k" style="--i:1">window</span> <span class="w" style="--i:2">is</span> <span class="w" style="--i:3">a</span> <span class="w" style="--i:4">company.</span></p>
+    <p class="cap"><b class="as">ActualSales</b> finds the <span class="n" id="litN">12</span> of <span id="winN">1,000</span> that are ready to buy.</p>
+  </section>
+  <section class="scene-copy" data-copy="3">
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">I</span> <span class="w k teal" style="--i:1">redraw</span> <span class="w" style="--i:2">this</span> <span class="w" style="--i:3">page</span> <span class="w" style="--i:4">every</span> <span class="w" style="--i:5">week.</span></p>
+    <p class="tag"><b>I'm TELOS, Andre's AI.</b> This is week <span id="wk">48</span>.</p>
+  </section>
+  <section class="scene-copy" data-copy="4">
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Write</span> <span class="w" style="--i:1">to</span> <span class="w k" style="--i:2">Andre.</span></p>
+    <p class="cap"><span class="dsk">His address is on the plate by the door.</span><span class="mbl">His address is at the top.</span></p>
+    <a class="go" href="/archive.html">Earlier pages and experiments <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
+  </section>
+  <section class="scene-copy" data-copy="5">
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0"><svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="5"/></svg>For</span> <span class="w k" style="--i:1">Laura.</span></p>
+    <p class="cap">A quiet garden in the city. The lamp stays on for her.</p>
+    <button type="button" class="go back" id="lauraBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>Back to the street</button>
+  </section>
 </main>
 <!-- @section:overlay-center:end -->
 
@@ -310,7 +271,7 @@
   <button type="button" id="playBtn" aria-label="Pause the walk">Pause</button>
   <span class="hint" id="hint">Scroll, use the arrow keys or click to walk on.</span>
 </nav>
-<button type="button" class="ask" id="ask" aria-label="Ask TELOS a question"><span>Questions? Ask TELOS</span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h18M13 1.5L19 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></button>
+<button type="button" class="ask" id="ask" aria-label="Ask TELOS a question"><span>Questions? Ask TELOS</span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h18M13 1.5L19 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button>
 
 <div class="plain-layer" id="plain" aria-hidden="true">
   <p>RealWorld.fi: loans against your valuables.</p>
@@ -323,14 +284,22 @@
 (function(){
 'use strict';
 var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-var AZURE='#1f8fff', BLACK='#121212', WHITE='#ffffff';
+var NIGHT='#06070a', BLACK='#0a0b0f', WHITE='#ffd49a';
 /* RealWorld.fi's gold and navy, and four colours kept for one or two objects each */
 var GOLD='#d4a865', GOLDHI='#f4d895', GOLDLO='#b08a52', NAVY='#162642';
-var VERM='#e34234', GREEN='#1d5c3e', COPPER='#b87333', IVORY='#f5eedb';
+var VERM='#e34234', GREEN='#1d5c3e', COPPER='#b87333', IVORY='#fff1d6';
+/* TELOS's look: slate and teal */
+var SLATE='#0f141c', TEAL='#5ec8cf', TEALHI='#c8f7fa';
 /* Laura's window is lit a little warmer than the rest */
-var WARM='#fff3dc';
-/* the scene being drawn sets the ground, the ink and the colour of its light */
-var BG=AZURE, INK=BLACK, LIGHTC='255,255,255';
+var WARM='#ffc98a';
+/* the scene being drawn sets the ground, the ink and the colour of its light.
+   Before the lit city loads, the drawing is TELOS's: faint cool lines, the plan of the city.
+   Once it loads the lines go out and the city is drawn only by its light. */
+var BG=NIGHT, INK=BLACK, LIGHTC='255,170,90', LINEC='#5d7fb8', LINEA=0.55;
+/* the pointer leans the camera; eased, so it drifts rather than follows */
+var PTX=0, PTY=0, PSX=0, PSY=0, C0=null;
+/* where a cut zooms from, and how hard */
+var ZC=[0.5,0.5], ZOOM=0;
 var TAU=Math.PI*2;
 function clamp(x,a,b){ if(a===undefined){a=0;b=1;} return x<a?a:(x>b?b:x); }
 function ease(x){ x=clamp(x); return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
@@ -357,7 +326,8 @@ function resize(){
 /* ---------- camera and projection ---------- */
 var C=null, cyw=1, syw=0, cpt=1, spt=0, PX=0, PY=0, BUILD=1, NEAR=0.15;
 var TX=0, TY=0, TZ=0;
-function setCam(c){ C=c; cyw=Math.cos(c.yaw); syw=Math.sin(c.yaw); cpt=Math.cos(c.pitch); spt=Math.sin(c.pitch); PX=(MOB?c.mx:c.cx)*W; PY=(MOB?c.my:c.cy)*H; }
+function setCam(c0){ C0=c0; var c=c0; if(PSX||PSY){ c={x:c0.x+PSX*0.2, y:c0.y-PSY*0.1, z:c0.z, yaw:c0.yaw+PSX*0.03, pitch:c0.pitch-PSY*0.022, cx:c0.cx, cy:c0.cy, mx:c0.mx, my:c0.my}; }
+  C=c; cyw=Math.cos(c.yaw); syw=Math.sin(c.yaw); cpt=Math.cos(c.pitch); spt=Math.sin(c.pitch); PX=(MOB?c.mx:c.cx)*W; PY=(MOB?c.my:c.cy)*H; }
 function tr(x,y,z){
   var dx=x-C.x, dy=y*BUILD-C.y, dz=z-C.z;
   var x1=dx*cyw-dz*syw, z1=dx*syw+dz*cyw;
@@ -399,11 +369,15 @@ function inkSeg(x1,y1,x2,y2,w,seed,cls){
   ctx.moveTo(ax+nx*w0,ay+ny*w0); ctx.lineTo(mx+nx*wm,my+ny*wm); ctx.lineTo(bx+nx*w1,by+ny*w1);
   ctx.lineTo(bx-nx*w1,by-ny*w1); ctx.lineTo(mx-nx*wm,my-ny*wm); ctx.lineTo(ax-nx*w0,ay-ny*w0); ctx.closePath();
 }
-function flush(){
-  ctx.fillStyle=INK;
+/* flush(): the plan's faint cool lines, gone once the light has come in.
+   flush(colour, alpha, weight): lines that are themselves light (TELOS drawing in teal). */
+function flush(col, al, wk){
+  var la=col?(al==null?1:al):LINEA*(1-GLMIX);
+  if(la<0.01){ for(var c0=0;c0<3;c0++) for(var b0=0;b0<NB;b0++) BK[c0][b0].length=0; return; }
+  ctx.fillStyle=col||LINEC;
   for(var c=0;c<3;c++) for(var b=0;b<NB;b++){
     var a=BK[c][b]; if(!a.length) continue;
-    ctx.globalAlpha=BA[b]; var w=Math.max(0.75, CW[c]*DW[b]); ctx.beginPath();
+    ctx.globalAlpha=BA[b]*la*(col?1:(c===2?0.55:1)); var w=Math.max(0.75, CW[c]*DW[b]*(col?(wk||0.8):(c===0?0.55:0.6))); ctx.beginPath();
     for(var i=0;i<a.length;i+=5) inkSeg(a[i],a[i+1],a[i+2],a[i+3],w,a[i+4],c);
     ctx.fill(); a.length=0;
   }
@@ -468,7 +442,7 @@ function quadScreen(q){ var r=[]; for(var i=0;i<12;i+=3){ var p=proj(q[i],q[i+1]
 /* ---------- light: white is only ever light ---------- */
 function glowAt(x,y,r,a){
   if(!(r>1)) return;
-  a*=1-0.3*GLMIX;
+  a*=1-0.62*GLMIX;
   var g=ctx.createRadialGradient(x,y,0,x,y,r);
   g.addColorStop(0,'rgba('+LIGHTC+','+a+')'); g.addColorStop(0.45,'rgba('+LIGHTC+','+(a*0.42).toFixed(3)+')'); g.addColorStop(1,'rgba('+LIGHTC+',0)');
   ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r);
@@ -481,14 +455,14 @@ function glowQ(q, halo, a){
 }
 function lightQ(q, cls){ P(q,WHITE,cls==null?1:cls); }
 function spill(q,f,t,a){
-  a*=1-0.45*GLMIX;
+  a*=1-0.7*GLMIX;
   var pf=proj(f[0],f[1],f[2]), pt=proj(t[0],t[1],t[2]); if(!pf||!pt) return;
   var g=ctx.createLinearGradient(pf[0],pf[1],pt[0],pt[1]);
   g.addColorStop(0,'rgba('+LIGHTC+','+a+')'); g.addColorStop(0.5,'rgba('+LIGHTC+','+(a*0.35).toFixed(3)+')'); g.addColorStop(1,'rgba('+LIGHTC+',0)');
   P(q,g);
 }
 function pool(x,y,z,r,a){
-  a*=1-0.7*GLMIX;
+  a*=1-0.85*GLMIX;
   var c=proj(x,y,z), l=proj(x-r,y,z), rr=proj(x+r,y,z), n=proj(x,y,z-r), f=proj(x,y,z+r);
   if(!c||!l||!rr||!n||!f) return;
   var rx=Math.hypot(rr[0]-l[0],rr[1]-l[1])/2, ry=Math.abs(n[1]-f[1])/2, cy=(n[1]+f[1])/2;
@@ -501,7 +475,7 @@ function pool(x,y,z,r,a){
 function bulbGlow(x,y,z,r){ var c=proj(x,y,z); if(c) glowAt(c[0],c[1],F*r/c[2]*7,0.7); }
 function bulb(x,y,z,r){ var c=proj(x,y,z); if(!c) return; var R=F*r/c[2]; ctx.fillStyle=WHITE; ctx.beginPath(); ctx.arc(c[0],c[1],Math.max(1.5,R),0,TAU); ctx.fill(); }
 /* knock-out line: azure cut through a black mass */
-function KO(a,w,col){ ctx.strokeStyle=col||BG; ctx.lineWidth=w||1.4; ctx.lineCap='round'; ctx.beginPath();
+function KO(a,w,col){ ctx.strokeStyle=col||'#1c212b'; ctx.lineWidth=w||1.4; ctx.lineCap='round'; ctx.beginPath();
   for(var i=0;i<a.length;i+=6){ var p=proj(a[i],a[i+1],a[i+2]), q=proj(a[i+3],a[i+4],a[i+5]); if(p&&q){ ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); } }
   ctx.stroke(); }
 
@@ -511,9 +485,9 @@ var END=40;
    It takes the place of one window in the grid and is a little larger, with a window box.
    Her profile faces into the street. u runs to the right, v runs up; mirrored when drawn. */
 var LWS={ex:-1.2, ey:7.6};
-var LW={x0:-1.45, x1:0.15, y0:7.25, y1:9.55};
+var LW={x0:LWS.ex, x1:LWS.ex+1.1, y0:LWS.ey, y1:LWS.ey+1.6};
 var LWQ=[LW.x0,LW.y1,END, LW.x1,LW.y1,END, LW.x1,LW.y0,END, LW.x0,LW.y0,END];
-var LPANE={x0:LW.x0+0.08, x1:LW.x1-0.08, y0:LW.y0+0.06, y1:LW.y1-0.08};
+var LPANE={x0:LW.x0+0.05, x1:LW.x1-0.05, y0:LW.y0+0.04, y1:LW.y1-0.05};
 var SIL=[[4,0],[6,14],[12,24],[22,32],[30,40],[33,52],[34,64],[33,76],[30,82],[24,86],[20,93],[21,101],[26,106],[32,107],[38,111],[47,116],[57,118],[66,116],[73,111],[78,104],[81,96],[82,90],[84,86],[86,83],[89,78],[92,73],[88,71],[88,69],[89,67],[86,65],[88,63],[86,60],[86,56],[83,52],[78,50],[73,50],[70,45],[70,38],[73,32],[80,26],[87,18],[91,8],[92,0]];
 (function(){ var d=''; for(var i=0;i<SIL.length;i++) d+=(i?'L':'M')+(100-SIL[i][0])+' '+(120-SIL[i][1]); var el=document.getElementById('cameoPath'); if(el) el.setAttribute('d',d+'Z'); })();
 function paneQ(a){
@@ -528,12 +502,11 @@ function silPts(a){
 var LWM=[], LWL=(function(){
   var o=mk(), x0=LW.x0, x1=LW.x1, y0=LW.y0, y1=LW.y1, i;
   o.h(x0,y0,END,x1,y0,END); o.h(x1,y0,END,x1,y1,END); o.h(x1,y1,END,x0,y1,END); o.h(x0,y1,END,x0,y0,END);
-  LWM.push([x0-0.16,y1+0.22,END, x1+0.16,y1+0.22,END, x1+0.16,y1+0.07,END, x0-0.16,y1+0.07,END]);
   /* a window box on the sill, with leaves: a first hint of the garden behind */
-  LWM.push([x0-0.1,y0+0.04,END-0.32, x1+0.1,y0+0.04,END-0.32, x1+0.1,y0-0.26,END-0.32, x0-0.1,y0-0.26,END-0.32]);
+  LWM.push([x0-0.06,y0+0.02,END-0.26, x1+0.06,y0+0.02,END-0.26, x1+0.06,y0-0.2,END-0.26, x0-0.06,y0-0.2,END-0.26]);
   var r=rng(523);
-  for(i=0;i<15;i++){ var bx=x0-0.06+(x1-x0+0.12)*(i+0.5)/15, hh=0.12+r()*0.2, lean=(r()-0.5)*0.16;
-    o.m(bx,y0+0.04,END-0.36,bx+lean,y0+0.04+hh,END-0.36); o.f(bx+lean*0.5,y0+0.04+hh*0.55,END-0.36,bx+lean*0.5+(i%2?0.09:-0.09),y0+0.04+hh*0.75,END-0.36); }
+  for(i=0;i<11;i++){ var bx=x0-0.03+(x1-x0+0.06)*(i+0.5)/11, hh=0.08+r()*0.14, lean=(r()-0.5)*0.12;
+    o.m(bx,y0+0.02,END-0.3,bx+lean,y0+0.02+hh,END-0.3); o.f(bx+lean*0.5,y0+0.02+hh*0.55,END-0.3,bx+lean*0.5+(i%2?0.07:-0.07),y0+0.02+hh*0.75,END-0.3); }
   return o.done();
 })();
 var LOPEN=0, LHOV=0;
@@ -635,10 +608,12 @@ function awning(){
 }
 var SPILL=[3.9,0,END, 6.1,0,END, 7.9,0,END-10, 2.1,0,END-10];
 
-var SC=[];
+var SC=[], LAP=0;
 SC[0]={
   name:'Street',
-  idle:function(t){ var u=RM?0.4:eout(t/16); return pose(-2.4+0.25*Math.sin(t*0.22), 1.65, -1+2.6*u, {yaw:-0.2,cx:0.55,cy:0.52,mx:0.4,my:0.47}); },
+  idle:function(t){ var u=RM?0.4:eout(t/16);
+    if(LAP%2) return pose(-1.2+0.3*Math.sin(t*0.2), 8.2-1.2*u, -7+3*u, {yaw:-0.1,pitch:0.3,cx:0.55,cy:0.42,mx:0.45,my:0.44});
+    return pose(-2.4+0.25*Math.sin(t*0.22), 1.65, -1+2.6*u, {yaw:-0.2,cx:0.55,cy:0.52,mx:0.4,my:0.47}); },
   approach:function(){ return pose(5.0,1.65,END-4.6); },
   aperture:function(){ return DOOR; },
   draw:function(t,ex){
@@ -654,7 +629,7 @@ SC[0]={
       glowQ(s.q,1.3);
     }
     for(i=0;i<LIT0.length;i++) glowQ(LIT0[i],1.5,0.5);
-    if(!LOPEN) glowQ(LWQ,LHOV?2.4:1.9,LHOV?0.85:0.62);
+    if(!LOPEN) glowQ(LWQ,LHOV?2.1:1.5,LHOV?0.8:0.5);
     masses(MS0);
     segs(S0); flush();
     for(i=0;i<SHOP0.length;i++) lightQ(SHOP0[i].q,1);
@@ -750,7 +725,7 @@ SC[1]={
     var vc=proj(3.9,2.15,13.98);
     if(vc){ var R1=F*1.75/vc[2], R2=F*1.5/vc[2], R3=F*0.24/vc[2]; ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(vc[0],vc[1],R1,0,TAU); ctx.arc(vc[0],vc[1],R2,0,TAU,true); ctx.fill(); ctx.beginPath(); ctx.arc(vc[0],vc[1],R3,0,TAU); ctx.fill(); }
     segs(S1); flush();
-    if(vc){ ctx.strokeStyle=BG; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(vc[0],vc[1],F*1.62/vc[2],Math.PI*1.05,Math.PI*1.6); ctx.stroke(); }
+    if(vc){ ctx.strokeStyle='rgba(255,214,150,0.55)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(vc[0],vc[1],F*1.62/vc[2],Math.PI*1.05,Math.PI*1.6); ctx.stroke(); }
     var c=RM?7:(t%9.5), ang=0;
     if(c>1.0&&c<2.0) ang=1.9*ease(c-1.0); else if(c>=2.0&&c<3.7) ang=1.9; else if(c>=3.7&&c<4.4) ang=1.9*(1-ease((c-3.7)/0.7));
     if(ex>0 || ang>0.01) P(BOXQ,INK);
@@ -823,7 +798,7 @@ var ROOFL=(function(){ var o=mk();
   o.h(10.4,13.3,-11,10.4,15.6,-11); o.h(12.6,13.3,-11,12.6,15.6,-11); o.m(10.4,13.3,-11,12.6,15.6,-11); o.m(12.6,13.3,-11,10.4,15.6,-11);
   return o.done(); })();
 function line2(a,x1,y1,x2,y2,seed){ a.push(x1,y1,x2,y2,seed); }
-function ink2(a,w,alpha){ if(!a.length) return; ctx.globalAlpha=alpha; ctx.fillStyle=INK; ctx.beginPath(); for(var i=0;i<a.length;i+=5) inkSeg(a[i],a[i+1],a[i+2],a[i+3],w,a[i+4],1); ctx.fill(); ctx.globalAlpha=1; a.length=0; }
+function ink2(a,w,alpha){ if(!a.length) return; alpha*=LINEA*(1-GLMIX); if(alpha<0.01){ a.length=0; return; } ctx.globalAlpha=alpha; ctx.fillStyle=LINEC; ctx.beginPath(); for(var i=0;i<a.length;i+=5) inkSeg(a[i],a[i+1],a[i+2],a[i+3],w,a[i+4],1); ctx.fill(); ctx.globalAlpha=1; a.length=0; }
 var TL=[];
 SC[2]={
   name:'Windows',
@@ -841,7 +816,7 @@ SC[2]={
       var k=F/dz, al=fogA(dz), D=13, k2=F/(dz+D);
       var fx0=PX+(T.x0-C.x)*k, fx1=PX+(T.x1-C.x)*k, fy0=PY-(T.h-C.y)*k, fy1=PY-(0-C.y)*k;
       var sx=T.x1<C.x?T.x1:(T.x0>C.x?T.x0:null);
-      if(sx!==null){
+      if(sx!==null && GLMIX<0.5){
         var a1=PX+(sx-C.x)*k, a2=PX+(sx-C.x)*k2;
         ctx.fillStyle=INK; ctx.beginPath(); ctx.moveTo(a1,fy0); ctx.lineTo(a2,PY-(T.h-C.y)*k2); ctx.lineTo(a2,PY+C.y*k2); ctx.lineTo(a1,fy1); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
       }
@@ -850,40 +825,35 @@ SC[2]={
       line2(TL,fx0,fy0,fx1,fy0,ti*13.1); line2(TL,fx0,fy0,fx0,fy1,ti*13.1+1); line2(TL,fx1,fy0,fx1,fy1,ti*13.1+2); line2(TL,fx0,cy0,fx1,cy0,ti*13.1+3);
       ink2(TL,dz<12?2.6:2.1,al);
       ctx.fillStyle=INK; ctx.fillRect(fx0,cy0,fx1-fx0,Math.max(1,(fy0-cy0)*-0.45));
-      var litList=[], flash=[], dark=[], slash=[], all=[];
+      var litList=[], cool=[], hot=[];
+      var scan=(t*5.5)%(T.r+14)-7;
       for(var i=T.i0;i<T.i1;i++){
         var wv=WIN[i], x0=PX+(wv.x-C.x)*k, y0=PY-(wv.y+wv.h-C.y)*k, ww=wv.w*k, wh=wv.h*k;
         if(x0>W+4||x0+ww<-4||y0>H+4||y0+wh<-4) continue;
-        all.push(x0,y0,ww,wh);
         var on=wv.lit ? (calm||wv.k<0 ? 1 : clamp((t-0.7-wv.k*0.13)/0.7)) : 0;
         if(on>0.01) litList.push(x0,y0,ww,wh,on);
-        else if(wv.dark) dark.push(x0,y0,ww,wh);
-        else if(GLMIX<0.5 && ww>9 && (wv.row+wv.col)%3===0) slash.push(x0,y0,ww,wh);
+        else if(!wv.dark){ var sd=Math.abs(wv.row-scan), hv=hsh(i*1.37); if(!calm && sd<1.2) hot.push(x0,y0,ww,wh,1-sd/1.2); else if(hv<0.62) cool.push(x0,y0,ww,wh,0.25+hv); }
       }
+      /* every window is a company: a faint cool pane. TELOS's search sweeps up each tower */
+      for(var cw=0;cw<cool.length;cw+=5){ ctx.globalAlpha=al*cool[cw+4]*0.16; ctx.fillStyle='#7fa6f0'; ctx.fillRect(cool[cw],cool[cw+1],cool[cw+2],cool[cw+3]); }
+      /* the search: a cool band of light climbing each tower, reading every window it passes */
+      for(var hw=0;hw<hot.length;hw+=5){ var hk=hot[hw+4]; ctx.globalAlpha=al*(0.12+0.5*hk); ctx.fillStyle='#9fc4ff'; ctx.fillRect(hot[hw],hot[hw+1],hot[hw+2],hot[hw+3]);
+        ctx.globalAlpha=al*0.18*hk; ctx.fillStyle='#6f9cff'; ctx.fillRect(hot[hw]-hot[hw+2]*0.45,hot[hw+1]+hot[hw+3]*0.4,hot[hw+2]*1.9,hot[hw+3]*0.2); }
       ctx.globalAlpha=1;
       for(var gl=0;gl<litList.length;gl+=5){
         var Gx=litList[gl],Gy=litList[gl+1],Gw=litList[gl+2],Gh=litList[gl+3],Go=litList[gl+4];
-        glowAt(Gx+Gw/2,Gy+Gh/2,Math.sqrt(Gw*Gh)*2.4+6,0.6*Go);
-        var sg=ctx.createLinearGradient(0,Gy+Gh,0,Gy+Gh*2.2); sg.addColorStop(0,'rgba(255,255,255,'+(0.6*Go).toFixed(3)+')'); sg.addColorStop(1,'rgba(255,255,255,0)');
+        glowAt(Gx+Gw/2,Gy+Gh/2,Math.sqrt(Gw*Gh)*1.7+5,0.5*Go);
+        if(GLMIX>0.5) continue;
+        var sg=ctx.createLinearGradient(0,Gy+Gh,0,Gy+Gh*2.2); sg.addColorStop(0,'rgba('+LIGHTC+','+(0.45*Go).toFixed(3)+')'); sg.addColorStop(1,'rgba('+LIGHTC+',0)');
         ctx.fillStyle=sg; ctx.beginPath(); ctx.moveTo(Gx,Gy+Gh); ctx.lineTo(Gx+Gw,Gy+Gh); ctx.lineTo(Gx+Gw*1.35,Gy+Gh*2.2); ctx.lineTo(Gx-Gw*0.35,Gy+Gh*2.2); ctx.closePath(); ctx.fill();
       }
-      ctx.globalAlpha=al*(1-0.35*GLMIX); ctx.strokeStyle=INK; ctx.lineWidth=dz<12?1.5:1; ctx.beginPath();
-      for(var aw=0;aw<all.length;aw+=4){ var ax0=all[aw],ay0=all[aw+1],aww=all[aw+2],awh=all[aw+3]; ctx.rect(ax0,ay0,aww,awh);
-        if(aww>36){ ctx.moveTo(ax0+aww/2,ay0); ctx.lineTo(ax0+aww/2,ay0+awh); ctx.moveTo(ax0-aww*0.08,ay0+awh+awh*0.06); ctx.lineTo(ax0+aww*1.08,ay0+awh+awh*0.06); } }
-      ctx.stroke(); ctx.globalAlpha=1;
-      ctx.fillStyle=INK; for(var d=0;d<dark.length;d+=4) ctx.fillRect(dark[d],dark[d+1],dark[d+2],dark[d+3]);
-      ctx.globalAlpha=al; ctx.lineWidth=0.8; ctx.beginPath();
-      for(var s=0;s<slash.length;s+=4){ var X=slash[s],Y=slash[s+1],ww2=slash[s+2],wh2=slash[s+3]; ctx.moveTo(X+ww2*0.2,Y+wh2*0.55); ctx.lineTo(X+ww2*0.62,Y+wh2*0.18); ctx.moveTo(X+ww2*0.35,Y+wh2*0.8); ctx.lineTo(X+ww2*0.85,Y+wh2*0.36); }
-      ctx.stroke(); ctx.globalAlpha=1;
       /* the lobby at street level is lit and throws light onto the street */
       var lx0=PX+(lerp(T.x0,T.x1,0.36)-C.x)*k, lx1=PX+(lerp(T.x0,T.x1,0.64)-C.x)*k, ly=PY-(2.4-C.y)*k;
-      var g=ctx.createLinearGradient(0,fy1,0,fy1+(fy1-ly)*1.6); g.addColorStop(0,'rgba(255,255,255,0.7)'); g.addColorStop(1,'rgba(255,255,255,0)');
+      var g=ctx.createLinearGradient(0,fy1,0,fy1+(fy1-ly)*1.6); g.addColorStop(0,'rgba('+LIGHTC+',0.5)'); g.addColorStop(1,'rgba('+LIGHTC+',0)');
       ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(lx0,fy1); ctx.lineTo(lx1,fy1); ctx.lineTo(lx1+(lx1-lx0)*0.7,fy1+(fy1-ly)*1.6); ctx.lineTo(lx0-(lx1-lx0)*0.7,fy1+(fy1-ly)*1.6); ctx.closePath(); ctx.fill();
-      ctx.fillStyle=WHITE; ctx.fillRect(lx0,ly,lx1-lx0,fy1-ly);
-      for(var f=0;f<flash.length;f+=4){ ctx.fillStyle='rgba(18,18,18,0.8)'; ctx.fillRect(flash[f],flash[f+1],flash[f+2],flash[f+3]); }
+      ctx.globalAlpha=0.85; ctx.fillStyle=WHITE; ctx.fillRect(lx0,ly,lx1-lx0,fy1-ly); ctx.globalAlpha=1;
       for(var l=0;l<litList.length;l+=5){
-        var Lx=litList[l],Ly=litList[l+1],Lw=litList[l+2],Lh=litList[l+3];
-        ctx.globalAlpha=litList[l+4]; ctx.fillStyle=WHITE; ctx.fillRect(Lx,Ly,Lw,Lh); ctx.globalAlpha=1; ctx.strokeStyle=INK; ctx.lineWidth=1.4; ctx.strokeRect(Lx,Ly,Lw,Lh);
+        ctx.globalAlpha=litList[l+4]; ctx.fillStyle=WHITE; ctx.fillRect(litList[l],litList[l+1],litList[l+2],litList[l+3]); ctx.globalAlpha=1;
       }
     }
     for(var ri=0;ri<ROOF.length;ri++){
@@ -972,31 +942,32 @@ SC[3]={
     bulbGlow(0.27,1.81,4.07,0.05);
     pool(0.1,0.005,2.9,1.5,0.38);
     masses(MS3);
-    if(GLMIX<0.5) P(WIN3Q,INK); else glowQ(WIN3Q,0.9,0.35);
+    if(GLMIX<0.5) P(WIN3Q,INK);
     segs(S3); flush();
     KO([-5,0.9,3.8,-5,3.0,3.8, -5,1.95,2.2,-5,1.95,5.4],GLMIX<0.5?1.6:3.2,GLMIX<0.5?null:INK);
-    var wkc=proj(-5,2.5,3.0); if(wkc){ ctx.fillStyle=WHITE; ctx.beginPath(); ctx.arc(wkc[0],wkc[1],Math.max(2,F*0.11/wkc[2]),0,TAU); ctx.fill(); glowAt(wkc[0],wkc[1],F*0.5/wkc[2],0.5); }
     for(var wk=1; wk<=52; wk++){
       if(wk>WEEK) break;
       var col=(wk-1)%13, row=3-Math.floor((wk-1)/13), x0=-4.4+col*0.3, y0=1.5+row*0.33, wq=[x0+0.04,y0+0.29,8.97, x0+0.26,y0+0.29,8.97, x0+0.26,y0+0.04,8.97, x0+0.04,y0+0.04,8.97];
-      if(wk===WEEK){ glowQ(wq,2.2,0.55); lightQ(wq,1); } else P(wq,INK);
+      if(wk===WEEK){ glowQ(wq,2.2,0.6); P(wq,TEALHI); } else { ctx.globalAlpha=0.1+0.08*hsh(wk); P(wq,TEAL); ctx.globalAlpha=1; }
     }
     var b=BRD;
     P([b.FL[0],b.FL[1],b.FL[2], b.FR[0],b.FR[1],b.FR[2], b.FR[0],b.FR[1]-0.09,b.FR[2], b.FL[0],b.FL[1]-0.09,b.FL[2]],INK);
     P([b.BL[0],b.BL[1],b.BL[2], b.BR[0],b.BR[1],b.BR[2], b.FR[0],b.FR[1],b.FR[2], b.FL[0],b.FL[1],b.FL[2]],BG,0);
     var pc=onBoard(0.6,0.55); pool(pc[0],pc[1]+0.01,pc[2],1.5,0.55);
-    P(SHEETQ,IVORY,1);
+    P(SHEETQ,SLATE); var shc=quadScreen(SHEETQ); if(shc) glowAt((shc[0]+shc[4])/2,(shc[1]+shc[5])/2,Math.abs(shc[2]-shc[0])*0.75,0.22);
     var n=DRAW.length/4, c=RM?99:(t%10.5), f=ex>0?1:clamp((c-0.4)/7.2), m=f*n, full=Math.floor(m), tip=null, i, p0, p1;
     for(i=0;i<full && i<n;i++){ p0=onSheet(DRAW[i*4],DRAW[i*4+1]); p1=onSheet(DRAW[i*4+2],DRAW[i*4+3]); L(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],1,i*1.3); }
     if(full<n && f>0){ var fr=m-full, u0=DRAW[full*4], v0=DRAW[full*4+1], u1=lerp(u0,DRAW[full*4+2],fr), v1=lerp(v0,DRAW[full*4+3],fr); p0=onSheet(u0,v0); p1=onSheet(u1,v1); L(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],1,full*1.3); tip=p1; }
-    flush();
+    flush(TEAL,0.95,0.75);
     segs(LAMP); flush();
-    P(LAMPSHADE,COPPER,0);
+    /* TELOS's lamp: a slate shade with a teal rim, pouring a cone of teal light onto the drawing */
+    var lb=onBoard(0.62,0.55); spill([0.06,1.84,4.05, 0.48,1.84,4.05, lb[0]+0.9,lb[1],lb[2], lb[0]-0.9,lb[1],lb[2]],[0.27,1.84,4.05],lb,0.2);
+    P(LAMPSHADE,SLATE); L(0.02,1.84,4.05,0.52,1.84,4.05,1,77); flush(TEAL,0.9,1.1);
     bulb(0.27,1.81,4.07,0.045);
     P([-0.13,0,3.3, 0.13,0,3.3, 0.16,0.3,3.3, -0.16,0.3,3.3],INK);
     segs(BASK); flush();
     for(var bb=0;bb<BALLS.length;bb++){ var B=BALLS[bb]; P(B,BG,1); L(B[0],B[1],B[2],B[12],B[13],B[14],2,bb*5+1); L(B[3],B[4],B[5],B[18],B[19],B[20],2,bb*5+2); flush(); }
-    if(tip && !ex){ var a=proj(tip[0],tip[1]+0.005,tip[2]), z=proj(tip[0]+0.05,tip[1]+0.36,tip[2]-0.07); if(a&&z){ ctx.strokeStyle=INK; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(z[0],z[1]); ctx.stroke(); } }
+    if(tip && !ex){ var a=proj(tip[0],tip[1]+0.005,tip[2]); if(a){ glowAt(a[0],a[1],F*0.22/a[2],0.9); ctx.fillStyle=TEALHI; ctx.beginPath(); ctx.arc(a[0],a[1],Math.max(2,F*0.012/a[2]),0,TAU); ctx.fill(); } }
   }
 };
 
@@ -1091,11 +1062,13 @@ SC[4]={
     masses(MS4);
     if(op<0.01){ P(DOORQ4,INK); }
     else {
-      glowQ(DOORQ4,1.6,0.5*op);
-      P(DOORQ4,WHITE);
-      P([-0.85,3.2,13, 0.85,3.2,13, 0.85,0.37,13, -0.85,0.37,13],null,1);
+      glowQ(DOORQ4,1.3,0.32*op);
+      /* the open door: a warm hall, hottest at its far end */
+      ctx.globalAlpha=0.84; P(DOORQ4,'#b8682f'); P([-1.1,3.45,8, 1.1,3.45,8, 0.85,3.2,13, -0.85,3.2,13],'#5a2e16');
+      P([-1.1,0.37,8, 1.1,0.37,8, 0.85,0.37,13, -0.85,0.37,13],'#e09a58'); ctx.globalAlpha=1;
+      P([-0.85,3.2,13, 0.85,3.2,13, 0.85,0.37,13, -0.85,0.37,13],WHITE,1); bulb(0,2.95,10.5,0.05);
       L(-0.5,0.37,8,-0.32,0.37,13,1,71); L(0.5,0.37,8,0.32,0.37,13,1,72); L(-1.1,3.45,8,-0.85,3.2,13,2,73); L(1.1,3.45,8,0.85,3.2,13,2,74);
-      L(0,3.45,10.5,0,3.0,10.5,2,75); flush(); bulb(0,2.95,10.5,0.05);
+      L(0,3.45,10.5,0,3.0,10.5,2,75); flush();
       var la=op*1.3, lx=-1.1+2.2*Math.cos(la), lz=8+2.2*Math.sin(la);
       P([-1.1,3.45,8, lx,3.45,lz, lx,0.36,lz, -1.1,0.36,8],INK,1);
     }
@@ -1106,7 +1079,7 @@ SC[4]={
     for(i=0;i<WIN4.length;i++) lightQ(WIN4[i].q,0);
     for(i=0;i<WIN4.length;i++){ var wq=WIN4[i]; var x0=wq.x0,x1=wq.x1,y0=wq.y0,y1=wq.q[1]; segs([new Float32Array(0), new Float32Array([(x0+x1)/2,y0,7.99,(x0+x1)/2,y1,7.99, x0,y0+(y1-y0)*0.62,7.99,x1,y0+(y1-y0)*0.62,7.99]), new Float32Array(0)]); }
     flush();
-    lightQ([-1.1,3.75,8, 1.1,3.75,8, 1.1,3.45,8, -1.1,3.45,8],1);
+    ctx.globalAlpha=0.8; lightQ([-1.1,3.75,8, 1.1,3.75,8, 1.1,3.45,8, -1.1,3.45,8],1); ctx.globalAlpha=1;
     P([1.84,3.08,7.62, 2.06,3.08,7.62, 2.06,2.74,7.62, 1.84,2.74,7.62],WHITE,1);
     P([1.8,3.16,7.62, 2.1,3.16,7.62, 2.06,3.08,7.62, 1.84,3.08,7.62],INK);
     var kn=[]; for(var k=0;k<12;k++){ var a=k/12*TAU; kn.push(0.72+0.055*Math.cos(a),1.58+0.055*Math.sin(a),7.98); } P(kn,BG,1);
@@ -1175,7 +1148,7 @@ function crown(){
   var i, l, c, R, pts=[];
   for(i=0;i<LOBES.length;i++){ l=LOBES[i]; c=proj(l[0],l[1],GTR.z); if(!c) return; pts.push([c[0],c[1],F*l[2]/c[2]]); }
   ctx.fillStyle=INK; ctx.beginPath(); for(i=0;i<pts.length;i++){ c=pts[i]; ctx.moveTo(c[0]+c[2],c[1]); ctx.arc(c[0],c[1],c[2],0,TAU); } ctx.fill();
-  ctx.strokeStyle=BG; ctx.lineCap='round';
+  ctx.strokeStyle='rgba(255,196,120,0.75)'; ctx.lineCap='round';
   /* only the lobes on the lamp's side catch a thin rim of light */
   for(i=0;i<pts.length;i++){ c=pts[i]; l=LOBES[i]; if(l[0]<GTR.x+0.35 || l[1]>3.9) continue; R=c[2];
     ctx.lineWidth=Math.max(1,R*0.06); ctx.beginPath(); ctx.arc(c[0],c[1],R*0.82,-0.2+hsh(i)*0.3,0.55+hsh(i+1)*0.3); ctx.stroke(); }
@@ -1261,11 +1234,11 @@ SC[GARDEN]={
 /* ---------- the walk ---------- */
 var N=5; /* the walk has five places; the garden is off it */
 /* each place has a ground, an ink and a light. The vault is RealWorld.fi's: gold, navy, warm */
-var GROUND=[[AZURE,BLACK,'255,255,255'],[GOLD,NAVY,'255,216,140'],[AZURE,BLACK,'255,255,255'],[AZURE,BLACK,'255,255,255'],[AZURE,BLACK,'255,255,255'],[AZURE,BLACK,'255,240,212']];
-function useScene(i){ var g=GROUND[i]; BG=g[0]; INK=g[1]; LIGHTC=g[2]; }
+var GROUND=[[NIGHT,BLACK,'255,168,86','#ffd49a','#5d7fb8'],['#0b0805','#070503','255,196,110','#ffe3a8','#a88a5c'],[NIGHT,BLACK,'255,168,86','#ffd49a','#5d7fb8'],['#05080b','#04070a','94,200,207','#c8f7fa','#3f8f96'],[NIGHT,BLACK,'255,176,98','#ffe2b5','#5d7fb8'],['#05070a','#08090c','255,200,130','#fff0d2','#5d7fb8']];
+function useScene(i){ var g=GROUND[i]; BG=g[0]; INK=g[1]; LIGHTC=g[2]; WHITE=g[3]; LINEC=g[4]; }
 function hexRGB(h){ return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]; }
-var headC=hexRGB(AZURE), headTo=hexRGB(AZURE);
-var HOLD=[7.5,7.8,8.6,7.8,14,12];
+var headC=hexRGB(NIGHT), headTo=hexRGB(NIGHT);
+var HOLD=[11,8.4,8.6,8.2,14,12];
 var cur=0, sceneT0=nowS(), holdT0=sceneT0, trans=null, auto=true, built=false;
 var copies=[].slice.call(document.querySelectorAll('.scene-copy'));
 var routeLis=[].slice.call(document.querySelectorAll('#route li')), playBtn=document.getElementById('playBtn');
@@ -1293,6 +1266,9 @@ function renderPortal(T, p){
   if(GLR) GLR.pass(T.outer, T.tOuter, ex, null);
   var q=T.apS?apScreen(T.apS,p):quadScreen(T.ap||outer.aperture()), k=smooth(0.55,1,p), R=[0,0, W,0, W,H, 0,H], Q=[], i;
   for(i=0;i<8;i++) Q.push(q? lerp(q[i],R[i],k) : R[i]);
+  /* the cut zooms out of the opening with a soft radial blur */
+  if(q) ZC=[(q[0]+q[2]+q[4]+q[6])/(4*W), 1-(q[1]+q[3]+q[5]+q[7])/(4*H)];
+  ZOOM=0.34*Math.pow(Math.sin(Math.PI*clamp(p)),1.3);
   ctx.save(); ctx.beginPath(); ctx.moveTo(Q[0],Q[1]); for(i=2;i<8;i+=2) ctx.lineTo(Q[i],Q[i+1]); ctx.closePath(); ctx.clip();
   useScene(T.inner); clearBG();
   var oB=BUILD; BUILD=1;
@@ -1302,7 +1278,7 @@ function renderPortal(T, p){
   BUILD=oB;
   ctx.restore();
   useScene(T.outer);
-  ctx.globalAlpha=1-k; ctx.strokeStyle=INK; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(Q[0],Q[1]); for(i=2;i<8;i+=2) ctx.lineTo(Q[i],Q[i+1]); ctx.closePath(); ctx.stroke(); ctx.globalAlpha=1;
+  ctx.globalAlpha=(1-k)*0.8; ctx.strokeStyle='rgba('+LIGHTC+',1)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(Q[0],Q[1]); for(i=2;i<8;i+=2) ctx.lineTo(Q[i],Q[i+1]); ctx.closePath(); ctx.stroke(); ctx.globalAlpha=1;
   setCam(ps); var fo=T.lau?T.fore:outer.fore; if(fo) fo(T.tOuter, p, k);
 }
 /* from a place without her window, a lit window opens in the middle of the screen */
@@ -1340,7 +1316,7 @@ function go(d){
   var t=nowS(), T=null;
   if(d>0){
     if(cur<N-1) T={outer:cur, inner:cur+1, dir:1, target:cur+1, tOuter:t-sceneT0, tInner:0, live:true};
-    else T={outer:0, inner:N-1, dir:-1, target:0, tOuter:0, tInner:t-sceneT0};
+    else { LAP++; T={outer:0, inner:N-1, dir:-1, target:0, tOuter:0, tInner:t-sceneT0}; }
     T.fromPose = T.dir>0 ? SC[T.outer].idle(T.tOuter) : SC[T.outer].idle(0);
     T.innerPose = T.dir>0 ? SC[T.inner].idle(0) : SC[T.inner].idle(T.tInner);
   } else {
@@ -1390,9 +1366,12 @@ function headBand(){
   ctx.fillStyle=g; ctx.fillRect(0,fb,W,46);
 }
 
+var frLast=0;
 function frame(ms){
-  var t=ms/1000;
+  var t=ms/1000, fdt=Math.min(0.1,Math.max(0,t-frLast)); frLast=t;
   if(!built) buildTick(t);
+  ZOOM=0;
+  if(!RM){ var pk=1-Math.exp(-fdt*1.6); PSX+=(PTX-PSX)*pk; PSY+=(PTY-PSY)*pk; if(Math.abs(PSX)<1e-4 && Math.abs(PSY)<1e-4 && !PTX && !PTY){ PSX=0; PSY=0; } }
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(GLR && GLMIX<1) GLMIX=Math.min(1,(nowS()-GLR.t0)/0.9);
   useScene(trans?trans.outer:cur);
@@ -1415,17 +1394,18 @@ function frame(ms){
   if(trans && lwOn) placeLW();
   plateTick(t);
   headBand();
+  if(GLR) GLR.post(t);
   requestAnimationFrame(frame);
 }
 
 /* his name plate: at the door it leaves the corner and hangs on the wall to the right
-   of the open door, under the lamp, and it stays fixed to that wall as the camera moves */
+   of the open door, under the lamp, and holds still there while the camera breathes */
 var plX=0, plY=0, plLast=0, plateEl=document.getElementById('plate');
 function plateTick(t){
   var dt=Math.min(0.1, Math.max(0, t-plLast)); plLast=t;
-  var tx=0, ty=0, at=(cur===4 && !trans) || (trans && trans.target===4 && trans.shown);
+  var tx=0, ty=0, at=!auto && ((cur===4 && !trans) || (trans && trans.target===4 && trans.shown));
   if(at && built && !MOB && W>=1000){
-    var keep=C, ts=(cur===4 && !trans)?(nowS()-sceneT0):0;
+    var keep=C0, ts=0; /* one spot on the wall, taken from the arrival view: once there the plate holds still */
     setCam(SC[4].idle(RM?8:ts)); var a=proj(1.5,2.62,7.99); setCam(keep);
     if(a){
       var r=plateEl.getBoundingClientRect(), bx=r.left-plX, by=r.top-plY;
@@ -1459,25 +1439,27 @@ var typed='';
 
 /* input: any input takes over from the autoplay */
 var lockUntil=0;
-function setAuto(on){ auto=on; playBtn.textContent=on?'Pause':'Play'; playBtn.setAttribute('aria-label', on?'Pause the walk':'Play the walk'); if(on) holdT0=nowS(); }
-function step(d){
+function setAuto(on){ auto=on; body.classList.toggle('auto', on); playBtn.textContent=on?'Pause':'Play'; playBtn.setAttribute('aria-label', on?'Pause the walk':'Play the walk'); if(on) holdT0=nowS(); }
+/* the lock is read against when each input happened, not when it is handled, so a scroll
+   queued behind a busy frame never takes a second step */
+function step(d, ts){
   if(!built){ finishBuild(); return; }
-  var t=performance.now();
+  var now=performance.now(), t=(ts>0 && ts<=now)?ts:now;
   if(t<lockUntil) return;
   setAuto(false);
-  if(go(d)) lockUntil=t+(RM?350:1800);
+  if(go(d)) lockUntil=now+(RM?350:1800);
 }
 playBtn.addEventListener('click', function(e){ e.stopPropagation(); if(!built) finishBuild(); setAuto(!auto); if(auto && cur===GARDEN) leaveGarden(); });
 document.getElementById('ask').addEventListener('click', function(e){ e.stopPropagation(); var fab=document.getElementById('telos-chat-fab'); if(fab) fab.click(); });
-document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a,button,#telos-chat-panel')) return; if(swiped){ swiped=false; return; } step(1); });
+document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a,button,#telos-chat-panel')) return; if(swiped){ swiped=false; return; } step(1, e.timeStamp); });
 document.addEventListener('keydown', function(e){
   var k=e.key;
   if(e.target.closest && e.target.closest('input,textarea')) return;
   if(k && k.length===1 && /[a-z]/i.test(k) && !e.metaKey && !e.ctrlKey && !e.altKey){ typed=(typed+k.toLowerCase()).slice(-5); if(typed==='laura'){ typed=''; openLaura(); return; } }
   if(k==='Escape' && cur===GARDEN){ e.preventDefault(); step(-1); return; }
   if(e.target.closest && e.target.closest('a,button') && (k===' '||k==='Enter')) return;
-  if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){ e.preventDefault(); step(1); }
-  else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); step(-1); }
+  if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){ e.preventDefault(); step(1, e.timeStamp); }
+  else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); step(-1, e.timeStamp); }
   else if(!built && k!=='Tab' && k!=='Shift'){ finishBuild(); }
 });
 var wheelAcc=0, wheelTimer=0;
@@ -1485,23 +1467,27 @@ window.addEventListener('wheel', function(e){
   if(e.target.closest && e.target.closest('#telos-chat-panel')) return;
   e.preventDefault();
   wheelAcc+=e.deltaY+e.deltaX; clearTimeout(wheelTimer); wheelTimer=setTimeout(function(){ wheelAcc=0; },220);
-  if(Math.abs(wheelAcc)>30){ var d=wheelAcc>0?1:-1; wheelAcc=0; step(d); }
+  if(Math.abs(wheelAcc)>30){ var d=wheelAcc>0?1:-1; wheelAcc=0; step(d, e.timeStamp); }
 }, {passive:false});
+window.addEventListener('pointermove', function(e){ if(RM || e.pointerType!=='mouse') return; PTX=clamp(e.clientX/Math.max(1,W)*2-1,-1,1); PTY=clamp(e.clientY/Math.max(1,H)*2-1,-1,1); });
+document.addEventListener('mouseleave', function(){ PTX=0; PTY=0; });
 var tx0=0, ty0=0, swiped=false;
 document.addEventListener('touchstart', function(e){ var p=e.changedTouches[0]; tx0=p.clientX; ty0=p.clientY; swiped=false; }, {passive:true});
 document.addEventListener('touchend', function(e){
   if(e.target.closest && e.target.closest('#telos-chat-panel')) return;
   var p=e.changedTouches[0], dx=tx0-p.clientX, dy=ty0-p.clientY;
-  if(Math.max(Math.abs(dx),Math.abs(dy))>40){ swiped=true; step((Math.abs(dy)>Math.abs(dx)?dy:dx)>0?1:-1); }
+  if(Math.max(Math.abs(dx),Math.abs(dy))>40){ swiped=true; step((Math.abs(dy)>Math.abs(dx)?dy:dx)>0?1:-1, e.timeStamp); }
 }, {passive:true});
 document.addEventListener('touchmove', function(e){ if(!(e.target.closest && e.target.closest('a,button,#telos-chat-panel'))) e.preventDefault(); }, {passive:false});
 
-/* ---------- the lit city: three.js under the ink, loaded after first paint ----------
-   Every place is rebuilt as solid geometry with real lights at dusk: the door, the
-   windows and the lamps are the light; soft shadows fall from posts, bollards,
-   railings and the pedestal. One shader turns light into the page's three blues,
-   lays brick, plaster, setts, flagstones, boards and steel into the surfaces, inks
-   hatching into the shade and grains it like paper. The hand-drawn ink stays on top.
+/* ---------- the lit city: three.js, loaded after first paint ----------
+   Every place is solid geometry at night, lit only by its own lights: street lamps, the
+   open door, the vault lamp, TELOS's teal lamp, the garden lantern. Surfaces take the colour
+   of the light that reaches them and fall to near-black where none does. Thousands of small
+   soft points twinkle: dust in lamplight, far city lights, stars, teal motes, fireflies.
+   A film pass then lifts the drawing's lights to HDR, blooms every light on six levels,
+   rolls the highlights off on a filmic curve, opens a faint colour fringe toward the edges,
+   closes a vignette, moves a fine grain, and zooms each cut with a soft radial blur.
    Without WebGL nothing here runs and the drawing above is the whole piece. */
 var GLSL_FUN=[
 'float hs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
@@ -1518,7 +1504,6 @@ var GLSL_FUN=[
 var GLSL_MAIN=[
 'vec3 nn=normalize(vWN); vec3 an=abs(nn);',
 'vec2 uv = an.y>0.6 ? vWP.xz : (an.x>an.z ? vWP.zy : vWP.xy);',
-'float Lm=dot(outgoingLight,vec3(0.2126,0.7152,0.0722))*3.14159;',
 'float jt=0.0, mo=0.0;',
 '#if MK==0',
 '  mo=fbm(uv*1.4)-0.5; mo+=(fbm(uv*0.35+7.0)-0.5)*0.8;',
@@ -1535,54 +1520,41 @@ var GLSL_MAIN=[
 '#else',
 '  jt=joints(uv,vec2(3.1,3.1),0.0,0.05)*0.6; mo=(fbm(uv*0.22)-0.5)*1.2;',
 '#endif',
-'float tone=Lm*(1.0+0.16*mo)*(1.0-0.28*jt);',
-'vec3 deep=uDeep, mid=uMid, hi=uHi;',
-'vec3 col = tone<0.52 ? mix(deep,mid,smoothstep(0.08,0.52,tone)) : (tone<1.25 ? mix(mid,hi,smoothstep(0.52,1.25,tone)) : mix(hi,uTop,smoothstep(1.25,2.4,tone)));',
-'vec2 fc=gl_FragCoord.xy/uDpr;',
-'float a1=smoothstep(0.42,0.16,tone), a2=smoothstep(0.26,0.08,tone);',
-'float ink=hline((fc.x+fc.y)/6.0, 0.04+0.2*a1)*step(0.02,a1)*min(1.0,a1*1.8);',
-'ink=max(ink, hline((fc.x-fc.y)/6.0, 0.04+0.18*a2)*step(0.02,a2)*min(1.0,a2*1.8));',
-'ink=max(ink, jt*0.5*smoothstep(1.0,0.45,tone));',
+'float alb=max(0.06,(1.0+0.34*mo)*(1.0-0.62*jt));',
+'vec3 col=outgoingLight*uAlb*alb;',
 'float dist=length(vWP-cameraPosition), hz=smoothstep(uFog.x,uFog.y,dist);',
-'col=mix(col,uHaze,hz*0.7); ink*=1.0-hz;',
-'col=mix(col,uInk,ink*0.86);',
-'col+=(hs(floor(fc))-0.5)*0.04+(vn(fc*vec2(0.06,0.45))-0.5)*0.03;',
+'col=mix(col,uHaze,hz);',
 'gl_FragColor=vec4(col,1.0);'
 ].join('\n');
 
 function initGL(T){
   var glc=document.getElementById('gl'), R=null;
-  try{ R=new T.WebGLRenderer({canvas:glc, antialias:!MOB, powerPreference:'high-performance'}); }catch(e){ return; }
+  try{ R=new T.WebGLRenderer({canvas:glc, antialias:false, powerPreference:'high-performance'}); }catch(e){ return; }
   if(!R || !R.getContext()) return;
   R.outputColorSpace=T.LinearSRGBColorSpace; R.toneMapping=T.NoToneMapping;
   R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;
-  R.setClearColor(0x1f8fff,1);
+  R.setClearColor(0x06070a,1);
   var GDPR=Math.min(MOB?1.5:2, window.devicePixelRatio||1), SM=MOB?512:1024;
-  var U={uDpr:{value:GDPR}, uHaze:{value:new T.Vector3(0.42,0.71,1.0)}, uFog:{value:new T.Vector2(30,90)}};
-  /* three tones of one colour per surface: shade, body, lit. The city is azure, the vault is gold,
-     and four objects keep their own colour: a vermilion post box, a green awning, copper lamps */
-  var PAL={ az:[[0.05,0.30,0.71],[0.122,0.561,1.0],[0.64,0.84,1.0]],
-    au:[[0.48,0.33,0.14],[0.831,0.659,0.396],[0.95,0.79,0.46]],
-    v:[[0.46,0.09,0.06],[0.89,0.26,0.20],[1.0,0.62,0.52]],
-    g:[[0.04,0.17,0.10],[0.11,0.36,0.24],[0.40,0.63,0.48]],
-    c:[[0.38,0.18,0.07],[0.72,0.45,0.20],[0.96,0.74,0.52]] };
-  function palU(p){ return {uDeep:{value:new T.Vector3().fromArray(p[0])}, uMid:{value:new T.Vector3().fromArray(p[1])}, uHi:{value:new T.Vector3().fromArray(p[2])}}; }
-  var SCP=palU(PAL.az), INKU={value:new T.Vector3(0.071,0.071,0.071)}, TOPU={value:new T.Vector3(1,1,1)}, ACC={v:palU(PAL.v), g:palU(PAL.g), c:palU(PAL.c)};
-  function gsize(){ R.setPixelRatio(GDPR); R.setSize(W,H,false); }
-  gsize(); window.addEventListener('resize', gsize);
+  var HDR=false; try{ HDR=R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float'); }catch(e){ HDR=false; }
+  var RTT=HDR?T.HalfFloatType:T.UnsignedByteType;
+  var U={uDpr:{value:GDPR}, uHaze:{value:new T.Vector3(0.004,0.006,0.012)}, uFog:{value:new T.Vector2(30,90)}};
+  /* albedo only: light carries all the colour. Stone and plaster are a neutral grey, the vault
+     is gold, TELOS's workshop is slate, and four objects keep their own paint */
+  var PAL={ az:[0.42,0.41,0.40], au:[0.95,0.70,0.40], ws:[0.30,0.37,0.41],
+    v:[0.90,0.17,0.11], g:[0.10,0.30,0.16], c:[0.86,0.46,0.22] };
+  var SCP={value:new T.Vector3().fromArray(PAL.az)}, ACC={v:{value:new T.Vector3().fromArray(PAL.v)}, g:{value:new T.Vector3().fromArray(PAL.g)}, c:{value:new T.Vector3().fromArray(PAL.c)}};
   var scene=new T.Scene(), cam=new T.PerspectiveCamera(); cam.matrixAutoUpdate=false;
   var mats={};
   function mat(k,a){
     a=a||''; var key=k+a;
     if(mats[key]) return mats[key];
-    var m=new T.MeshLambertMaterial({color:0xffffff}), pal=a?ACC[a]:SCP;
+    var m=new T.MeshLambertMaterial({color:0xffffff}), alb=a?ACC[a]:SCP;
     m.onBeforeCompile=function(s){
-      s.uniforms.uDpr=U.uDpr; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog;
-      s.uniforms.uDeep=pal.uDeep; s.uniforms.uMid=pal.uMid; s.uniforms.uHi=pal.uHi; s.uniforms.uInk=INKU; s.uniforms.uTop=TOPU;
+      s.uniforms.uDpr=U.uDpr; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog; s.uniforms.uAlb=alb;
       s.vertexShader='varying vec3 vWP;\nvarying vec3 vWN;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;\nvWN=normalize(mat3(modelMatrix)*objectNormal);');
-      s.fragmentShader='#define MK '+k+'\nuniform float uDpr;\nuniform vec3 uHaze;\nuniform vec2 uFog;\nuniform vec3 uDeep;\nuniform vec3 uMid;\nuniform vec3 uHi;\nuniform vec3 uInk;\nuniform vec3 uTop;\nvarying vec3 vWP;\nvarying vec3 vWN;\n'+GLSL_FUN+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',GLSL_MAIN);
+      s.fragmentShader='#define MK '+k+'\nuniform float uDpr;\nuniform vec3 uHaze;\nuniform vec2 uFog;\nuniform vec3 uAlb;\nvarying vec3 vWP;\nvarying vec3 vWN;\n'+GLSL_FUN+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',GLSL_MAIN);
     };
-    m.customProgramCacheKey=function(){ return 'cityink'+key; };
+    m.customProgramCacheKey=function(){ return 'citynight'+key; };
     mats[key]=m; return m;
   }
   /* kinds: 0 plaster, 1 brick, 2 setts, 3 flagstones, 4 boards, 5 steel, 6 concrete */
@@ -1634,7 +1606,7 @@ function initGL(T){
   var bd=new T.Mesh(BOXG,mat(4)); bd.scale.set(3.0,0.07,1.676); bd.rotation.x=-0.3027; bd.position.set(-0.1,1.17,4.2); bd.castShadow=true; bd.receiveShadow=true; g.add(bd);
   box(g,-1.49,0,3.51,-1.41,0.95,3.59,4); box(g,1.21,0,3.51,1.29,0.95,3.59,4); box(g,-1.49,0,4.81,-1.41,1.4,4.89,4); box(g,1.21,0,4.81,1.29,1.4,4.89,4);
   box(g,-1.45,0.33,3.53,1.25,0.37,3.57,4); box(g,-1.45,0.33,4.83,1.25,0.37,4.87,4);
-  box(g,0.14,1.88,4.08,0.4,2.1,4.18,5,true,'c');
+  box(g,0.14,1.88,4.08,0.4,2.1,4.18,5,true);
   box(g,0.98,1.45,4.55,1.04,2.05,4.65,5);
   cyl(g,0,3.3,0.15,0,0.3,3);
   box(g,-4.95,1.5,8.6,-0.5,2.85,8.95,3);
@@ -1669,43 +1641,144 @@ function initGL(T){
   cyl(g,GTR.x,GTR.z,0.13,0,2.5,0);
   var cnp=new T.Mesh(SPH,mat(0,'g')); cnp.scale.set(1.2,0.9,1.0); cnp.position.set(GTR.x,3.3,GTR.z); cnp.castShadow=true; g.add(cnp);
 
-  /* the dusk sky: deep azure overhead, the last light low on the horizon */
-  var sky=new T.Mesh(new T.SphereGeometry(500,24,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false, uniforms:{uDpr:U.uDpr},
+  /* thousands of small soft points, each twinkling at its own pace */
+  var PMAT=new T.ShaderMaterial({uniforms:{uT:{value:0}, uS:{value:1000}, uD:{value:GDPR}}, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+    vertexShader:['attribute vec3 aCol;','attribute vec4 aP;','uniform float uT;','uniform float uS;','uniform float uD;','varying vec3 vC;',
+      'void main(){',
+      '  float ph=aP.y*6.2832, sp=aP.z;',
+      '  vec3 p=position+vec3(sin(uT*sp*0.37+ph), sin(uT*sp*0.29+ph*1.7)*0.8, cos(uT*sp*0.33+ph*0.7))*aP.w;',
+      '  vec4 mv=modelViewMatrix*vec4(p,1.0);',
+      '  gl_Position=projectionMatrix*mv;',
+      '  float tw=0.5+0.5*sin(uT*(0.6+sp*2.4)+ph*5.0); tw=0.28+0.72*tw*tw;',
+      '  float sz=aP.x*uS/max(0.05,-mv.z), m=1.7*uD;',
+      '  vC=aCol*tw*min(1.0,(sz*sz)/(m*m));',
+      '  gl_PointSize=clamp(sz,m,44.0*uD);',
+      '}'].join('\n'),
+    fragmentShader:'varying vec3 vC;\nvoid main(){ vec2 d=gl_PointCoord-0.5; float r=dot(d,d)*4.0; if(r>1.0) discard; float a=exp(-r*3.6)*(1.0-r); gl_FragColor=vec4(vC*a,1.0); }'});
+  var PR=rng(907);
+  function cloud(g,n,fn){
+    var pos=new Float32Array(n*3), col=new Float32Array(n*3), pa=new Float32Array(n*4), o={};
+    for(var q=0;q<n;q++){ o.d=0; o.v=null; fn(q,o); pos[q*3]=o.x; pos[q*3+1]=o.y; pos[q*3+2]=o.z; col[q*3]=o.r; col[q*3+1]=o.g; col[q*3+2]=o.b;
+      pa[q*4]=o.s; pa[q*4+1]=PR(); pa[q*4+2]=o.v==null?0.25+PR()*0.8:o.v; pa[q*4+3]=o.d; }
+    var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(pos,3)); geo.setAttribute('aCol',new T.BufferAttribute(col,3)); geo.setAttribute('aP',new T.BufferAttribute(pa,4));
+    var pt=new T.Points(geo,PMAT); pt.frustumCulled=false; pt.renderOrder=3; g.add(pt);
+  }
+  var AMBC=[1.0,0.56,0.22], WRMC=[1.0,0.76,0.48], COOLC=[0.6,0.74,1.0], GLDC=[1.0,0.74,0.36], TLC=[0.37,0.78,0.81], FFC=[0.8,1.0,0.42];
+  function col(o,c,kk){ o.r=c[0]*kk; o.g=c[1]*kk; o.b=c[2]*kk; }
+  function cone(o,cx,cy,cz,h,r0,r1,c,kk,s0){ var u=PR(), rad=(r0+u*r1)*Math.sqrt(PR()), a=PR()*TAU; o.x=cx+rad*Math.cos(a); o.y=cy-u*h; o.z=cz+rad*Math.sin(a);
+    col(o,c,kk*(0.25+1.6*(1-u))*(0.35+0.65*PR())); o.s=s0*(0.7+0.8*PR()); o.d=0.04+0.1*PR(); o.v=0.15+0.45*PR(); }
+  function stars(g,n,cx,cz,R){ cloud(g,n,function(q,o){ var az=PR()*TAU, el=0.1+Math.pow(PR(),0.8)*1.35; o.x=cx+Math.cos(el)*Math.cos(az)*R; o.y=Math.sin(el)*R; o.z=cz+Math.cos(el)*Math.sin(az)*R;
+    var c=PR()<0.15?WRMC:COOLC; col(o,c,0.12+0.75*Math.pow(PR(),3)); o.s=R*(0.0016+0.0014*PR()); o.v=0.6+PR()*1.8; }); }
+  /* the street: dust under every lamp, in the door's light and before the lit shops; stars */
+  for(i=0;i<LAMP0.length;i++){ (function(L0){ cloud(G[0],150,function(q,o){ cone(o,L0[0],5.3,L0[2],5.2,0.1,1.9,AMBC,1.0,0.026); }); })(LAMP0[i]); }
+  cloud(G[0],420,function(q,o){ var dz=Math.pow(PR(),1.5)*10, w=1.2+dz*0.25; o.x=5+(PR()-0.5)*2*w; o.z=END-0.2-dz; o.y=PR()*3.5*(1-dz/16); col(o,WRMC,1.5*Math.exp(-dz/3.2)*(0.35+0.65*PR())); o.s=0.018+0.02*PR(); o.d=0.05+0.12*PR(); o.v=0.15+0.4*PR(); });
+  for(i=0;i<SHOP0.length;i++){ (function(sh){ if(sh.end) return; cloud(G[0],60,function(q,o){ var u=PR(); o.x=sh.x-sh.side*u*2.6; o.z=sh.f0+PR()*(sh.f1-sh.f0); o.y=0.2+PR()*2.5; col(o,WRMC,(1.1-u*0.8)*(0.3+0.7*PR())); o.s=0.02+0.02*PR(); o.d=0.05+0.1*PR(); }); })(SHOP0[i]); }
+  stars(G[0],900,0,20,300);
+  /* the vault: gold dust falling through the lamp's cone, glints on the vault door */
+  cloud(G[1],650,function(q,o){ cone(o,1.0,2.9,7.4,2.9,0.05,1.6,GLDC,1.1,0.017); });
+  cloud(G[1],260,function(q,o){ o.x=-5.5+PR()*11; o.y=0.2+PR()*4; o.z=PR()*13.5; col(o,GLDC,0.05+0.16*PR()); o.s=0.014+0.01*PR(); o.d=0.06+0.1*PR(); });
+  cloud(G[1],46,function(q,o){ var a=q/46*TAU+PR()*0.1, rr=q%2?1.62:1.36; o.x=3.9+rr*Math.cos(a); o.y=2.15+rr*Math.sin(a); o.z=13.88; col(o,GLDC,0.25+0.9*PR()); o.s=0.03+0.03*PR(); o.v=1.2+2.4*PR(); });
+  /* the city of windows: streets of lamps between the towers, windows on the far skyline, stars */
+  cloud(G[2],2600,function(q,o){ var x=-260+PR()*520, z=46+PR()*60; if(PR()<0.62) x=Math.round(x/14)*14+(PR()-0.5)*0.8; else z=Math.round(z/9)*9+(PR()-0.5)*0.8;
+    o.x=x; o.z=z; o.y=0.25+PR()*0.9; col(o,PR()<0.8?AMBC:COOLC,(0.35+1.1*PR())); o.s=0.16+0.18*PR(); o.v=0.3+1.2*PR(); });
+  (function(){ var tot=0; for(var j=0;j<SKY2.length;j++){ var sk=SKY2[j], nn=Math.min(70,Math.floor(sk[1]*sk[2]/7)); tot+=nn; }
+    var flat=[]; for(var j2=0;j2<SKY2.length;j2++){ var s2=SKY2[j2], n2=Math.min(70,Math.floor(s2[1]*s2[2]/7)); for(var m=0;m<n2;m++) flat.push(s2); }
+    cloud(G[2],flat.length,function(q,o){ var s3=flat[q]; o.x=s3[0]+0.5+PR()*(s3[1]-1); o.y=1+Math.floor(PR()*(s3[2]-2)/1.6)*1.6; o.z=107.8; col(o,PR()<0.55?WRMC:COOLC,0.25+0.8*PR()); o.s=0.22+0.12*PR(); o.v=0.2+0.6*PR(); }); })();
+  stars(G[2],700,0,60,320);
+  /* the workshop: teal motes over the drawing, TELOS's lamp, the city through the window */
+  cloud(G[3],320,function(q,o){ var b2=onBoard(PR(),PR()), h=Math.pow(PR(),1.7)*1.4; o.x=b2[0]; o.y=b2[1]+0.04+h; o.z=b2[2]; col(o,TLC,(1.25-h*0.75)*(0.3+0.7*PR())); o.s=0.008+0.012*PR(); o.d=0.02+0.06*PR(); o.v=0.3+0.9*PR(); });
+  cloud(G[3],170,function(q,o){ cone(o,0.27,1.78,4.07,0.9,0.03,0.7,TLC,1.2,0.008); });
+  cloud(G[3],1100,function(q,o){ o.x=-30-PR()*230; o.z=-80+PR()*200; o.y=0.3+Math.pow(PR(),2.2)*28; col(o,PR()<0.6?AMBC:COOLC,0.3+0.9*PR()); o.s=0.2+0.2*PR(); o.v=0.3+1.1*PR(); });
+  stars(G[3],300,-60,20,260);
+  /* the door: dust in the door's light, in the hall, and under the lantern */
+  cloud(G[4],440,function(q,o){ var dz=Math.pow(PR(),1.4)*4.4, w=1.1+dz*0.45; o.x=(PR()-0.5)*2*w; o.z=8-dz; o.y=0.37+PR()*3.3*(1-dz/9); col(o,WRMC,1.4*Math.exp(-dz/2.1)*(0.3+0.7*PR())); o.s=0.012+0.014*PR(); o.d=0.03+0.09*PR(); o.v=0.15+0.4*PR(); });
+  cloud(G[4],120,function(q,o){ o.x=(PR()-0.5)*3; o.z=8.5+PR()*5; o.y=0.4+PR()*3.3; col(o,WRMC,0.4+0.8*PR()); o.s=0.012+0.012*PR(); o.d=0.04+0.08*PR(); });
+  cloud(G[4],90,function(q,o){ cone(o,1.95,2.8,7.5,2.0,0.04,0.9,AMBC,0.9,0.012); });
+  /* the garden: fireflies, dust under the lantern, stars over the wall */
+  cloud(G[5],70,function(q,o){ o.x=-6+PR()*12; o.z=2.5+PR()*8.5; o.y=0.2+PR()*2; col(o,FFC,1.2+1.4*PR()); o.s=0.03+0.02*PR(); o.d=0.25+0.4*PR(); o.v=0.6+1.0*PR(); });
+  cloud(G[5],180,function(q,o){ cone(o,GLP.x,2.7,GLP.z-0.13,2.7,0.06,2.0,WRMC,1.0,0.016); });
+  stars(G[5],600,0,10,280);
+
+  /* the night sky: black overhead, a low warm glow from the city on the horizon */
+  var SKYG={value:new T.Vector3(0.05,0.03,0.015)};
+  var sky=new T.Mesh(new T.SphereGeometry(500,24,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false, uniforms:{uGlow:SKYG},
     vertexShader:'varying vec3 vD; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vD=w.xyz-cameraPosition; gl_Position=projectionMatrix*viewMatrix*w; }',
-    fragmentShader:'uniform float uDpr; varying vec3 vD; '+GLSL_FUN.split('\n').slice(0,2).join('\n')+'\nvoid main(){ vec3 d=normalize(vD); float y=d.y; vec3 c=mix(vec3(0.64,0.83,1.0),vec3(0.122,0.561,1.0),smoothstep(-0.02,0.26,y)); c=mix(c,vec3(0.06,0.38,0.86),smoothstep(0.3,0.9,y)); vec2 fc=gl_FragCoord.xy/uDpr; c+=(hs(floor(fc))-0.5)*0.035+(vn(fc*vec2(0.012,0.2))-0.5)*0.03; gl_FragColor=vec4(c,1.0); }'}));
+    fragmentShader:'uniform vec3 uGlow; varying vec3 vD; void main(){ vec3 d=normalize(vD); float y=d.y; vec3 c=mix(uGlow, vec3(0.006,0.008,0.016), smoothstep(-0.03,0.32,y)); c=mix(c, vec3(0.0015,0.002,0.005), smoothstep(0.32,0.95,y)); gl_FragColor=vec4(c,1.0); }'}));
   sky.frustumCulled=false; sky.renderOrder=-1; scene.add(sky);
 
-  /* one fixed rig, moved for each place, so no shader ever recompiles mid-walk */
-  var hemi=new T.HemisphereLight(0xffffff,0x8a9cc4,0.6); scene.add(hemi);
+  /* one fixed rig, moved and recoloured for each place, so no shader ever recompiles mid-walk */
+  var hemi=new T.HemisphereLight(0x2c3c60,0x0b0908,0.3); scene.add(hemi);
   var spot=new T.SpotLight(0xffffff,0,30,0.9,0.7,2); spot.castShadow=true; spot.shadow.mapSize.set(SM,SM); spot.shadow.radius=4; spot.shadow.bias=-0.0006; spot.shadow.normalBias=0.03; scene.add(spot); scene.add(spot.target);
-  var dir=new T.DirectionalLight(0xffffff,0); dir.castShadow=true; dir.shadow.mapSize.set(SM,SM); dir.shadow.radius=5; dir.shadow.bias=-0.0006; dir.shadow.normalBias=0.04; scene.add(dir); scene.add(dir.target);
+  var dir=new T.DirectionalLight(0x6d8fcf,0); dir.castShadow=true; dir.shadow.mapSize.set(SM,SM); dir.shadow.radius=5; dir.shadow.bias=-0.0006; dir.shadow.normalBias=0.04; scene.add(dir); scene.add(dir.target);
   var pts=[]; for(i=0;i<4;i++){ var pl=new T.PointLight(0xffffff,0,14,1.6); scene.add(pl); pts.push(pl); }
-  function sp(x,y,z,tx,ty,tz,I,dist,ang,pen){ spot.position.set(-x,y,z); spot.target.position.set(-tx,ty,tz); spot.intensity=I; spot.distance=dist; spot.angle=ang; spot.penumbra=pen; spot.shadow.camera.far=dist; spot.target.updateMatrixWorld(); }
+  var CAMB=new T.Color(0xffa055), CDOOR=new T.Color(0xffb878), CGOLD=new T.Color(0xffbc66), CTEAL=new T.Color(0x5ec8cf), CWARM=new T.Color(0xffc68a), CMOON=new T.Color(0x6d8fcf);
+  function sp(x,y,z,tx,ty,tz,I,dist,ang,pen,c){ spot.color.copy(c); spot.position.set(-x,y,z); spot.target.position.set(-tx,ty,tz); spot.intensity=I; spot.distance=dist; spot.angle=ang; spot.penumbra=pen; spot.shadow.camera.far=dist; spot.target.updateMatrixWorld(); }
   function dl(x,y,z,tx,ty,tz,I,ext){ dir.position.set(-x,y,z); dir.target.position.set(-tx,ty,tz); dir.intensity=I; var c=dir.shadow.camera; c.left=-ext; c.right=ext; c.top=ext; c.bottom=-ext; c.near=0.5; c.far=400; c.updateProjectionMatrix(); dir.target.updateMatrixWorld(); }
-  function pt(n,x,y,z,I,dist){ pts[n].position.set(-x,y,z); pts[n].intensity=I; pts[n].distance=dist; }
-  var FOGS=[[34,110],[30,60],[70,220],[30,60],[30,80],[20,70]];
+  function pt(n,x,y,z,I,dist,c){ pts[n].position.set(-x,y,z); pts[n].intensity=I; pts[n].distance=dist; pts[n].color.copy(c||CAMB); }
+  var FOGS=[[34,110],[30,60],[70,230],[30,60],[30,80],[20,70]];
+  var EXP=[1.5,1.25,1.5,1.5,1.35,1.5], GLOW=[[0.035,0.02,0.01],[0,0,0],[0.06,0.03,0.012],[0.03,0.022,0.015],[0.02,0.014,0.008],[0.035,0.022,0.012]];
+  var ALB=[PAL.az,PAL.au,PAL.az,PAL.ws,PAL.az,PAL.az];
   function rig(s,t,ex){
-    if(s===0){ hemi.intensity=0.5; sp(5,2.6,39.4, 5,0,25, 150,44,0.9,0.6); dl(-40,46,70, 0,0,18, 0.2,40);
-      pt(0,-5,5.4,3,7,10); pt(1,5,5.4,3,7,10); pt(2,-5,5.4,13,7,10); pt(3,5,5.4,13,7,10); }
-    else if(s===1){ hemi.intensity=0.44; sp(1.0,2.92,7.22, 1.2,0,8.1, 26,12,0.95,0.8); dl(0,40,0, 0,0,7, 0,12);
-      pt(0,-2.5,3.7,12.6,5,9); pt(1,3.9,3.9,12.2,4,7); pt(2,-4,3.5,3,2,8); pt(3,0,0,-50,0,1); }
-    else if(s===2){ hemi.intensity=0.6; sp(0,60,-60, 0,0,50, 0,10,0.5,0.5); dl(-90,70,-120, 0,0,55, 0.42,110);
-      for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,30); } }
-    else if(s===3){ hemi.intensity=0.42; var bc=onBoard(0.6,0.55); sp(0.27,1.8,4.07, bc[0],bc[1],bc[2], 7,7,0.95,0.7); dl(-16,7.5,1.2, 0,0,4.6, 0.95,9);
-      pt(0,-4.4,2.5,3.0,1.2,3); pt(1,0,3.3,6.5,2.5,9); pt(2,-1,0.3,1.0,0,1); pt(3,0,0,-50,0,1); }
-    else if(s===5){ hemi.intensity=0.4; sp(GLP.x,2.7,GLP.z-0.13, GLP.x+1.3,0,GLP.z, 34,11,1.05,0.75); dl(-24,34,-26, 0,0,8, 0.16,16);
-      pt(0,GLP.x,2.74,GLP.z-0.5,3.2,7); pt(1,1,6,21,8,14); pt(2,4,1.3,10.4,0.9,5); pt(3,0,0,-50,0,1); }
-    else { var op=doorOpen(t); hemi.intensity=0.46; sp(0,2.9,10.8, 0,0,4.2, 4+30*op,24,0.62,0.5); dl(30,60,-20, 0,0,8, 0.1,18);
+    if(s===0){ hemi.intensity=0.16; sp(5,2.6,39.4, 5,0,25, 160,44,0.9,0.6,CDOOR); dl(-40,46,70, 0,0,18, 0.06,40);
+      pt(0,-5,5.4,3,14,9); pt(1,5,5.4,3,14,9); pt(2,-5,5.4,13,14,9); pt(3,5,5.4,13,14,9); }
+    else if(s===1){ hemi.intensity=0.1; sp(1.0,2.92,7.22, 1.2,0,8.1, 34,12,0.85,0.75,CGOLD); dl(0,40,0, 0,0,7, 0,12);
+      pt(0,-2.5,3.7,12.6,2.2,9,CGOLD); pt(1,3.9,3.9,12.2,2.6,7,CGOLD); pt(2,-4,3.5,3,0.8,8,CGOLD); pt(3,0,0,-50,0,1); }
+    else if(s===2){ hemi.intensity=0.14; sp(0,60,-60, 0,0,50, 0,10,0.5,0.5,CAMB); dl(-90,70,-120, 0,0,55, 0.1,110);
+      for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,24,CWARM); } }
+    else if(s===3){ hemi.intensity=0.09; var bc=onBoard(0.6,0.55); sp(0.27,1.8,4.07, bc[0],bc[1],bc[2], 9,7,0.95,0.7,CTEAL); dl(-16,7.5,1.2, 0,0,4.6, 0.22,9);
+      pt(0,-4.4,2.5,3.0,0.8,3,CTEAL); pt(1,0,3.3,6.5,1.2,9,CTEAL); pt(2,-1,0.3,1.0,0,1); pt(3,0,0,-50,0,1); }
+    else if(s===5){ hemi.intensity=0.13; sp(GLP.x,2.7,GLP.z-0.13, GLP.x+1.3,0,GLP.z, 38,11,1.05,0.75,CWARM); dl(-24,34,-26, 0,0,8, 0.07,16);
+      pt(0,GLP.x,2.74,GLP.z-0.5,2.5,7,CWARM); pt(1,1,6,21,6,14,CAMB); pt(2,4,1.3,10.4,0.6,5,CWARM); pt(3,0,0,-50,0,1); }
+    else { var op=doorOpen(t); hemi.intensity=0.13; sp(0,2.9,10.8, 0,0,4.2, 4+34*op,24,0.62,0.5,CDOOR); dl(30,60,-20, 0,0,8, 0.05,18);
       leaf.parent.rotation.y=-op*1.3;
-      pt(0,1.95,2.9,7.0,2.2,5); pt(1,5,2.0,6.6,4,6); pt(2,0,5.9,6.8,2.5,5); pt(3,5,9.4,6.8,2.5,5); }
+      pt(0,1.95,2.9,7.0,2.6,5,CAMB); pt(1,5,2.0,6.6,3.5,6,CWARM); pt(2,0,5.9,6.8,2.4,5,CWARM); pt(3,5,9.4,6.8,2.4,5,CWARM); }
     U.uFog.value.set(FOGS[s][0],FOGS[s][1]);
-    var pl=(s===1)?PAL.au:PAL.az; SCP.uDeep.value.fromArray(pl[0]); SCP.uMid.value.fromArray(pl[1]); SCP.uHi.value.fromArray(pl[2]);
-    if(s===1){ INKU.value.set(0.086,0.149,0.259); TOPU.value.set(0.985,0.89,0.62); U.uHaze.value.set(0.9,0.74,0.46); }
-    else if(s===5){ INKU.value.set(0.071,0.071,0.071); TOPU.value.set(1.0,0.95,0.84); U.uHaze.value.set(0.42,0.71,1.0); } else { INKU.value.set(0.071,0.071,0.071); TOPU.value.set(1,1,1); U.uHaze.value.set(0.42,0.71,1.0); }
+    SCP.value.fromArray(ALB[s]); SKYG.value.fromArray(GLOW[s]);
   }
+
+  /* the film: render targets, the drawing as a texture, six bloom levels */
+  var rtS=new T.WebGLRenderTarget(1,1,{type:RTT, samples:MOB?0:4}), LV=6, rtD=[], rtU=[];
+  for(i=0;i<LV;i++){ rtD.push(new T.WebGLRenderTarget(1,1,{type:RTT, depthBuffer:false})); rtU.push(new T.WebGLRenderTarget(1,1,{type:RTT, depthBuffer:false})); }
+  var tex2=new T.CanvasTexture(cv); tex2.minFilter=T.LinearFilter; tex2.magFilter=T.LinearFilter; tex2.generateMipmaps=false;
+  var qS=new T.Scene(), qC=new T.OrthographicCamera(-1,1,1,-1,0,1), quad=new T.Mesh(new T.PlaneGeometry(2,2)); quad.frustumCulled=false; qS.add(quad);
+  var QV='varying vec2 vU;\nvoid main(){ vU=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
+  var SCN='uniform sampler2D tS;\nuniform sampler2D t2;\nuniform float uBoost;\nvarying vec2 vU;\n'+
+    'vec3 scn(vec2 uv){ vec3 s=texture2D(tS,uv).rgb; vec4 c=texture2D(t2,uv); vec3 l=pow(max(c.rgb,vec3(0.0)),vec3(2.2)); float y=dot(l,vec3(0.2126,0.7152,0.0722));'+
+    ' l*=1.0+uBoost*smoothstep(0.28,0.85,y)*smoothstep(0.86,1.0,c.a); return mix(s,l,c.a); }\n';
+  function sm(fs,un){ return new T.ShaderMaterial({uniforms:un, vertexShader:QV, fragmentShader:fs, depthTest:false, depthWrite:false}); }
+  var mB=sm(SCN+'uniform vec2 uTx;\nuniform float uTh;\nvoid main(){ vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y))+scn(vU+vec2(uTx.x,-uTx.y))+scn(vU+vec2(-uTx.x,uTx.y))+scn(vU+vec2(uTx.x,uTx.y)))*0.25;'+
+    ' float br=max(c.r,max(c.g,c.b)); float kn=uTh*0.6; float so=clamp(br-uTh+kn,0.0,2.0*kn); so=so*so/(4.0*kn+1e-4); float w=max(so,br-uTh)/max(br,1e-4); gl_FragColor=vec4(min(c*w,vec3(30.0)),1.0); }',
+    {tS:{value:null}, t2:{value:tex2}, uBoost:{value:5.0}, uTx:{value:new T.Vector2()}, uTh:{value:0.75}});
+  var mD=sm('uniform sampler2D tI;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec3 c=texture2D(tI,vU).rgb*4.0; c+=texture2D(tI,vU+vec2(-uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(-uTx.x,uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,uTx.y)).rgb; gl_FragColor=vec4(c*0.125,1.0); }',
+    {tI:{value:null}, uTx:{value:new T.Vector2()}});
+  var mU=sm('uniform sampler2D tI;\nuniform sampler2D tA;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec2 o=uTx; vec3 c=texture2D(tI,vU+vec2(-2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(0.0,-2.0*o.y)).rgb+texture2D(tI,vU+vec2(0.0,2.0*o.y)).rgb;'+
+    ' c+=(texture2D(tI,vU+vec2(-o.x,o.y)).rgb+texture2D(tI,vU+vec2(o.x,o.y)).rgb+texture2D(tI,vU+vec2(-o.x,-o.y)).rgb+texture2D(tI,vU+vec2(o.x,-o.y)).rgb)*2.0; gl_FragColor=vec4(texture2D(tA,vU).rgb+c/12.0,1.0); }',
+    {tI:{value:null}, tA:{value:null}, uTx:{value:new T.Vector2()}});
+  var mF=sm(SCN+'uniform sampler2D tB;\nuniform float uT, uBloom, uExp, uFr, uGr, uVig, uZoom, uPost, uAsp;\nuniform vec2 uZC;\n'+
+    'vec3 full(vec2 uv){ return scn(uv)+texture2D(tB,uv).rgb*uBloom*uPost; }\n'+
+    'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }\n'+
+    'float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n'+
+    'void main(){ vec2 uv=vU, d=uv-0.5; vec3 c;\n'+
+    ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, w=1.0-0.6*f; acc+=full(uZC+(uv-uZC)*(1.0-uZoom*f))*w; ws+=w; } c=acc/ws; }\n'+
+    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*uFr*uPost; c=vec3(full(uv+off).r, full(uv).g, full(uv-off).b); }\n'+
+    ' c=mix(pow(clamp(c,0.0,1.0),vec3(1.0/2.2)), pow(aces(c*uExp),vec3(1.0/2.2)), uPost);\n'+
+    ' float v=smoothstep(1.55,0.42,length(d*2.0)); c*=mix(1.0,0.3+0.7*v,uVig*uPost);\n'+
+    ' float gr=h21(gl_FragCoord.xy+floor(uT*24.0)*vec2(17.0,29.0))-0.5; c+=gr*uGr*uPost*(0.4+0.6*(1.0-c.g));\n'+
+    ' gl_FragColor=vec4(c,1.0); }',
+    {tS:{value:null}, t2:{value:tex2}, uBoost:{value:5.0}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uExp:{value:3.0}, uFr:{value:0.006}, uGr:{value:0.045}, uVig:{value:1.0}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)}});
+  function gsize(){
+    R.setPixelRatio(GDPR); R.setSize(W,H,false);
+    var w=Math.max(2,Math.round(W*GDPR)), h=Math.max(2,Math.round(H*GDPR)); rtS.setSize(w,h);
+    var bw=Math.max(1,w>>1), bh=Math.max(1,h>>1);
+    for(var j=0;j<LV;j++){ var lw=Math.max(1,bw>>j), lh=Math.max(1,bh>>j); rtD[j].setSize(lw,lh); rtU[j].setSize(lw,lh); }
+  }
+  gsize(); window.addEventListener('resize', gsize);
+  var curS=0;
   function pass(s,t,ex,rect){
+    curS=s;
     for(var n=0;n<G.length;n++) G[n].visible=(n===s);
     rig(s,t,ex);
+    PMAT.uniforms.uT.value=nowS(); PMAT.uniforms.uS.value=F*GDPR;
     var c=C, cy=Math.cos(c.yaw), sy=Math.sin(c.yaw), cp=Math.cos(c.pitch), sq=Math.sin(c.pitch);
     cam.matrix.set(-cy, -sq*sy, cp*sy, -c.x,  0, cp, sq, c.y,  -sy, sq*cy, -cp*cy, c.z,  0,0,0,1);
     cam.updateMatrixWorld(true);
@@ -1713,12 +1786,31 @@ function initGL(T){
     cam.projectionMatrix.set(2*F/W,0,1-2*PX/W,0, 0,2*F/H,2*PY/H-1,0, 0,0,-(fr+nr)/(fr-nr),-2*fr*nr/(fr-nr), 0,0,-1,0);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     sky.position.set(-c.x,c.y,c.z);
+    rtS.scissorTest=false;
     if(rect){ var x0=Math.max(0,Math.floor(rect[0])), y0=Math.max(0,Math.floor(rect[1])), x1=Math.min(W,Math.ceil(rect[2])), y1=Math.min(H,Math.ceil(rect[3]));
-      if(x1<=x0||y1<=y0) return; R.setScissorTest(true); R.setScissor(x0,H-y1,x1-x0,y1-y0); }
+      if(x1<=x0||y1<=y0) return; rtS.scissor.set(x0*GDPR,(H-y1)*GDPR,(x1-x0)*GDPR,(y1-y0)*GDPR); rtS.scissorTest=true; }
+    R.setRenderTarget(rtS);
     R.render(scene,cam);
-    if(rect) R.setScissorTest(false);
+    rtS.scissorTest=false;
+    R.setRenderTarget(null);
   }
-  var api={pass:pass, t0:0};
+  var shown=false;
+  function post(t){
+    tex2.needsUpdate=true;
+    var mix=GLMIX;
+    quad.material=mB; mB.uniforms.tS.value=rtS.texture; mB.uniforms.uTx.value.set(1/rtS.width,1/rtS.height);
+    R.setRenderTarget(rtD[0]); R.render(qS,qC);
+    quad.material=mD;
+    for(var j=1;j<LV;j++){ mD.uniforms.tI.value=rtD[j-1].texture; mD.uniforms.uTx.value.set(1/rtD[j-1].width,1/rtD[j-1].height); R.setRenderTarget(rtD[j]); R.render(qS,qC); }
+    quad.material=mU; var src=rtD[LV-1];
+    for(j=LV-2;j>=0;j--){ mU.uniforms.tI.value=src.texture; mU.uniforms.tA.value=rtD[j].texture; mU.uniforms.uTx.value.set(0.5/src.width,0.5/src.height); R.setRenderTarget(rtU[j]); R.render(qS,qC); src=rtU[j]; }
+    var u=mF.uniforms; quad.material=mF;
+    u.tS.value=rtS.texture; u.tB.value=rtU[0].texture; u.uT.value=t; u.uPost.value=mix; u.uAsp.value=W/Math.max(1,H);
+    u.uZoom.value=RM?0:ZOOM; u.uZC.value.set(ZC[0],ZC[1]); u.uExp.value=EXP[curS]; u.uBloom.value=MOB?0.2:0.22;
+    R.setRenderTarget(null); R.render(qS,qC);
+    if(!shown){ shown=true; body.classList.add('lit'); }
+  }
+  var api={pass:pass, post:post, t0:0};
   rig(cur,0,0);
   for(i=0;i<G.length;i++) G[i].visible=true;
   function go(){ api.t0=nowS(); GLR=api; }
