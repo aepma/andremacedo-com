@@ -886,3 +886,6 @@ Andre's dusk city walk with RealWorld.fi in gold and navy: a gold vault with nav
 
 ## gen 273 (weekly, 2026-11-29)
 Andre's picked dusk city walk, unchanged, plus one warm window in the Street where a woman stands in profile: tap it or type laura and it swings open onto a quiet walled garden with a bench, a lamp, white flowers and a small plaque, For Laura.
+
+## gen 274 (weekly, 2026-11-30)
+Andre's dusk city walk, bolder: his name is a big white enamel name plate over the street, and at the end of the walk the plate leaves the corner and hangs, lit, on the wall beside his open front door with his email on it.

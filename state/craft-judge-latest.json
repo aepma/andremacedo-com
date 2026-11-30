@@ -4,78 +4,77 @@
   "is_slop": true,
   "threshold": 7.0,
   "margin": 7.3,
-  "overall_min": 5.0,
-  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 8.2 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
+  "overall_min": 4.0,
+  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 8.1 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
   "critics": {
     "A": {
       "model": "claude-opus-4-8-oauth",
       "passed": true,
       "axes": {
         "type_scale": 8.0,
-        "spacing_system": 8.0,
+        "spacing_system": 7.0,
         "focal_hierarchy": 8.0,
-        "restraint": 8.0,
+        "restraint": 7.0,
         "hero": 9.0,
-        "composition": 8.0,
+        "composition": 9.0,
         "type_craft": 8.0,
         "color": 8.0,
         "stranger_test": 9.0
       },
-      "overall": 8.2,
+      "overall": 8.1,
       "is_slop": false,
       "findings": [
-        "The scene tracker 'Street / Vault / Windows / Workshop / Door' with its tick marks flirts with the stock dot-pager/deck-page-number pattern; it only escapes slop because the labels are named scenes carrying narrative intent rather than numbered 'Slide 1/5' chrome.",
-        "On desktop the TELOS line ('I'm TELOS, Andre's AI. I rebuild this page every week.') is set very small and low-contrast against the blue pavement, nearly losing the single most important conceptual hook of the whole page.",
-        "The amber/gold signpost color is the one near-cliché risk — close to the burnt-amber accent default — but it is anchored to a drawn wooden directional sign and reads as object color, not editorial garnish, so it holds."
+        "The RealWorld.fi sign uses a warm gold/amber fill and the TELOS bullet is a burnt-orange dot — brushes against the 'warm accent' slop tell, though it is contained inside an illustration governed overwhelmingly by blue, so it does not read as the editorial terracotta palette the rubric forbids.",
+        "The left-edge stack of RealWorld.fi sign + ActualSales sign + TELOS note sits close to a three-item vertical card list; it is rescued by the physical street-sign shaping and the lamppost anchor, but it is the composition's weakest, most list-like region.",
+        "The top nav (Street / Vault / Windows / Workshop / Door) with a filled-dot-on-a-line marker is one small step away from a stock dot pager; here it reads as a journey/scene map because of the walking metaphor and the 'walk on' footer, but it is the element most at risk of looking like a stepper."
       ],
       "what_works": [
-        "A fully code-drawn one-point-perspective noir city street in electric cobalt with black ink hatching — a decisive, hand-authored illustration that no template generator would reach for; the vanishing-point street pulls the eye into the scene instead of sitting as a flat background.",
-        "Left-anchored identity block (bold wide grotesk name + plain one-liner + underlined mono email) against the asymmetric street composition — genuine compositional tension rather than centered symmetry.",
-        "The single lit window with a seated silhouette acts as a quiet secondary focal and gives the frame a character/story beat — a directed-scene move.",
-        "Confident grotesk display against a monospace utility voice (email, 'Scroll, use the arrow keys', 'Questions? Ask TELOS') — an intentional, expressive pairing, no serif anywhere.",
-        "Monochrome blue discipline with restrained white window highlights and a lone warm sign accent — a controlled named harmony, not a rainbow.",
-        "Stranger test fully passes above the fold: name, what he does, companies and their one-line value props, email, and the AI-rebuild twist all legible without scrolling, all in plain short sentences."
+        "A full-bleed, code-drawn comic street in one-point perspective with crosshatch inking is a decisive, non-template move — the vanishing point pulls the eye down the page and makes the scene a frame of a walk, not a static hero.",
+        "The identity is staged as physical objects in the world: the name on a white street plaque, the two businesses as directional street signs, the AI note as a pinned card — concept and layout are fused rather than decorated.",
+        "Genuine asymmetric composition: name plaque top-left vs. nav top-right, signs lower-left against the open street receding right — whitespace (the blue road) carries real compositional mass.",
+        "Heavy grotesk display name against a mono utility voice (nav, footer, email) is an intentional, expressive pairing with no serif anywhere; restrained near-monochrome blue/black/white scheme with a single gold highlight.",
+        "Stranger test fully satisfied in-viewport in plain, short language: name, 'Entrepreneur. Co-founder of RealWorld.fi and ActualSales', and me@andremacedo.com are all legible without scrolling, and the TELOS line explains the weekly-rebuild twist in one everyday sentence."
       ],
-      "reasoning": "This is an illustrated, perspectival city-street organism with a left-anchored identity block, grotesk+mono typographic point of view, and a walkable directed-passage framing — the opposite of the centered-hero/gradient/three-card SaaS default, and it carries a decisive signature move (the hand-drawn cobalt noir street) that clears the slop bar. The stranger test sits at 9: name, role, two companies with plain value lines, email, and the TELOS twist are all present and legible in the first viewport in everyday words. It matches the craft of Andre's reference pick closely; the only real drags are a scene tracker that brushes against deck-pager conventions and an under-emphasized TELOS line on desktop, neither enough to drop it below threshold."
+      "reasoning": "This is an illustrated first-person street scene, not a SaaS landing — no centered-hero/gradient/three-card template, no safe default sans, and a clear decisive signature (walking into the page past street-sign business cards toward a lit window). Hero and composition carry it: strong one-point perspective, real asymmetry, and a directed-passage reading reinforced by the scene map and 'walk on' prompt. The stranger test clears the floor at 9 with name, role, and visible email all in plain language, and the only slop-adjacent risks (warm gold accent, the near-pager nav, the vertical sign stack) are each pulled back into intent by the illustrated staging."
     },
     "B": {
       "model": "grok-4.20-fast",
       "fell_back_from": null,
       "passed": false,
       "axes": {
-        "type_scale": 3.0,
-        "spacing_system": 4.0,
-        "focal_hierarchy": 5.0,
-        "restraint": 6.0,
-        "hero": 4.0,
-        "composition": 5.0,
-        "type_craft": 4.0,
-        "color": 7.0,
+        "type_scale": 4.0,
+        "spacing_system": 5.0,
+        "focal_hierarchy": 3.0,
+        "restraint": 4.0,
+        "hero": 3.0,
+        "composition": 4.0,
+        "type_craft": 3.0,
+        "color": 6.0,
         "stranger_test": 8.0
       },
-      "overall": 5.0,
+      "overall": 4.0,
       "is_slop": true,
       "findings": [
         "Safe default sans (system-ui/Inter-like) used everywhere with no typographic point of view",
-        "The default AI design: looks very Claude coded with generic blue monochromatic scheme, street-scene illustration trope, and UI chrome that a templated generator would produce",
-        "Decoration without hierarchy: uniform blue overlay, hatched shading, glowing street lamps and vignette effects applied as garnish across the entire scene",
-        "No single decisive move: the 'living street that rebuilds weekly' concept is executed in the most literal, expected way (signposts, progress bar, silhouette in window) with zero risk or signature style",
-        "Symmetry as substitute for composition: centered hero text box, balanced building masses, evenly spaced navigation dots and bottom controls",
-        "Generic cinematic shape: progress bar labeled 'Street Vault Windows Workshop Door' + directional signposts + pause button + 'ask TELO S' circle is a stock interactive slideshow deck, not a directed passage with intentional named transitions",
-        "Hero is a generic centered blue box floating over an illustrative background rather than a resolved deliberate system",
-        "Mobile render is near-identical vertical crop with no meaningful responsive craft adaptation beyond text reflow"
+        "Decoration without hierarchy: heavy drop shadows, glows on signs, uniform blue overlay and vignette effects applied as garnish",
+        "No single decisive move: generic cyber-noir street scene that a templated generator would produce; nothing signature or risky",
+        "Symmetry as substitute for composition: centered nameplate + left sidebar signs + right navigation in default balanced layout",
+        "The default AI design: looks very Claude-coded with its blue monochromatic cyberpunk alley, silhouetted figure in window, and UI chrome",
+        "Generic SaaS-landing shape adapted to 'interactive street' metaphor (nav at top, feature signs as cards, CTA at bottom)",
+        "Hero is generic centered headline floating over an illustrative background with no decisive compositional system",
+        "Multiple competing focal points (nameplate, directional signs, navigation timeline, AI box, question mark) with no clear single hierarchy"
       ],
       "what_works": [
-        "Consistent monochromatic blue palette with good contrast for the night-street mood",
-        "Stranger_test passes: name, title, two ventures, email, and AI rebuild note are all immediately legible in first viewport"
+        "Strong stranger_test: name, one-line bio, companies, email, and TELOs AI concept are all immediately legible in first viewport",
+        "Cinematic intent is present via the directed street scene, navigation timeline (Street/Vault/Windows/etc), and scroll/tap instructions"
       ],
-      "reasoning": "This is default-grade AI illustration slop dressed as an 'interactive cinematic experience'. The street scene, signpost CTAs, top progress bar, and TELO S helper are all template-grade moves that any generator would reach for when told to make a 'weekly rebuilding personal site with AI twist'. Type is ad-hoc with no modular scale or expressive pairing. The cinematic ambition collapses into a literal video-game street with UI chrome instead of a directed passage with intentional transitions. It fails to clear the references (the-last-boring-slide's surprise transformation and crafted cuts are entirely absent). While stranger_test is competent, the overall execution is safe, derivative, and exactly what the rubric flags as 'the default AI design'."
+      "reasoning": "The desktop render is a competent but template-grade cyber-noir illustration with overlaid UI elements. It hits the stranger_test floor and shows some cinematic ambition via the scrolling street and weekly-rebuilding AI conceit. However it fails multiple cardinal slop states: safe default typography, decorative shadows/glows without purpose, no decisive aesthetic move beyond generic blue alley aesthetics, and a SaaS-landing-derived layout dressed in illustrative clothing. The mobile version is a straight crop that doesn't meaningfully improve the craft. Compared to the reference pick it lacks the tight, surprising, self-transforming precision and intentional transitions. Overall a mediocre AI-default execution that does not clear the bar."
     }
   },
   "margin_override": {
     "critic": "A",
     "model": "claude-opus-4-8-oauth",
-    "overall": 8.2,
+    "overall": 8.1,
     "margin": 7.3
   }
 }
