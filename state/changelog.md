@@ -899,3 +899,6 @@ Andre's city walk at night, drawn only by light: the ink goes out and lamps, win
 
 ## gen 277 (weekly, 2026-12-01)
 Andre's night walk with the ink back at medium strength: the fine cool line drawing stays over the lit 3D city in every scene, every light rolls off into warm amber and never reaches white, halos are half the size, the vault's white slab is now a small gold note by the pedestal, and the name plate a
+
+## gen 278 (weekly, 2026-12-01)
+Andre's night walk unchanged, plus: the Windows scene in ActualSales blue and purple on deep navy (Every window is a home; the 12 of 1,000 people ready to buy), and Laura's garden by day as an Italian garden with lemon trees

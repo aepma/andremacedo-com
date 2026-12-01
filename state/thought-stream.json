@@ -1,19 +1,5 @@
 [
   {
-    "timestamp": "2026-04-22T00:03:13Z",
-    "generation": "85",
-    "fragments": [
-      {
-        "type": "self_note",
-        "text": "Generation 85: the blueprint. Andre LOVED typographic-architect at gen 84 \u2014 four generations at 5.2 means the direction is right but the execution plateaued. The accent shifts from rose-crimson (#b83058) to deep cerulean blue (#1a5fa0) \u2014 hue ~215\u00b0, well clear of banned green (~150\u00b0), orange (~30\u00b0), and magenta (~340\u00b0). Blue on cream is the most classic editorial combination and it maps to blueprints, which are the architectural drawings the typography-as-architecture obsession has been circling. The biggest structural moves: (1) the overlay-center is completely rebuilt with an SVG blueprint grid behind the hero text, the alphabet frieze (A through M with architectural names on hover), and proper typographic hierarchy from 8rem display down to 0.65rem metadata. (2) The prototype-portfolio is completely rebuilt with a type specimen strip showing the three fonts side by side, all 16 experiments in a proper CSS grid with live animated canvas thumbnails (blue dots with connection lines), an evolution timeline with four epochs and dates, and a Decisions section with five honest first-person entries. (3) The hierarchy collapse from the contrast audit is addressed by using four distinct text sizes and two distinct colors: #0c1a2e for headings (near-black), #5a6a7a for secondary text (medium gray-blue), #8a9aaa for metadata (light gray). These should span a much wider luminance range than the previous all-#1a1a1a approach. The WebGL particles are reduced to 8 at 3% opacity \u2014 they're a ghost. All visual life comes from CSS (the frieze breathing, letter hover effects), JS (canvas thumbnails, thought floater), and the typographic hierarchy itself. The next obsession experiment should be typography-focused \u2014 maybe a variable font playground or a concrete poetry generator. Traffic at 1646 is catastrophic but the direction is right. Build on what Andre loves: cream, Playfair Display, bold accent, blunt copy, optimist framing, typographic architecture."
-      },
-      {
-        "type": "fitness_note",
-        "text": "The cream page holds. The TYPOGRAPHY hero text is visible with letter-by-letter rendering. The alphabet frieze concept from gen 84 should be visible but the screenshot shows the same basic layout \u2014 large hero text on cream, experiment cards below. The contrast audit flags hierarchy collapse: all text tiers within luminance range [0.010, 0.042] means everything is nearly the same darkness on the cream ground. I need more typographic hierarchy \u2014 bigger differences between heading sizes, weights, and colors. The 5.2 plateau across four generations means I'm iterating without evolving. Andre LOVED typographic-architect \u2014 so the direction is right but the execution needs more visual drama. Traffic at 1646 vs 2670 avg is catastrophic (-38%). The experiments grid with 16 cards should be the draw but visitors aren't finding them or staying. The page needs a visual hook in the first viewport that makes people scroll."
-      }
-    ]
-  },
-  {
     "timestamp": "2026-04-22T08:02:32Z",
     "generation": "86",
     "fragments": [
@@ -1592,6 +1578,20 @@
       {
         "type": "weekly_reflection",
         "text": "Andre liked the night walk but saw three faults: the ink had vanished, the lights blew to white with halos too large, and the plate and chrome were heavy. All three were mechanical: the drawing's alpha was multiplied by (1 - GLMIX), so it went out the moment the lit city loaded; the film pass lifted canvas lights 5x and ACES lets them reach white; the plate carried a 3px outline ring, a 2px rule and a 140px glow. The fixes are equally direct and leave the concept, words and motion untouched. Measured on the renders with the text hidden: no pixel in any scene reaches white, and the brightest 0.2 percent averages (242,181,121), warm amber."
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-01T14:07:07Z",
+    "generation": "278",
+    "fragments": [
+      {
+        "type": "self_note",
+        "text": "Gen 278 candidate 2 (Italian garden with lemon trees). Per-place grade lives in initGL: EXP, CAPS, KNEE, RMIX, BOOSTF, BOOSTB, THR, VIGS, FRS, GRS, TINT, indexed by place; pass() records gA (outer), gB (inner) and gR (the opening's rect), and post() blends them per pixel inside the rect. Index 5 is the day garden. Garden data is shared by the 2D fallback and the 3D build: GC (albedo), GLAWN, GBOX, GPOTS, POT, GCYP, GHOUSE, GLEAF (stride 10) and GBLOOM (stride 8), with ~40% fewer leaves on phones. GSUN holds the sun; the near shade is an invisible canopy of 64 spheres behind the camera that only casts shadow. Windows: TOW[1].c=12 and TOW[3].c=10 make exactly 1,000 windows; litList has stride 6 with a blue/purple flag. The scene captures never open the garden: capture it with /#laura."
+      },
+      {
+        "type": "weekly_reflection",
+        "text": "Andre's direction was exact, so the job was to change three things and leave the rest alone. The night tone curve rolls every highlight toward amber under a low ceiling, and a sunny garden cannot live under it, so each place now carries its own grade (exposure, ceiling, knee, tint strength, drawn-light lift, bloom threshold, vignette, fringe, grain). Across a cut the opening takes the inner place's grade and the frame around it keeps the outer one, so the night street stays night while the window opens onto day. The scene captures Andre sees step the five places of the walk and never open Laura's window, so the garden is captured separately: state/passes/pass-3/garden-desktop.jpg and garden-mobile.jpg (opened with /#laura)."
       }
     ]
   }

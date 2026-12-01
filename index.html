@@ -21,6 +21,7 @@
     --amber:#ffb45e; --amber-hi:#ffd59c;
     --gold-lo:#b08a52; --gold:#d4a865; --gold-hi:#f4d895; --navy:#162642;
     --slate:#0f141c; --teal:#5ec8cf; --teal-dim:#9fdde1;
+    --as-blue:#45a6fd; --as-purple:#6656fb; --as-blend:#557efc; --as-navy:#0a0a14;
     --din:"DIN Alternate","Bahnschrift","D-DIN","Roboto","Arial",sans-serif;
     --tall:"DIN Condensed","Bahnschrift Condensed","Roboto Condensed","Arial Narrow",sans-serif;
     --cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
@@ -47,6 +48,8 @@
   body{--plate:#fbf8f2;--plate-ink:#121212;--plate-rule:rgba(18,18,18,.42);--plate-glow:rgba(255,170,84,.16)}
   body[data-scene="1"]{--plate:var(--gold-hi);--plate-ink:var(--navy);--plate-rule:rgba(22,38,66,.45);--plate-glow:rgba(255,196,110,.2)}
   body[data-scene="3"]{--plate-glow:rgba(94,200,207,.12)}
+  /* the Windows are ActualSales's: blue #45A6FD, purple #6656FB, their blend #557EFC, on deep navy */
+  body[data-scene="2"]{--plate-glow:rgba(85,126,252,.2)}
   .floor{position:fixed;z-index:20;top:calc(var(--u) * 5);left:var(--edge);margin:0;padding:0}
   .plate{position:relative;box-sizing:border-box;width:max-content;will-change:transform;background:var(--plate);color:var(--plate-ink);
     padding:calc(var(--u) * 2.25) calc(var(--u) * 2.75) calc(var(--u) * 2) calc(var(--u) * 2.75);
@@ -90,6 +93,8 @@
   .route li:last-child::after{display:none}
   .route li.on{color:var(--amber-hi)}
   .route li.on::before{background:var(--amber);box-shadow:0 0 10px 3px rgba(255,170,80,.55)}
+  body[data-scene="2"] .route li.on{color:var(--as-blue)}
+  body[data-scene="2"] .route li.on::before{background:var(--as-blend);box-shadow:0 0 10px 3px rgba(102,86,251,.6)}
   body[data-scene="3"] .route li.on{color:var(--teal)}
   body[data-scene="3"] .route li.on::before{background:var(--teal);box-shadow:0 0 10px 3px rgba(94,200,207,.5)}
   body.plain .route, body.building .route{opacity:0}
@@ -109,6 +114,7 @@
   .scene-copy.on .line .w{animation:wIn .85s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 85ms + 60ms)}
   .line .k{color:var(--amber);font-weight:500;text-shadow:0 0 22px rgba(255,150,50,.55), 0 0 60px rgba(255,140,40,.35)}
   .line .k.gold{color:var(--gold-hi);text-shadow:0 0 22px rgba(255,200,110,.55), 0 0 60px rgba(255,180,80,.3)}
+  .line .k.as{color:var(--as-blue);text-shadow:0 0 22px rgba(102,86,251,.75), 0 0 60px rgba(85,126,252,.4)}
   .line .k.teal{color:var(--teal);text-shadow:0 0 22px rgba(94,200,207,.55), 0 0 60px rgba(94,200,207,.3)}
   @keyframes wIn{from{opacity:0;filter:blur(12px);transform:translateY(.1em)}to{opacity:1;filter:blur(0);transform:none}}
   .cos{margin:0;display:grid;grid-template-columns:max-content 1fr;column-gap:calc(var(--u) * 2.5);row-gap:calc(var(--u) * .75);align-items:baseline}
@@ -119,6 +125,7 @@
   .cap b{font:700 var(--s2)/1.2 var(--din);color:var(--gold);margin-right:.35em}
   .cap b.as{color:var(--text);margin-right:.2em}
   .cap .n{color:var(--amber-hi);font-weight:600}
+  [data-copy="2"] .cap b.as, [data-copy="2"] .cap .n{color:var(--as-blue)}
   .cap .mbl{display:none}
   /* TELOS's own voice: mono, teal on slate */
   .tag{display:block;margin:calc(var(--u) * 2.5) 0 0;padding:0 0 0 calc(var(--u) * 2.5);position:relative;
@@ -224,6 +231,19 @@
     body.auto[data-scene="4"] .floor-mail{font-size:var(--s0)}
     .dock button{padding:10px 0}
   }
+  /* Laura's garden is the one place in daylight: the route is dark ink on the sky, the
+     words sit in the green shade of the near walk, and her name is lemon yellow */
+  body[data-scene="5"]{--plate-glow:rgba(24,44,18,.22)}
+  body[data-scene="5"] .route{color:#1f2a36;text-shadow:0 0 6px rgba(236,244,250,.95), 0 0 16px rgba(236,244,250,.6)}
+  body[data-scene="5"] .route li::before, body[data-scene="5"] .route li::after{background:#4c5866}
+  .scene-copy[data-copy="5"]::before{background:radial-gradient(ellipse 60% 66% at 18% 92%, rgba(8,20,7,.56), rgba(8,20,7,.3) 55%, rgba(8,20,7,0) 100%)}
+  [data-copy="5"] .line{text-shadow:0 0 24px rgba(6,16,5,.7)}
+  [data-copy="5"] .line .k{color:#ffe37c;text-shadow:0 0 18px rgba(255,210,70,.4), 0 0 44px rgba(8,20,7,.6)}
+  [data-copy="5"] .cameo{color:#fff0bd}
+  [data-copy="5"] .cap{text-shadow:0 0 12px rgba(6,16,5,.9)}
+  @media (max-width:700px){
+    .scene-copy[data-copy="5"]::before{height:46vh;background:linear-gradient(rgba(8,20,7,0),rgba(8,20,7,.42) 45%,rgba(8,20,7,.5))}
+  }
 </style>
 </head>
 <body class="plain auto" data-scene="0">
@@ -255,8 +275,8 @@
     <p class="cap"><b>RealWorld.fi</b> Pay it back and the watch comes home.</p>
   </section>
   <section class="scene-copy" data-copy="2">
-    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Every</span> <span class="w k" style="--i:1">window</span> <span class="w" style="--i:2">is</span> <span class="w" style="--i:3">a</span> <span class="w" style="--i:4">company.</span></p>
-    <p class="cap"><b class="as">ActualSales</b> finds the <span class="n" id="litN">12</span> of <span id="winN">1,000</span> that are ready to buy.</p>
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Every</span> <span class="w" style="--i:1">window</span> <span class="w" style="--i:2">is</span> <span class="w" style="--i:3">a</span> <span class="w k as" style="--i:4">home.</span></p>
+    <p class="cap"><b class="as">ActualSales</b> finds the <span class="n" id="litN">12</span> of <span id="winN">1,000</span> people ready to buy.</p>
   </section>
   <section class="scene-copy" data-copy="3">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">I</span> <span class="w k teal" style="--i:1">redraw</span> <span class="w" style="--i:2">this</span> <span class="w" style="--i:3">page</span> <span class="w" style="--i:4">every</span> <span class="w" style="--i:5">week.</span></p>
@@ -269,7 +289,7 @@
   </section>
   <section class="scene-copy" data-copy="5">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0"><svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="5"/></svg>For</span> <span class="w k" style="--i:1">Laura.</span></p>
-    <p class="cap">A quiet garden in the city. The lamp stays on for her.</p>
+    <p class="cap">A sunny garden in the city, with lemon trees and roses.</p>
     <button type="button" class="go back" id="lauraBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>Back to the street</button>
   </section>
 </main>
@@ -296,6 +316,8 @@ var NIGHT='#06070a', BLACK='#0a0b0f', WHITE='#ffd49a';
 /* RealWorld.fi's gold and navy, and four colours kept for one or two objects each */
 var GOLD='#d4a865', GOLDHI='#f4d895', GOLDLO='#b08a52', NAVY='#162642';
 var VERM='#e34234', GREEN='#1d5c3e', COPPER='#b87333', IVORY='#fff1d6';
+/* ActualSales's colours: blue, purple and their blend, on deep navy */
+var AS_BLUE='#45a6fd', AS_PURPLE='#6656fb', AS_BLEND='#557efc', AS_NAVY='#0a0a14', AS_BLUE_RGB='69,166,253', AS_PURPLE_RGB='102,86,251';
 /* TELOS's look: slate and teal */
 var SLATE='#0f141c', TEAL='#5ec8cf', TEALHI='#c8f7fa';
 /* Laura's window is lit a little warmer than the rest */
@@ -782,9 +804,9 @@ SC[1]={
 /* ---------- scene 2: a city of windows ---------- */
 var TOW=[
   {x0:-66,x1:-44,z:70,h:52,c:11,r:15},
-  {x0:40,x1:62,z:64,h:56,c:11,r:16},
+  {x0:40,x1:62,z:64,h:56,c:12,r:16},
   {x0:-38,x1:-17,z:52,h:66,c:10,r:20},
-  {x0:15,x1:34,z:47,h:62,c:9,r:19},
+  {x0:15,x1:34,z:47,h:62,c:10,r:19},
   {x0:-12,x1:10,z:40,h:76,c:11,r:23}
 ];
 var WIN=[];
@@ -851,29 +873,34 @@ SC[2]={
         var wv=WIN[i], x0=PX+(wv.x-C.x)*k, y0=PY-(wv.y+wv.h-C.y)*k, ww=wv.w*k, wh=wv.h*k;
         if(x0>W+4||x0+ww<-4||y0>H+4||y0+wh<-4) continue;
         var on=wv.lit ? (calm||wv.k<0 ? 1 : clamp((t-0.7-wv.k*0.13)/0.7)) : 0;
-        if(on>0.01) litList.push(x0,y0,ww,wh,on);
+        if(on>0.01) litList.push(x0,y0,ww,wh,on,wv.k<0?0:wv.k%2);
         else if(!wv.dark){ var sd=Math.abs(wv.row-scan), hv=hsh(i*1.37); if(!calm && sd<1.2) hot.push(x0,y0,ww,wh,1-sd/1.2); else if(hv<0.62) cool.push(x0,y0,ww,wh,0.25+hv); }
       }
-      /* every window is a company: a faint cool pane. TELOS's search sweeps up each tower */
-      for(var cw=0;cw<cool.length;cw+=5){ ctx.globalAlpha=al*cool[cw+4]*0.1; ctx.fillStyle='#7fa6f0'; ctx.fillRect(cool[cw],cool[cw+1],cool[cw+2],cool[cw+3]); }
-      /* the search: a cool band of light climbing each tower, reading every window it passes */
-      for(var hw=0;hw<hot.length;hw+=5){ var hk=hot[hw+4]; ctx.globalAlpha=al*(0.12+0.5*hk); ctx.fillStyle='#9fc4ff'; ctx.fillRect(hot[hw],hot[hw+1],hot[hw+2],hot[hw+3]);
-        ctx.globalAlpha=al*0.18*hk; ctx.fillStyle='#6f9cff'; ctx.fillRect(hot[hw]-hot[hw+2]*0.45,hot[hw+1]+hot[hw+3]*0.4,hot[hw+2]*1.9,hot[hw+3]*0.2); }
+      /* every window is a home: a faint pane in ActualSales's blend. TELOS's search sweeps up each tower */
+      for(var cw=0;cw<cool.length;cw+=5){ ctx.globalAlpha=al*cool[cw+4]*0.11; ctx.fillStyle=AS_BLEND; ctx.fillRect(cool[cw],cool[cw+1],cool[cw+2],cool[cw+3]); }
+      /* the search: a band of blue light climbing each tower, a purple trail under it */
+      for(var hw=0;hw<hot.length;hw+=5){ var hk=hot[hw+4]; ctx.globalAlpha=al*(0.12+0.5*hk); ctx.fillStyle=AS_BLUE; ctx.fillRect(hot[hw],hot[hw+1],hot[hw+2],hot[hw+3]);
+        ctx.globalAlpha=al*0.22*hk; ctx.fillStyle=AS_PURPLE; ctx.fillRect(hot[hw]-hot[hw+2]*0.45,hot[hw+1]+hot[hw+3]*0.4,hot[hw+2]*1.9,hot[hw+3]*0.2); }
       ctx.globalAlpha=1;
-      for(var gl=0;gl<litList.length;gl+=5){
+      /* the 12 ready to buy glow ActualSales blue and purple, one and the other across the city */
+      for(var gl=0;gl<litList.length;gl+=6){
         var Gx=litList[gl],Gy=litList[gl+1],Gw=litList[gl+2],Gh=litList[gl+3],Go=litList[gl+4];
+        LIGHTC=litList[gl+5]?AS_PURPLE_RGB:AS_BLUE_RGB;
         glowAt(Gx+Gw/2,Gy+Gh/2,Math.sqrt(Gw*Gh)*2.6+8,0.8*Go);
         if(GLMIX>0.5) continue;
         var sg=ctx.createLinearGradient(0,Gy+Gh,0,Gy+Gh*2.2); sg.addColorStop(0,'rgba('+LIGHTC+','+(0.45*Go).toFixed(3)+')'); sg.addColorStop(1,'rgba('+LIGHTC+',0)');
         ctx.fillStyle=sg; ctx.beginPath(); ctx.moveTo(Gx,Gy+Gh); ctx.lineTo(Gx+Gw,Gy+Gh); ctx.lineTo(Gx+Gw*1.35,Gy+Gh*2.2); ctx.lineTo(Gx-Gw*0.35,Gy+Gh*2.2); ctx.closePath(); ctx.fill();
       }
+      LIGHTC=GROUND[2][2];
       /* the lobby at street level is lit and throws light onto the street */
       var lx0=PX+(lerp(T.x0,T.x1,0.36)-C.x)*k, lx1=PX+(lerp(T.x0,T.x1,0.64)-C.x)*k, ly=PY-(2.4-C.y)*k;
       var g=ctx.createLinearGradient(0,fy1,0,fy1+(fy1-ly)*1.6); g.addColorStop(0,'rgba('+LIGHTC+',0.28)'); g.addColorStop(1,'rgba('+LIGHTC+',0)');
       ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(lx0,fy1); ctx.lineTo(lx1,fy1); ctx.lineTo(lx1+(lx1-lx0)*0.7,fy1+(fy1-ly)*1.6); ctx.lineTo(lx0-(lx1-lx0)*0.7,fy1+(fy1-ly)*1.6); ctx.closePath(); ctx.fill();
       ctx.globalAlpha=0.85; ctx.fillStyle=WHITE; ctx.fillRect(lx0,ly,lx1-lx0,fy1-ly); ctx.globalAlpha=1;
-      for(var l=0;l<litList.length;l+=5){
-        ctx.globalAlpha=litList[l+4]; ctx.fillStyle=WHITE; ctx.fillRect(litList[l],litList[l+1],litList[l+2],litList[l+3]); ctx.globalAlpha=1;
+      for(var l=0;l<litList.length;l+=6){
+        var lg=ctx.createLinearGradient(0,litList[l+1],0,litList[l+1]+litList[l+3]), pu=litList[l+5];
+        lg.addColorStop(0,pu?'#d9d2ff':'#d2ecff'); lg.addColorStop(1,pu?AS_PURPLE:AS_BLUE);
+        ctx.globalAlpha=litList[l+4]; ctx.fillStyle=lg; ctx.fillRect(litList[l],litList[l+1],litList[l+2],litList[l+3]); ctx.globalAlpha=1;
       }
     }
     for(var ri=0;ri<ROOF.length;ri++){
@@ -1140,134 +1167,184 @@ SC[4]={
 };
 
 /* ---------- the garden behind Laura's window: off the walk ----------
-   A small walled garden at dusk: a lawn, stepping stones, one tree, a hedge of white
-   flowers along the back wall, a bench and a lamp that lights it. The city stands
-   beyond the wall with a few windows on. */
+   An Italian garden on a summer afternoon. A gravel walk runs between two lawns edged with
+   clipped box, past three pairs of lemon trees in stone pots, to her bench against a warm
+   ochre wall where climbing roses are in full flower. Cypresses and a house with green
+   shutters stand beyond the wall under a soft blue sky. The sun is warm and low on the left:
+   the left wall shades its lawn, and a tree behind you, out of sight, shades the near walk. */
 var GARDEN=5;
-var GLP={x:-1.0, z:6.9}, GB={x0:0, x1:1.8, zf:6.62, zb:7.08, ys:0.45}, GTR={x:-4.1, z:10.2};
-var GCITY=[[-13,-6.5,8.5,22],[-6,-1.6,11,26],[-1.2,4.4,7.4,21],[4.8,11,10,24],[11.4,17,6.8,20]];
-var GMS=[], GLIT=[], GDARK=[];
+var GWZ=10, GWH=2.8;
+var GB={x0:-0.9, x1:0.9, zf:9.0, zb:9.46, ys:0.45};
+var GLAWN=[[-7.1,-2.67,0.4,7.88],[2.67,7.1,0.4,7.88]];
+/* clipped box edging, drawn in this order: the wall bed, then the lawns' back, outer and inner edges */
+var GBOX=[[-7.5,9.15,-1.13,9.37],[1.13,9.15,7.5,9.37],[-1.35,9.37,-1.13,10],[1.13,9.37,1.35,10],
+  [-7.1,7.88,-2.67,8.1],[2.67,7.88,7.1,8.1],[-7.32,0.4,-7.1,8.1],[7.1,0.4,7.32,8.1],[-2.67,0.4,-2.45,8.1],[2.45,0.4,2.67,8.1]], GBH=0.34;
+var GPOTS=[[-1.75,8.4],[1.75,8.4],[-1.75,6.2],[1.75,6.2]];
+var POT={h:0.56, rt:0.43, rb:0.3, ty:1.38, cy:1.95, cr:0.62};
+var GCYP=[[-9.2,17.5,8.2],[9.6,18.5,9],[-3.7,15.2,9.6],[6.2,15.6,7.4],[-5.3,13.4,8.4],[4.5,13.6,8.8]];
+var CYPP=[[0,0],[0.35,0.04],[0.6,0.2],[0.66,0.36],[0.58,0.56],[0.4,0.76],[0.18,0.92],[0,1]];
+var GHOUSE=[{x0:1.2,x1:12.5,z:21,h:8.4,c:[0.92,0.76,0.52]},{x0:-15,x1:-6.5,z:24,h:6.6,c:[0.9,0.66,0.56]}];
+/* albedo, linear, shared by the lit city and the painted fallback */
+var GC={pot:[0.6,0.31,0.19], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
+  leaf:[0.12,0.3,0.08], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11]};
+function sRGB(c,k){ k=k||1; return 'rgb('+c.map(function(v){ return Math.round(255*Math.pow(clamp(v*k),1/2.2)); }).join(',')+')'; }
+/* leaf clumps (x,y,z, sx,sy,sz, r,g,b, free turn) and blooms and lemons (x,y,z, size, r,g,b, length) */
+var GLEAF=[], GBLOOM=[];
+(function(){
+  var r=rng(2718), i, k, p, GQ=(window.innerWidth<700)?0.6:1;
+  function N(n){ return Math.round(n*GQ); }
+  var ROSE=[[0.9,0.22,0.38],[0.95,0.42,0.55],[0.72,0.07,0.2],[0.94,0.5,0.6],[0.82,0.16,0.32],[0.88,0.3,0.45]];
+  var LG=[[0.07,0.2,0.05],[0.1,0.26,0.07],[0.06,0.16,0.045],[0.12,0.3,0.08],[0.09,0.23,0.06]];
+  var LL=[[0.05,0.17,0.045],[0.08,0.23,0.05],[0.11,0.29,0.07],[0.07,0.2,0.05]];
+  var LEM=[[0.98,0.78,0.12],[0.95,0.72,0.08],[0.99,0.85,0.22],[0.88,0.76,0.14]];
+  function pick(a){ return a[Math.floor(r()*a.length)]; }
+  function leaf(x,y,z,sx,sy,sz,c,fr){ GLEAF.push(x,y,z,sx,sy,sz,c[0],c[1],c[2],fr?1:0); }
+  function bloom(x,y,z,s,c,e){ GBLOOM.push(x,y,z,s,c[0],c[1],c[2],e||1); }
+  function wallLeaf(x,y,s){ leaf(x,y,GWZ-0.06-s*0.3,s,s*0.52,s*0.42,pick(LG)); leaf(x+(r()-0.5)*s,y+(r()-0.5)*s,GWZ-0.08-s*0.35,s*0.8,s*0.42,s*0.36,pick(LG));
+    if(r()<0.9){ var nb=2+Math.floor(r()*2.6), rc=pick(ROSE); for(k=0;k<nb;k++) bloom(x+(r()-0.5)*s*1.8, y+(r()-0.5)*s*1.5, GWZ-0.1-s*0.55-r()*0.04, 0.052+r()*0.026, r()<0.7?rc:pick(ROSE)); } }
+  /* climbing roses, trained in fans up the back wall */
+  var fans=[[-6.2,150],[-4.6,120],[-3.2,140],[3.2,140],[4.6,120],[6.2,150]];
+  for(var f=0;f<fans.length;f++){ var xc=fans[f][0];
+    for(i=0;i<N(fans[f][1]);i++){ var u=Math.pow(r(),0.7), y=0.3+u*2.62; wallLeaf(xc+(r()-0.5)*(0.55+u*2.0), y, 0.09+r()*0.08); } }
+  /* a swag of roses over her bench */
+  for(i=0;i<N(170);i++){ var gx=-2.1+r()*4.2; wallLeaf(gx, 2.6-0.62*Math.cos(gx/2.1*Math.PI/2)+(r()-0.5)*0.4, 0.09+r()*0.07); }
+  /* spilling over the coping */
+  for(i=0;i<N(95);i++){ var cx=(r()<0.5?-1:1)*(2.2+r()*5.2), cy=GWH+0.1+r()*0.32, cs=0.1+r()*0.08;
+    leaf(cx,cy,GWZ+0.1+(r()-0.5)*0.35,cs,cs*0.8,cs*0.8,pick(LG),1); if(r()<0.7) bloom(cx+(r()-0.5)*cs, cy+cs*0.5, GWZ-0.05-r()*0.06, 0.045+r()*0.02, pick(ROSE)); }
+  /* up the left wall */
+  for(i=0;i<N(90);i++){ var u2=Math.pow(r(),0.7), zy=0.3+u2*2.55, zz=7.3+(r()-0.5)*(0.7+u2*2.6), zs=0.09+r()*0.08;
+    leaf(-7.44+zs*0.3,zy,zz,zs*0.5,zs*0.8,zs,pick(LG)); if(r()<0.72) bloom(-7.38+zs*0.55,zy+(r()-0.5)*zs*1.3,zz+(r()-0.5)*zs*1.6,0.042+r()*0.022,pick(ROSE)); }
+  /* rose bushes in the bed at the foot of the wall */
+  for(i=0;i<14;i++){ var sd=i<7?-1:1, bx=sd*(1.75+(i%7)*0.8), bz=9.7;
+    for(k=0;k<N(24);k++) leaf(bx+(r()-0.5)*0.55, 0.22+r()*0.4, bz+(r()-0.5)*0.34, 0.1+r()*0.04, 0.04+r()*0.02, 0.07+r()*0.03, pick(LG), 1);
+    for(k=0;k<N(11);k++) bloom(bx+(r()-0.5)*0.6, 0.35+r()*0.35, bz-0.14-r()*0.14, 0.045+r()*0.02, pick(ROSE)); }
+  /* the lemon trees: clipped round crowns of small glossy leaves, hung with lemons */
+  for(p=0;p<GPOTS.length;p++){ var px=GPOTS[p][0], pz=GPOTS[p][1];
+    for(i=0;i<N(230);i++){ var th=r()*TAU, ph=Math.acos(1-2*r()), rad=POT.cr*(0.84+r()*0.18), dx=Math.sin(ph)*Math.cos(th), dy=Math.cos(ph)*0.92, dz=Math.sin(ph)*Math.sin(th), ls=0.075+r()*0.045;
+      leaf(px+dx*rad, POT.cy+dy*rad, pz+dz*rad, ls, ls*0.36, ls*0.62, pick(LL), 1); }
+    for(i=0;i<N(34);i++){ var t2=r()*TAU, yy=-0.8+r()*1.35, rr=Math.sqrt(1-yy*yy);
+      bloom(px+Math.cos(t2)*rr*POT.cr*0.98, POT.cy+yy*POT.cr*0.92, pz+Math.sin(t2)*rr*POT.cr*0.98, 0.043+r()*0.008, pick(LEM), 1.38); } }
+})();
 var GS=(function(){
-  var o=mk(), r=rng(97), i, x, z, b;
-  o.h(-7,0,12,7,0,12); o.h(-7,2.6,12,7,2.6,12); o.m(-7,2.45,11.99,7,2.45,11.99);
-  GMS.push([-7.1,2.76,11.95, 7.1,2.76,11.95, 7.1,2.6,11.95, -7.1,2.6,11.95]);
-  o.h(-7,0,-2,-7,0,12); o.h(-7,2.6,-2,-7,2.6,12); o.h(7,0,-2,7,0,12); o.h(7,2.6,-2,7,2.6,12);
-  hatch(o,[-7,0,11.99],[3.4,0,0],[0,2.45,0],0.24,1);
-  hatch(o,[3.6,0,11.99],[3.4,0,0],[0,2.45,0],0.24,-1);
-  for(i=0;i<9;i++){ x=-6.6+i*0.38; o.f(x,1.2+0.25*(i%3),11.99,x+0.22,1.2+0.25*(i%3),11.99); }
-  hatch(o,[-7,0,-2],[0,0,14],[0,2.6,0],0.42,1);
-  hatch(o,[7,0,-2],[0,0,14],[0,2.6,0],0.42,-1);
-  /* the city beyond the wall: faces, a few lit and dark windows, shade hatching */
-  for(b=0;b<GCITY.length;b++){ var c=GCITY[b], x0=c[0], x1=c[1], h=c[2], cz=c[3];
-    o.h(x0,2.7,cz,x0,h,cz); o.h(x1,2.7,cz,x1,h,cz); o.h(x0,h,cz,x1,h,cz); o.m(x0,h-0.5,cz,x1,h-0.5,cz);
-    hatch(o,[x0,2.7,cz],[x1-x0,0,0],[0,h-2.7,0],0.7,b%2?1:-1);
-    for(var wy=4.7; wy+1.2<h-0.8; wy+=2.0){ for(var wx=x0+0.6; wx+0.8<x1-0.3; wx+=1.5){
-      var q=[wx,wy+1.1,cz-0.01, wx+0.8,wy+1.1,cz-0.01, wx+0.8,wy,cz-0.01, wx,wy,cz-0.01], rr=r();
-      if(rr<0.12) GLIT.push(q); else if(rr<0.34) GDARK.push(q); } } }
-  /* grass: short upright strokes in tufts */
-  for(i=0;i<170;i++){ x=-6.6+r()*13.2; z=2.6+r()*8.4; if(x>-0.6 && x<1.0 && z<6.3) continue; if(x>-0.2 && x<2.0 && z>6.3 && z<7.4) continue;
-    var hg=0.05+r()*0.07; o.f(x,0,z,x-0.03,hg,z); o.f(x+0.04,0,z,x+0.06,hg*0.8,z); }
-  /* the bench's shadow, falling away from the lamp */
-  hatch(o,[0.1,0.003,6.7],[2.3,0,0],[0,0,0.7],0.08,-1);
-  /* the hedge's lower half, in shade */
-  hatch(o,[-6.9,0,11.19],[13.8,0,0],[0,0.55,0],0.16,1);
+  var o=mk(), x;
+  /* the back wall, its stone coping, and the two side walls */
+  o.h(-7.5,0,GWZ,7.5,0,GWZ); o.h(-7.98,GWH+0.16,GWZ-0.07,7.98,GWH+0.16,GWZ-0.07); o.m(-7.98,GWH,GWZ-0.07,7.98,GWH,GWZ-0.07);
+  for(x=-7.2; x<7.9; x+=0.9) o.f(x,GWH,GWZ-0.07,x,GWH+0.16,GWZ-0.07);
+  o.h(-7.5,0,-4,-7.5,0,GWZ); o.h(-7.5,GWH,-4,-7.5,GWH,GWZ); o.h(-7.5,0,GWZ,-7.5,GWH,GWZ);
+  o.h(7.5,0,-4,7.5,0,GWZ); o.h(7.5,GWH,-4,7.5,GWH,GWZ); o.h(7.5,0,GWZ,7.5,GWH,GWZ);
+  /* a little shade hatching at the foot of the wall, under the bench */
+  hatch(o,[GB.x0+0.15,0.004,GB.zb],[GB.x1-GB.x0+0.5,0,0],[0,0,0.5],0.09,-1);
+  /* the raked gravel of the near walk, drawn as the street's road is: fine strokes in the shade */
+  for(var rz=2.6; rz<6.2; rz+=0.3) o.m(-1.2,0.003,rz,2.25,0.003,rz+0.04);
+  hatch(o,[-0.9,0.003,1.2],[3.0,0,0],[0,0,3.6],0.55,1);
   return o.done();
 })();
-var HEDGE=(function(){ var q=[-6.9,0,11.2, 6.9,0,11.2]; for(var x=6.9; x>=-6.9; x-=0.23){ q.push(x, 1.04+0.1*Math.sin(x*3.1)+0.05*Math.sin(x*7.3+1), 11.2); } return q; })();
-var BLOS=(function(){ var r=rng(311), a=[]; for(var i=0;i<70;i++){ var x=-6.6+r()*13.2, y=0.35+r()*0.72; a.push([x,Math.min(y,1.0+0.1*Math.sin(x*3.1)),11.17,r()]); } return a; })();
-/* the crown is a cluster of round lobes; the ones facing the lamp carry a lit rim */
-var LOBES=(function(){ var r=rng(71), a=[]; for(var i=0;i<13;i++){ var an=i/13*TAU+r()*0.35, rd=0.55+r()*0.3; a.push([GTR.x+1.3*rd*Math.cos(an), 3.3+0.85*rd*Math.sin(an), 0.42+r()*0.2]); } a.push([GTR.x,3.3,0.8]); a.push([GTR.x+0.5,3.0,0.55]); return a; })();
-function crown(){
-  var i, l, c, R, pts=[];
-  for(i=0;i<LOBES.length;i++){ l=LOBES[i]; c=proj(l[0],l[1],GTR.z); if(!c) return; pts.push([c[0],c[1],F*l[2]/c[2]]); }
-  ctx.fillStyle=INK; ctx.beginPath(); for(i=0;i<pts.length;i++){ c=pts[i]; ctx.moveTo(c[0]+c[2],c[1]); ctx.arc(c[0],c[1],c[2],0,TAU); } ctx.fill();
-  ctx.strokeStyle='rgba(255,196,120,0.75)'; ctx.lineCap='round';
-  /* only the lobes on the lamp's side catch a thin rim of light */
-  for(i=0;i<pts.length;i++){ c=pts[i]; l=LOBES[i]; if(l[0]<GTR.x+0.35 || l[1]>3.9) continue; R=c[2];
-    ctx.lineWidth=Math.max(1,R*0.06); ctx.beginPath(); ctx.arc(c[0],c[1],R*0.82,-0.2+hsh(i)*0.3,0.55+hsh(i+1)*0.3); ctx.stroke(); }
+function gardenSky(){
+  var a=1-GLMIX; if(a<0.01) return;
+  var hz=proj(C.x,C.y,C.z+400), hy=hz?hz[1]:H*0.5;
+  var g=ctx.createLinearGradient(0,0,0,Math.max(10,hy));
+  g.addColorStop(0,'#6f9fd2'); g.addColorStop(0.6,'#a7c8e4'); g.addColorStop(1,'#dfe2d8');
+  ctx.globalAlpha=a; ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1;
 }
-var STONES=[[-0.15,3.7,0.34,0.22],[0.1,4.55,0.3,0.2],[0.35,5.35,0.28,0.19],[0.62,6.05,0.25,0.17]];
-function stone(s){ var q=[]; for(var i=0;i<16;i++){ var a=i/16*TAU, w=1+0.08*Math.sin(a*3+s[1]); q.push(s[0]+s[2]*w*Math.cos(a),0.004,s[1]+s[3]*w*Math.sin(a)); } return q; }
-/* near the camera, two clumps of long arching leaves and seed heads frame the view in ink */
-var FORE=(function(){ var r=rng(613), cl=[[1.6,4.15,1],[-2.15,5.7,-1]], out=[];
-  for(var c=0;c<cl.length;c++){ var cx=cl[c][0], cz=cl[c][1], sd=cl[c][2], n=c===1?8:12;
-    for(var i=0;i<n;i++){ var a=(i/(n-1)-0.5)*1.7+(r()-0.5)*0.2, len=(c===1?0.55:0.85)*(0.65+r()*0.45), bx=cx+(r()-0.5)*0.25, s2=Math.sin(a)*sd;
-      out.push({b:[bx,0,cz], m:[bx+s2*len*0.32, Math.cos(a*0.8)*len*0.85, cz], t:[bx+s2*len, Math.cos(a)*len*0.62, cz], w:0.05+r()*0.025}); }
-    for(var k=0;k<(c===1?2:3);k++){ var sx=cx+(r()-0.4)*0.5*sd, sh=(c===1?0.6:0.85)+r()*0.4; out.push({stem:[sx,0,cz+0.02, sx+0.08*sd,sh,cz+0.02], head:[sx+0.08*sd,sh,cz+0.02]}); } }
-  return out; })();
-function foreground(){
-  ctx.fillStyle=INK;
-  for(var i=0;i<FORE.length;i++){ var f=FORE[i];
-    if(f.b){ var B=proj(f.b[0],f.b[1],f.b[2]), M=proj(f.m[0],f.m[1],f.m[2]), T2=proj(f.t[0],f.t[1],f.t[2]); if(!B||!M||!T2) continue;
-      var dx=T2[0]-B[0], dy=T2[1]-B[1], dl=Math.hypot(dx,dy)||1, nx=-dy/dl, ny=dx/dl, w=F*f.w/B[2];
-      ctx.beginPath(); ctx.moveTo(B[0]-nx*w*0.45,B[1]-ny*w*0.45);
-      ctx.quadraticCurveTo(M[0]-nx*w,M[1]-ny*w,T2[0],T2[1]); ctx.quadraticCurveTo(M[0]+nx*w,M[1]+ny*w,B[0]+nx*w*0.45,B[1]+ny*w*0.45); ctx.fill(); }
-    else { L(f.stem[0],f.stem[1],f.stem[2],f.stem[3],f.stem[4],f.stem[5],1,700+i); flush(); ctx.fillStyle=INK; var h=proj(f.head[0],f.head[1],f.head[2]); if(h){ var R=Math.max(2,F*0.04/h[2]); ctx.beginPath(); ctx.arc(h[0],h[1],R,0,TAU); ctx.fill(); } } }
+function cypress(c){
+  var x=c[0], z=c[1], h=c[2], w=h*0.13, q=[], i;
+  for(i=0;i<CYPP.length;i++) q.push(x-CYPP[i][0]*w, CYPP[i][1]*h, z);
+  for(i=CYPP.length-2;i>0;i--) q.push(x+CYPP[i][0]*w, CYPP[i][1]*h, z);
+  P(q,'~'+sRGB(GC.cyp,1.6),1);
+}
+function house(b){
+  P([b.x0,b.h,b.z, b.x1,b.h,b.z, b.x1,0,b.z, b.x0,0,b.z],'~'+sRGB(b.c,1.05),0);
+  P([b.x0-0.4,b.h+0.5,b.z-0.4, b.x1+0.4,b.h+0.5,b.z-0.4, b.x1+0.4,b.h,b.z-0.4, b.x0-0.4,b.h,b.z-0.4],'~'+sRGB(GC.roof,1.1),1);
+  for(var y=1.9; y+1.6<b.h-0.6; y+=2.9) for(var x=b.x0+1.0; x+0.9<b.x1-0.6; x+=2.3){
+    P([x,y+1.5,b.z-0.02, x+0.9,y+1.5,b.z-0.02, x+0.9,y,b.z-0.02, x,y,b.z-0.02],'~'+sRGB(GC.glass,1.5),2);
+    P([x-0.42,y+1.5,b.z-0.04, x-0.02,y+1.5,b.z-0.04, x-0.02,y,b.z-0.04, x-0.42,y,b.z-0.04],'~'+sRGB(GC.shut,1.3),2);
+    P([x+0.92,y+1.5,b.z-0.04, x+1.32,y+1.5,b.z-0.04, x+1.32,y,b.z-0.04, x+0.92,y,b.z-0.04],'~'+sRGB(GC.shut,1.3),2);
+  }
+}
+/* painted fallback only: leaf clumps and flowers as soft discs, far to near */
+var GORD=null;
+function gardenDots(sel){
+  var a=1-GLMIX; if(a<0.01) return;
+  if(!GORD){ GORD={l:[],b:[]}; var i; for(i=0;i<GLEAF.length;i+=10) GORD.l.push(i); for(i=0;i<GBLOOM.length;i+=8) GORD.b.push(i);
+    GORD.l.sort(function(p,q){ return GLEAF[q+2]-GLEAF[p+2]; }); GORD.b.sort(function(p,q){ return GBLOOM[q+2]-GBLOOM[p+2]; }); }
+  ctx.globalAlpha=a;
+  for(var n=0;n<GORD.l.length;n++){ var o=GORD.l[n], z=GLEAF[o+2]; if(!sel(GLEAF[o],GLEAF[o+1],z)) continue; var c=proj(GLEAF[o],GLEAF[o+1],z); if(!c) continue;
+    ctx.fillStyle=sRGB([GLEAF[o+6],GLEAF[o+7],GLEAF[o+8]],1.25+0.5*hsh(o)); ctx.beginPath(); ctx.arc(c[0],c[1],Math.max(1,F*Math.max(GLEAF[o+3],GLEAF[o+5])/c[2]),0,TAU); ctx.fill(); }
+  for(n=0;n<GORD.b.length;n++){ var b=GORD.b[n]; if(!sel(GBLOOM[b],GBLOOM[b+1],GBLOOM[b+2])) continue; var d=proj(GBLOOM[b],GBLOOM[b+1],GBLOOM[b+2]); if(!d) continue;
+    var br=Math.max(1.2,F*GBLOOM[b+3]/d[2]); ctx.fillStyle=sRGB([GBLOOM[b+4],GBLOOM[b+5],GBLOOM[b+6]],1); ctx.beginPath(); ctx.ellipse(d[0],d[1],br*(GBLOOM[b+7]>1?1.25:1),br,0,0,TAU); ctx.fill(); }
+  ctx.globalAlpha=1;
+}
+function hedge(b){
+  var x0=b[0], z0=b[1], x1=b[2], z1=b[3], h=GBH, col='~'+sRGB(GC.box,1.5);
+  if(C.z<z0) P([x0,h,z0, x1,h,z0, x1,0,z0, x0,0,z0],col,1);
+  if(C.x>x1) P([x1,h,z0, x1,h,z1, x1,0,z1, x1,0,z0],col,1);
+  if(C.x<x0) P([x0,h,z1, x0,h,z0, x0,0,z0, x0,0,z1],col,1);
+  P([x0,h,z1, x1,h,z1, x1,h,z0, x0,h,z0],'~'+sRGB(GC.box,1.9),1);
 }
 function gardenBench(){
-  var b=GB, i, y;
-  /* back legs, back slats, seat slats, then front legs and arms: far to near */
-  P([b.x0+0.03,1.02,b.zb+0.07, b.x0+0.12,1.02,b.zb+0.07, b.x0+0.12,0,b.zb+0.07, b.x0+0.03,0,b.zb+0.07],INK);
-  P([b.x1-0.12,1.02,b.zb+0.07, b.x1-0.03,1.02,b.zb+0.07, b.x1-0.03,0,b.zb+0.07, b.x1-0.12,0,b.zb+0.07],INK);
-  for(i=0;i<3;i++){ y=0.6+i*0.145; P([b.x0,y+0.1,b.zb+0.02+y*0.06, b.x1,y+0.1,b.zb+0.02+y*0.06, b.x1,y,b.zb+0.02+y*0.06, b.x0,y,b.zb+0.02+y*0.06],BG,1); }
-  for(i=0;i<3;i++){ var z0=b.zf+0.02+i*0.15, z1=z0+0.12; P([b.x0,b.ys,z1, b.x1,b.ys,z1, b.x1,b.ys,z0, b.x0,b.ys,z0],BG,1); }
-  spill([b.x0,b.ys+0.002,b.zf, b.x1,b.ys+0.002,b.zf, b.x1,b.ys+0.002,b.zb, b.x0,b.ys+0.002,b.zb],[b.x0,b.ys,b.zf],[b.x1,b.ys,b.zf],0.38);
-  P([b.x0,b.ys,b.zf, b.x1,b.ys,b.zf, b.x1,b.ys-0.05,b.zf, b.x0,b.ys-0.05,b.zf],INK);
-  P([b.x0+0.03,0.66,b.zf-0.02, b.x0+0.12,0.66,b.zf-0.02, b.x0+0.12,0,b.zf-0.02, b.x0+0.03,0,b.zf-0.02],INK);
-  P([b.x1-0.12,0.66,b.zf-0.02, b.x1-0.03,0.66,b.zf-0.02, b.x1-0.03,0,b.zf-0.02, b.x1-0.12,0,b.zf-0.02],INK);
+  var b=GB, i, y, W0='~'+sRGB(GC.wood,1.1), IR='~'+sRGB(GC.iron,2);
+  P([b.x0+0.03,1.02,b.zb+0.07, b.x0+0.12,1.02,b.zb+0.07, b.x0+0.12,0,b.zb+0.07, b.x0+0.03,0,b.zb+0.07],IR,1);
+  P([b.x1-0.12,1.02,b.zb+0.07, b.x1-0.03,1.02,b.zb+0.07, b.x1-0.03,0,b.zb+0.07, b.x1-0.12,0,b.zb+0.07],IR,1);
+  for(i=0;i<3;i++){ y=0.6+i*0.145; P([b.x0,y+0.1,b.zb+0.02+y*0.06, b.x1,y+0.1,b.zb+0.02+y*0.06, b.x1,y,b.zb+0.02+y*0.06, b.x0,y,b.zb+0.02+y*0.06],W0,1); }
+  for(i=0;i<3;i++){ var z0=b.zf+0.02+i*0.15, z1=z0+0.12; P([b.x0,b.ys,z1, b.x1,b.ys,z1, b.x1,b.ys,z0, b.x0,b.ys,z0],W0,1); }
+  P([b.x0,b.ys,b.zf, b.x1,b.ys,b.zf, b.x1,b.ys-0.05,b.zf, b.x0,b.ys-0.05,b.zf],W0,1);
+  P([b.x0+0.03,0.66,b.zf-0.02, b.x0+0.12,0.66,b.zf-0.02, b.x0+0.12,0,b.zf-0.02, b.x0+0.03,0,b.zf-0.02],IR,1);
+  P([b.x1-0.12,0.66,b.zf-0.02, b.x1-0.03,0.66,b.zf-0.02, b.x1-0.03,0,b.zf-0.02, b.x1-0.12,0,b.zf-0.02],IR,1);
   L(b.x0+0.02,0.66,b.zf-0.06,b.x0+0.02,0.66,b.zb+0.05,0,901); L(b.x1-0.02,0.66,b.zf-0.06,b.x1-0.02,0.66,b.zb+0.05,0,902);
-  L(b.x0-0.02,0.64,b.zf-0.08,b.x0+0.16,0.69,b.zf-0.08,1,903); L(b.x1+0.02,0.64,b.zf-0.08,b.x1-0.16,0.69,b.zf-0.08,1,904);
   flush();
 }
-function gardenLamp(){
-  var x=GLP.x, z=GLP.z;
-  P([x-0.045,2.56,z, x+0.045,2.56,z, x+0.055,0.25,z, x-0.055,0.25,z],INK);
-  P([x-0.11,0.25,z, x+0.11,0.25,z, x+0.13,0,z, x-0.13,0,z],INK);
-  P([x-0.08,2.56,z-0.12, x+0.08,2.56,z-0.12, x+0.13,2.5,z-0.12, x-0.13,2.5,z-0.12],INK);
-  P([x-0.13,2.94,z-0.13, x+0.13,2.94,z-0.13, x+0.11,2.56,z-0.13, x-0.11,2.56,z-0.13],WHITE,1);
-  L(x,2.94,z-0.14,x,2.56,z-0.14,1,905); flush();
-  P([x-0.2,2.94,z-0.15, x+0.2,2.94,z-0.15, x+0.05,3.13,z-0.15, x-0.05,3.13,z-0.15],COPPER,1);
-  P([x-0.025,3.13,z-0.15, x+0.025,3.13,z-0.15, x+0.01,3.24,z-0.15, x-0.01,3.24,z-0.15],INK);
+/* a lemon tree in a stone pot: the pot, its trunk, the round crown and its lemons */
+function lemonTree(px,pz){
+  var i, ST='~'+sRGB(GC.pot,1.05);
+  P([px-POT.rb,0,pz, px+POT.rb,0,pz, px+POT.rt,POT.h,pz, px-POT.rt,POT.h,pz],ST,0);
+  var rim=[]; for(i=0;i<18;i++){ var a=i/18*TAU; rim.push(px+(POT.rt+0.04)*Math.cos(a), POT.h+0.04, pz+(POT.rt+0.04)*Math.sin(a)); }
+  P(rim,ST,1);
+  L(px-POT.rt*0.92,POT.h-0.12,pz,px+POT.rt*0.92,POT.h-0.12,pz,2,pz*7.1); flush();
+  P([px-0.045,POT.ty,pz, px+0.045,POT.ty,pz, px+0.05,POT.h+0.04,pz, px-0.05,POT.h+0.04,pz],'~'+sRGB(GC.wood,0.8),1);
+  var c=proj(px,POT.cy,pz); if(!c) return;
+  var R=F*POT.cr*1.04/c[2];
+  ctx.beginPath(); ctx.arc(c[0],c[1],R,0,TAU); knockFill(sRGB(GC.leaf,1.5));
+  /* ink on the shade side only: the sun is on the left */
+  var la=inkA(); if(la>0.01){ ctx.globalAlpha=la*0.8; ctx.strokeStyle=LINEC; ctx.lineWidth=Math.max(0.8,R*0.018); ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(c[0],c[1],R*0.98,-0.55,1.9); ctx.stroke(); ctx.globalAlpha=1; }
+  gardenDots(function(x,y,z){ return Math.abs(x-px)<0.9 && Math.abs(z-pz)<0.9 && y>POT.ty-0.1; });
 }
 SC[GARDEN]={
   name:'Garden',
-  idle:function(t){ var u=RM?0.5:eout(t/14); return pose(-0.35+0.12*Math.sin(t*0.23), 1.5, -0.5+0.8*u, {pitch:0.05,cx:0.62,cy:0.5,mx:0.5,my:0.48}); },
+  idle:function(t){ var u=RM?0.5:eout(t/14); return pose(-0.15+0.1*Math.sin(t*0.23), 1.6, -0.6+0.7*u, {pitch:0.05,cx:0.6,cy:0.52,mx:0.5,my:0.57}); },
   draw:function(t,ex){
-    setFog(5,36);
-    var i, x=GLP.x, z=GLP.z, breathe=RM?1:1+0.04*Math.sin(t*1.3);
-    var lc=proj(x,2.75,z-0.13); if(lc) glowAt(lc[0],lc[1],F*3.4/lc[2]*breathe,0.62);
-    pool(x+0.9,0.005,z-0.3,3.1,0.55);
-    for(i=0;i<GLIT.length;i++) glowQ(GLIT[i],1.3,0.4);
-    for(i=0;i<GCITY.length;i++){ var c=GCITY[i]; P([c[0],c[2],c[3], c[1],c[2],c[3], c[1],2.7,c[3], c[0],2.7,c[3]],BG,null); }
-    P([-7,2.6,12, 7,2.6,12, 7,0,12, -7,0,12],BG,null);
-    masses(GDARK); masses(GMS);
+    setFog(7,44);
+    var i;
+    gardenSky();
+    for(i=0;i<GHOUSE.length;i++) house(GHOUSE[i]);
+    for(i=0;i<GCYP.length;i++) cypress(GCYP[i]);
+    /* the walls: warm ochre plaster under a stone coping */
+    P([-7.98,GWH+0.16,GWZ-0.07, 7.98,GWH+0.16,GWZ-0.07, 7.98,GWH,GWZ-0.07, -7.98,GWH,GWZ-0.07],'~'+sRGB(GC.cream,1.1),null);
+    P([-7.5,GWH,GWZ, 7.5,GWH,GWZ, 7.5,0,GWZ, -7.5,0,GWZ],'~'+sRGB(GC.ochre,1.05),null);
+    if(C.x>-7.5) P([-7.5,GWH,-4, -7.5,GWH,GWZ, -7.5,0,GWZ, -7.5,0,-4],'~'+sRGB(GC.ochre,0.75),null);
+    if(C.x<7.5) P([7.5,GWH,GWZ, 7.5,GWH,-4, 7.5,0,-4, 7.5,0,GWZ],'~'+sRGB(GC.ochre,0.95),null);
+    gardenDots(function(x,y,z){ return z>9.5 && y>0.25 || x<-7; });
+    /* the ground: gravel, and two lawns striped by the mower */
+    P([-7.5,0,-3, 7.5,0,-3, 7.5,0,GWZ, -7.5,0,GWZ],'~'+sRGB(GC.gravel,1.0),null);
+    for(i=0;i<GLAWN.length;i++){ var lw=GLAWN[i]; P([lw[0],0.02,lw[2], lw[1],0.02,lw[2], lw[1],0.02,lw[3], lw[0],0.02,lw[3]],'~'+sRGB(GC.lawn,1.3),null);
+      if(GLMIX<1){ for(var sx=lw[0]; sx<lw[1]-0.05; sx+=1.1){ var sq=[sx,0.021,lw[2], Math.min(lw[1],sx+0.55),0.021,lw[2], Math.min(lw[1],sx+0.55),0.021,lw[3], sx,0.021,lw[3]]; ctx.globalAlpha=1-GLMIX; P(sq,sRGB(GC.lawn2,1.3)); } ctx.globalAlpha=1; } }
+    P([-7.5,0.05,9.37, -1.35,0.05,9.37, -1.35,0.05,GWZ, -7.5,0.05,GWZ],'~'+sRGB(GC.soil,1.2),null);
+    P([1.35,0.05,9.37, 7.5,0.05,9.37, 7.5,0.05,GWZ, 1.35,0.05,GWZ],'~'+sRGB(GC.soil,1.2),null);
     segs(GS); flush();
-    for(i=0;i<GLIT.length;i++) lightQ(GLIT[i],1);
-    P(HEDGE,'~'+GREEN,null);
-    for(i=2;i<HEDGE.length/3-1;i++) L(HEDGE[i*3],HEDGE[i*3+1],HEDGE[i*3+2],HEDGE[i*3+3],HEDGE[i*3+4],HEDGE[i*3+5],1,800+i);
-    L(-6.9,0,11.2,6.9,0,11.2,0,799); flush();
-    /* white flowers: they catch the lamp, brightest near it */
-    for(i=0;i<BLOS.length;i++){ var bl=BLOS[i], d=Math.abs(bl[0]-x), on=clamp(1.25-d/4.2); if(on<0.12) continue;
-      var bp=proj(bl[0],bl[1],bl[2]); if(!bp) continue; var br=Math.max(1.4,F*0.045/bp[2]);
-      if(on>0.5) glowAt(bp[0],bp[1],br*4,0.3*on);
-      ctx.globalAlpha=on; ctx.fillStyle=WHITE; ctx.beginPath(); ctx.arc(bp[0],bp[1],br,0,TAU); ctx.fill(); ctx.globalAlpha=1; }
-    /* the tree: an ink trunk and a dark crown, with leaves cut out where the lamp reaches */
-    P([GTR.x-0.13,0,GTR.z, GTR.x+0.13,0,GTR.z, GTR.x+0.08,2.5,GTR.z, GTR.x-0.08,2.5,GTR.z],INK);
-    L(GTR.x,2.2,GTR.z,GTR.x+0.7,3.0,GTR.z,0,906); L(GTR.x,2.3,GTR.z,GTR.x-0.6,3.1,GTR.z,0,907); flush();
-    crown();
-    /* stepping stones to the bench */
-    for(i=0;i<STONES.length;i++){ var st=STONES[i], sq=stone([st[0],st[1]+0.035,st[2],st[3]]); P(sq,INK); P(stone(st),BG,1); }
+    for(i=0;i<4;i++) hedge(GBOX[i]);
+    gardenDots(function(x,y,z){ return z>9.4 && z<9.95 && y<0.9; });
     gardenBench();
-    gardenLamp();
-    bulb(x,2.75,z-0.14,0.035);
-    foreground();
+    for(i=4;i<GBOX.length;i++) hedge(GBOX[i]);
+    for(i=0;i<GPOTS.length;i++) lemonTree(GPOTS[i][0],GPOTS[i][1]);
+    /* the painted fallback carries the near shade itself */
+    if(GLMIX<1){ var sg=ctx.createLinearGradient(0,H*0.55,0,H); sg.addColorStop(0,'rgba(18,40,16,0)'); sg.addColorStop(1,'rgba(18,40,16,0.5)'); ctx.globalAlpha=1-GLMIX; ctx.fillStyle=sg; ctx.fillRect(0,H*0.55,W,H*0.45); ctx.globalAlpha=1; }
   }
 };
 
 /* ---------- the walk ---------- */
 var N=5; /* the walk has five places; the garden is off it */
 /* each place has a ground, an ink and a light. The vault is RealWorld.fi's: gold, navy, warm */
-var GROUND=[[NIGHT,BLACK,'255,168,86','#ffd49a','#5d7fb8'],['#0b0805','#070503','255,196,110','#ffe3a8','#1f2d52'],[NIGHT,BLACK,'255,168,86','#ffd49a','#5d7fb8'],['#05080b','#04070a','94,200,207','#c8f7fa','#3f8f96'],[NIGHT,BLACK,'255,176,98','#ffe2b5','#5d7fb8'],['#05070a','#08090c','255,200,130','#fff0d2','#5d7fb8']];
+var GROUND=[[NIGHT,BLACK,'255,168,86','#ffd49a','#5d7fb8'],['#0b0805','#070503','255,196,110','#ffe3a8','#1f2d52'],['#0a0a14','#05050c','85,126,252','#d6e0ff','#5563d8'],['#05080b','#04070a','94,200,207','#c8f7fa','#3f8f96'],[NIGHT,BLACK,'255,176,98','#ffe2b5','#5d7fb8'],['#b8ccda','#1d2b1a','255,236,196','#fff6e2','#26432e']];
 function useScene(i){ var g=GROUND[i]; BG=g[0]; INK=g[1]; LIGHTC=g[2]; WHITE=g[3]; LINEC=g[4]; }
 function hexRGB(h){ return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]; }
 var headC=hexRGB(NIGHT), headTo=hexRGB(NIGHT);
@@ -1550,6 +1627,12 @@ var GLSL_MAIN=[
 '  jt=joints(vec2(uv.y,uv.x),vec2(3.1,0.42),0.5,0.01); mo=(fbm(vec2(uv.x*14.0,uv.y*0.6))-0.5)*1.1;',
 '#elif MK==5',
 '  jt=joints(uv,vec2(0.9,0.5),0.0,0.012); mo=(vn(vec2(uv.x*55.0,uv.y*2.0))-0.5)*0.45;',
+'#elif MK==7',
+'  mo=(step(0.5,fract(uv.x/1.1))-0.5)*0.32+(fbm(uv*2.2)-0.5)*0.55+(vn(uv*46.0)-0.5)*0.35;',
+'#elif MK==8',
+'  mo=(fbm(uv*9.0)-0.5)*1.0+(vn(uv*34.0)-0.5)*0.7; jt=smoothstep(0.62,0.82,vn(uv*21.0+3.7))*0.5;',
+'#elif MK==9',
+'  mo=(vn(uv*58.0)-0.5)*1.0+(vn(uv*17.0)-0.5)*0.5+(fbm(uv*0.8)-0.5)*0.5;',
 '#else',
 '  jt=joints(uv,vec2(3.1,3.1),0.0,0.05)*0.6; mo=(fbm(uv*0.22)-0.5)*1.2;',
 '#endif',
@@ -1576,6 +1659,8 @@ function initGL(T){
   var PAL={ az:[0.42,0.41,0.40], au:[0.95,0.70,0.40], ws:[0.30,0.37,0.41],
     v:[0.90,0.17,0.11], g:[0.10,0.30,0.16], c:[0.86,0.46,0.22] };
   var SCP={value:new T.Vector3().fromArray(PAL.az)}, ACC={v:{value:new T.Vector3().fromArray(PAL.v)}, g:{value:new T.Vector3().fromArray(PAL.g)}, c:{value:new T.Vector3().fromArray(PAL.c)}};
+  /* the garden's own materials, one albedo each; 'w' lets each leaf, rose and lemon carry its colour */
+  ACC.w={value:new T.Vector3(1,1,1)}; for(var gk in GC) ACC[gk]={value:new T.Vector3().fromArray(GC[gk])};
   var scene=new T.Scene(), cam=new T.PerspectiveCamera(); cam.matrixAutoUpdate=false;
   var mats={};
   function mat(k,a){
@@ -1584,7 +1669,7 @@ function initGL(T){
     var m=new T.MeshLambertMaterial({color:0xffffff}), alb=a?ACC[a]:SCP;
     m.onBeforeCompile=function(s){
       s.uniforms.uDpr=U.uDpr; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog; s.uniforms.uAlb=alb;
-      s.vertexShader='varying vec3 vWP;\nvarying vec3 vWN;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;\nvWN=normalize(mat3(modelMatrix)*objectNormal);');
+      s.vertexShader='varying vec3 vWP;\nvarying vec3 vWN;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wpI=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwpI=instanceMatrix*wpI;\n#endif\nvWP=(modelMatrix*wpI).xyz;\nvWN=normalize(mat3(modelMatrix)*objectNormal);');
       s.fragmentShader='#define MK '+k+'\nuniform float uDpr;\nuniform vec3 uHaze;\nuniform vec2 uFog;\nuniform vec3 uAlb;\nvarying vec3 vWP;\nvarying vec3 vWN;\n'+GLSL_FUN+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',GLSL_MAIN);
     };
     m.customProgramCacheKey=function(){ return 'citynight'+key; };
@@ -1658,21 +1743,50 @@ function initGL(T){
   box(g,1.84,2.74,7.62,2.06,3.08,7.84,5);
   box(g,PB.x0,PB.y0,PB.z,PB.x1,PB.y1,8,5,true,'v');
 
-  /* the garden behind Laura's window */
+  /* the garden behind Laura's window: an Italian garden by day */
   g=G[5];
-  box(g,-40,-0.3,-6,40,0,40,0,false);
-  box(g,-7,0,12,7,2.6,12.4,1); box(g,-7.1,2.6,11.95,7.1,2.76,12.45,3);
-  box(g,-7.4,0,-3,-7,2.6,12.4,1,false); box(g,7,0,-3,7.4,2.6,12.4,1,false);
-  box(g,-6.9,0,11.2,6.9,0.92,12,0,true,'g');
-  var SPH=new T.SphereGeometry(1,10,7);
-  for(i=0;i<17;i++){ var hm=new T.Mesh(SPH,mat(0,'g')); hm.scale.set(0.52,0.22,0.42); hm.position.set(-6.6+i*0.83,0.94,11.6); hm.castShadow=true; hm.receiveShadow=true; g.add(hm); }
-  for(i=0;i<GCITY.length;i++){ var gc=GCITY[i]; box(g,gc[0],0,gc[3],gc[1],gc[2],gc[3]+8,6,false); }
-  box(g,GB.x0,0.4,GB.zf,GB.x1,0.45,GB.zb,4); box(g,GB.x0,0.58,GB.zb+0.02,GB.x1,1.02,GB.zb+0.08,4);
-  box(g,GB.x0+0.03,0,GB.zf-0.04,GB.x0+0.12,0.66,GB.zf+0.04,5); box(g,GB.x1-0.12,0,GB.zf-0.04,GB.x1-0.03,0.66,GB.zf+0.04,5);
-  box(g,GB.x0+0.03,0,GB.zb+0.03,GB.x0+0.12,1.02,GB.zb+0.11,5); box(g,GB.x1-0.12,0,GB.zb+0.03,GB.x1-0.03,1.02,GB.zb+0.11,5);
-  cyl(g,GLP.x,GLP.z,0.05,0,2.55,5);
-  cyl(g,GTR.x,GTR.z,0.13,0,2.5,0);
-  var cnp=new T.Mesh(SPH,mat(0,'g')); cnp.scale.set(1.2,0.9,1.0); cnp.position.set(GTR.x,3.3,GTR.z); cnp.castShadow=true; g.add(cnp);
+  function mesh(geo,k,a,x,y,z,sx,sy,sz,cast){ var m=new T.Mesh(geo,mat(k,a)); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.castShadow=cast!==false; m.receiveShadow=true; g.add(m); return m; }
+  box(g,-40,-0.3,-8,40,0,40,9,false,'gravel');
+  for(i=0;i<GLAWN.length;i++){ var lw=GLAWN[i]; box(g,lw[0],0,lw[2],lw[1],0.02,lw[3],7,false,'lawn'); }
+  for(i=0;i<GBOX.length;i++){ var gb=GBOX[i]; box(g,gb[0],0,gb[1],gb[2],GBH,gb[3],8,true,'box'); }
+  box(g,-7.5,0,9.37,-1.35,0.05,GWZ,0,false,'soil'); box(g,1.35,0,9.37,7.5,0.05,GWZ,0,false,'soil');
+  box(g,-7.9,0,GWZ,7.9,GWH,GWZ+0.45,0,true,'ochre'); box(g,-7.98,GWH,GWZ-0.07,7.98,GWH+0.16,GWZ+0.52,3,true,'cream');
+  box(g,-7.9,0,-6,-7.5,GWH,GWZ,0,true,'ochre'); box(g,-7.97,GWH,-6,-7.43,GWH+0.16,GWZ,3,true,'cream');
+  box(g,7.5,0,-6,7.9,GWH,GWZ,0,true,'ochre'); box(g,7.43,GWH,-6,7.97,GWH+0.16,GWZ,3,true,'cream');
+  /* her bench: wooden slats on iron legs */
+  box(g,GB.x0,0.4,GB.zf,GB.x1,0.45,GB.zb,4,true,'wood'); box(g,GB.x0,0.58,GB.zb+0.02,GB.x1,1.02,GB.zb+0.08,4,true,'wood');
+  box(g,GB.x0+0.03,0,GB.zf-0.04,GB.x0+0.12,0.66,GB.zf+0.04,5,true,'iron'); box(g,GB.x1-0.12,0,GB.zf-0.04,GB.x1-0.03,0.66,GB.zf+0.04,5,true,'iron');
+  box(g,GB.x0+0.03,0,GB.zb+0.03,GB.x0+0.12,1.02,GB.zb+0.11,5,true,'iron'); box(g,GB.x1-0.12,0,GB.zb+0.03,GB.x1-0.03,1.02,GB.zb+0.11,5,true,'iron');
+  box(g,GB.x0,0.62,GB.zf-0.04,GB.x0+0.05,0.68,GB.zb+0.06,5,true,'iron'); box(g,GB.x1-0.05,0.62,GB.zf-0.04,GB.x1,0.68,GB.zb+0.06,5,true,'iron');
+  /* lemon trees in stone pots */
+  var POTG=new T.CylinderGeometry(POT.rt,POT.rb,POT.h,28), RIMG=new T.TorusGeometry(POT.rt+0.02,0.05,8,28), BANDG=new T.TorusGeometry(1,0.022,6,28), SPHG=new T.SphereGeometry(1,22,16);
+  for(i=0;i<GPOTS.length;i++){ var px=GPOTS[i][0], pz=GPOTS[i][1];
+    mesh(POTG,0,'pot',px,POT.h/2,pz,1,1,1); var rim=mesh(RIMG,0,'pot',px,POT.h,pz,1,1,1); rim.rotation.x=Math.PI/2;
+    var bnd=mesh(BANDG,0,'pot',px,POT.h-0.16,pz,POT.rt-0.035,POT.rt-0.035,1); bnd.rotation.x=Math.PI/2;
+    mesh(CYLG,9,'soil',px,POT.h-0.02,pz,POT.rt-0.03,0.02,POT.rt-0.03,false);
+    mesh(CYLG,4,'wood',px,(POT.h+POT.ty)/2,pz,0.045,POT.ty-POT.h,0.045); mesh(SPHG,8,'leaf',px,POT.cy,pz,POT.cr*0.9,POT.cr*0.86,POT.cr*0.9); }
+  /* cypresses and houses beyond the wall */
+  var cp=[]; for(i=0;i<CYPP.length;i++) cp.push(new T.Vector2(Math.max(0.001,CYPP[i][0]),CYPP[i][1]));
+  var CYPG=new T.LatheGeometry(cp,14);
+  for(i=0;i<GCYP.length;i++){ var cy=GCYP[i]; mesh(CYPG,8,'cyp',cy[0],0,cy[1],cy[2]*0.13,cy[2],cy[2]*0.13); }
+  for(i=0;i<GHOUSE.length;i++){ var hb=GHOUSE[i], hk='house'+i; ACC[hk]={value:new T.Vector3().fromArray(hb.c)};
+    box(g,hb.x0,0,hb.z,hb.x1,hb.h,hb.z+6,0,true,hk); box(g,hb.x0-0.4,hb.h,hb.z-0.4,hb.x1+0.4,hb.h+0.5,hb.z+6.4,1,true,'roof');
+    for(var wy=1.9; wy+1.6<hb.h-0.6; wy+=2.9) for(var wx=hb.x0+1.0; wx+0.9<hb.x1-0.6; wx+=2.3){
+      box(g,wx,wy,hb.z-0.03,wx+0.9,wy+1.5,hb.z,0,false,'glass'); box(g,wx-0.42,wy,hb.z-0.06,wx-0.02,wy+1.5,hb.z,5,false,'shut'); box(g,wx+0.92,wy,hb.z-0.06,wx+1.32,wy+1.5,hb.z,5,false,'shut'); } }
+  /* leaves, roses and lemons, each an instance with its own colour */
+  var dmy=new T.Object3D(), cc=new T.Color(), nL=GLEAF.length/10, nB=GBLOOM.length/8;
+  var iL=new T.InstancedMesh(new T.SphereGeometry(1,7,5),mat(8,'w'),nL);
+  for(i=0;i<nL;i++){ var o10=i*10; dmy.position.set(GLEAF[o10],GLEAF[o10+1],GLEAF[o10+2]); dmy.scale.set(GLEAF[o10+3],GLEAF[o10+4],GLEAF[o10+5]);
+    if(GLEAF[o10+9]) dmy.rotation.set(hsh(i)*0.8,hsh(i+0.5)*6.28,hsh(i+0.3)*0.8); else dmy.rotation.set(0,0,hsh(i+0.3)*3.14);
+    dmy.updateMatrix(); iL.setMatrixAt(i,dmy.matrix); iL.setColorAt(i,cc.setRGB(GLEAF[o10+6],GLEAF[o10+7],GLEAF[o10+8])); }
+  iL.castShadow=true; iL.receiveShadow=true; iL.frustumCulled=false; g.add(iL);
+  var iB=new T.InstancedMesh(new T.SphereGeometry(1,7,5),mat(0,'w'),nB);
+  for(i=0;i<nB;i++){ var o8=i*8, bs=GBLOOM[o8+3]; dmy.position.set(GBLOOM[o8],GBLOOM[o8+1],GBLOOM[o8+2]); dmy.scale.set(bs,bs*(GBLOOM[o8+7]>1?1:0.8),bs*GBLOOM[o8+7]);
+    dmy.rotation.set(hsh(i+0.11)*1.2,hsh(i+0.7)*6.28,0); dmy.updateMatrix(); iB.setMatrixAt(i,dmy.matrix); iB.setColorAt(i,cc.setRGB(GBLOOM[o8+4],GBLOOM[o8+5],GBLOOM[o8+6])); }
+  iB.castShadow=true; iB.receiveShadow=true; iB.frustumCulled=false; g.add(iB);
+  /* a tree behind you, out of sight: only its shade falls on the near walk */
+  var SHD=new T.MeshBasicMaterial({colorWrite:false, depthWrite:false}), SHR=rng(404);
+  for(i=0;i<64;i++){ var sh=new T.Mesh(SPHG,SHD), sr=0.5+SHR()*0.5; sh.position.set(-15.5+SHR()*11, 4.0+SHR()*1.6, -7.2+SHR()*5.4); sh.scale.set(sr,sr*0.75,sr); sh.castShadow=true; g.add(sh); }
 
   /* thousands of small soft points, each twinkling at its own pace */
   var PMAT=new T.ShaderMaterial({uniforms:{uT:{value:0}, uS:{value:1000}, uD:{value:GDPR}}, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
@@ -1696,7 +1810,8 @@ function initGL(T){
     var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(pos,3)); geo.setAttribute('aCol',new T.BufferAttribute(col,3)); geo.setAttribute('aP',new T.BufferAttribute(pa,4));
     var pt=new T.Points(geo,PMAT); pt.frustumCulled=false; pt.renderOrder=3; g.add(pt);
   }
-  var AMBC=[1.0,0.56,0.22], WRMC=[1.0,0.76,0.48], COOLC=[0.6,0.74,1.0], GLDC=[1.0,0.74,0.36], TLC=[0.37,0.78,0.81], FFC=[0.8,1.0,0.42];
+  var AMBC=[1.0,0.56,0.22], WRMC=[1.0,0.76,0.48], COOLC=[0.6,0.74,1.0], GLDC=[1.0,0.74,0.36], TLC=[0.37,0.78,0.81];
+  var ASB=[0.27,0.65,0.99], ASP=[0.42,0.34,0.98], ASM=[0.33,0.49,0.99];
   function col(o,c,kk){ o.r=c[0]*kk; o.g=c[1]*kk; o.b=c[2]*kk; }
   function cone(o,cx,cy,cz,h,r0,r1,c,kk,s0){ var u=PR(), rad=(r0+u*r1)*Math.sqrt(PR()), a=PR()*TAU; o.x=cx+rad*Math.cos(a); o.y=cy-u*h; o.z=cz+rad*Math.sin(a);
     col(o,c,kk*(0.25+1.6*(1-u))*(0.35+0.65*PR())); o.s=s0*(0.7+0.8*PR()); o.d=0.04+0.1*PR(); o.v=0.15+0.45*PR(); }
@@ -1713,10 +1828,10 @@ function initGL(T){
   cloud(G[1],46,function(q,o){ var a=q/46*TAU+PR()*0.1, rr=q%2?1.62:1.36; o.x=3.9+rr*Math.cos(a); o.y=2.15+rr*Math.sin(a); o.z=13.88; col(o,GLDC,0.25+0.9*PR()); o.s=0.03+0.03*PR(); o.v=1.2+2.4*PR(); });
   /* the city of windows: streets of lamps between the towers, windows on the far skyline, stars */
   cloud(G[2],2600,function(q,o){ var x=-260+PR()*520, z=46+PR()*60; if(PR()<0.62) x=Math.round(x/14)*14+(PR()-0.5)*0.8; else z=Math.round(z/9)*9+(PR()-0.5)*0.8;
-    o.x=x; o.z=z; o.y=0.25+PR()*0.9; col(o,PR()<0.8?AMBC:COOLC,(0.35+1.1*PR())); o.s=0.16+0.18*PR(); o.v=0.3+1.2*PR(); });
+    o.x=x; o.z=z; o.y=0.25+PR()*0.9; var pc=PR(); col(o,pc<0.45?ASB:(pc<0.85?ASP:ASM),(0.35+1.1*PR())); o.s=0.16+0.18*PR(); o.v=0.3+1.2*PR(); });
   (function(){ var tot=0; for(var j=0;j<SKY2.length;j++){ var sk=SKY2[j], nn=Math.min(70,Math.floor(sk[1]*sk[2]/7)); tot+=nn; }
     var flat=[]; for(var j2=0;j2<SKY2.length;j2++){ var s2=SKY2[j2], n2=Math.min(70,Math.floor(s2[1]*s2[2]/7)); for(var m=0;m<n2;m++) flat.push(s2); }
-    cloud(G[2],flat.length,function(q,o){ var s3=flat[q]; o.x=s3[0]+0.5+PR()*(s3[1]-1); o.y=1+Math.floor(PR()*(s3[2]-2)/1.6)*1.6; o.z=107.8; col(o,PR()<0.55?WRMC:COOLC,0.25+0.8*PR()); o.s=0.22+0.12*PR(); o.v=0.2+0.6*PR(); }); })();
+    cloud(G[2],flat.length,function(q,o){ var s3=flat[q]; o.x=s3[0]+0.5+PR()*(s3[1]-1); o.y=1+Math.floor(PR()*(s3[2]-2)/1.6)*1.6; o.z=107.8; col(o,PR()<0.5?ASB:ASP,0.25+0.8*PR()); o.s=0.22+0.12*PR(); o.v=0.2+0.6*PR(); }); })();
   stars(G[2],700,0,60,320);
   /* the workshop: teal motes over the drawing, TELOS's lamp, the city through the window */
   cloud(G[3],320,function(q,o){ var b2=onBoard(PR(),PR()), h=Math.pow(PR(),1.7)*1.4; o.x=b2[0]; o.y=b2[1]+0.04+h; o.z=b2[2]; col(o,TLC,(1.25-h*0.75)*(0.3+0.7*PR())); o.s=0.008+0.012*PR(); o.d=0.02+0.06*PR(); o.v=0.3+0.9*PR(); });
@@ -1727,16 +1842,19 @@ function initGL(T){
   cloud(G[4],440,function(q,o){ var dz=Math.pow(PR(),1.4)*4.4, w=1.1+dz*0.45; o.x=(PR()-0.5)*2*w; o.z=8-dz; o.y=0.37+PR()*3.3*(1-dz/9); col(o,WRMC,1.4*Math.exp(-dz/2.1)*(0.3+0.7*PR())); o.s=0.012+0.014*PR(); o.d=0.03+0.09*PR(); o.v=0.15+0.4*PR(); });
   cloud(G[4],120,function(q,o){ o.x=(PR()-0.5)*3; o.z=8.5+PR()*5; o.y=0.4+PR()*3.3; col(o,WRMC,0.4+0.8*PR()); o.s=0.012+0.012*PR(); o.d=0.04+0.08*PR(); });
   cloud(G[4],90,function(q,o){ cone(o,1.95,2.8,7.5,2.0,0.04,0.9,AMBC,0.9,0.012); });
-  /* the garden: fireflies, dust under the lantern, stars over the wall */
-  cloud(G[5],70,function(q,o){ o.x=-6+PR()*12; o.z=2.5+PR()*8.5; o.y=0.2+PR()*2; col(o,FFC,1.2+1.4*PR()); o.s=0.03+0.02*PR(); o.d=0.25+0.4*PR(); o.v=0.6+1.0*PR(); });
-  cloud(G[5],180,function(q,o){ cone(o,GLP.x,2.7,GLP.z-0.13,2.7,0.06,2.0,WRMC,1.0,0.016); });
-  stars(G[5],600,0,10,280);
+  /* the garden: a few motes of pollen drifting in the sun, catching the light in the shade */
+  cloud(G[5],120,function(q,o){ o.x=-4.5+PR()*8; o.z=1.8+PR()*6.5; o.y=0.3+PR()*2.6; col(o,[1.0,0.92,0.7],0.25+0.55*PR()); o.s=0.008+0.01*PR(); o.d=0.18+0.3*PR(); o.v=0.15+0.35*PR(); });
 
   /* the night sky: black overhead, a low warm glow from the city on the horizon */
-  var SKYG={value:new T.Vector3(0.05,0.03,0.015)};
-  var sky=new T.Mesh(new T.SphereGeometry(500,24,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false, uniforms:{uGlow:SKYG},
+  var SKYG={value:new T.Vector3(0.05,0.03,0.015)}, SKYD={value:0};
+  var sky=new T.Mesh(new T.SphereGeometry(500,24,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false, uniforms:{uGlow:SKYG, uDay:SKYD},
     vertexShader:'varying vec3 vD; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vD=w.xyz-cameraPosition; gl_Position=projectionMatrix*viewMatrix*w; }',
-    fragmentShader:'uniform vec3 uGlow; varying vec3 vD; void main(){ vec3 d=normalize(vD); float y=d.y; vec3 c=mix(uGlow, vec3(0.006,0.008,0.016), smoothstep(-0.03,0.32,y)); c=mix(c, vec3(0.0015,0.002,0.005), smoothstep(0.32,0.95,y)); gl_FragColor=vec4(c,1.0); }'}));
+    fragmentShader:GLSL_FUN+'\nuniform vec3 uGlow; uniform float uDay; varying vec3 vD; void main(){ vec3 d=normalize(vD); float y=d.y; vec3 c=mix(uGlow, vec3(0.006,0.008,0.016), smoothstep(-0.03,0.32,y)); c=mix(c, vec3(0.0015,0.002,0.005), smoothstep(0.32,0.95,y));'+
+      /* by day: a soft blue sky, pale and warm at the horizon, with a few slow fair-weather clouds */
+      ' if(uDay>0.5){ vec3 hz=vec3(0.62,0.62,0.58), mid=vec3(0.30,0.46,0.68), top=vec3(0.16,0.31,0.62); c=mix(hz,mid,smoothstep(-0.02,0.2,y)); c=mix(c,top,smoothstep(0.2,0.85,y));'+
+      ' vec2 cp=d.xz/max(0.08,y+0.06)*0.9; float cl=fbm(cp*0.55+vec2(3.1,1.7))*0.75+fbm(cp*1.7)*0.25; cl=smoothstep(0.5,0.78,cl)*smoothstep(0.03,0.2,y);'+
+      ' c=mix(c, vec3(0.88,0.86,0.82)*(0.82+0.18*smoothstep(0.0,0.5,y)), cl*0.85); }'+
+      ' gl_FragColor=vec4(c,1.0); }'}));
   sky.frustumCulled=false; sky.renderOrder=-1; scene.add(sky);
 
   /* one fixed rig, moved and recoloured for each place, so no shader ever recompiles mid-walk */
@@ -1745,27 +1863,32 @@ function initGL(T){
   var dir=new T.DirectionalLight(0x6d8fcf,0); dir.castShadow=true; dir.shadow.mapSize.set(SM,SM); dir.shadow.radius=5; dir.shadow.bias=-0.0006; dir.shadow.normalBias=0.04; scene.add(dir); scene.add(dir.target);
   var pts=[]; for(i=0;i<4;i++){ var pl=new T.PointLight(0xffffff,0,14,1.6); scene.add(pl); pts.push(pl); }
   var CAMB=new T.Color(0xffa055), CDOOR=new T.Color(0xffb878), CGOLD=new T.Color(0xffbc66), CTEAL=new T.Color(0x5ec8cf), CWARM=new T.Color(0xffc68a), CMOON=new T.Color(0x6d8fcf);
+  var CASB=new T.Color(0x45a6fd), CASP=new T.Color(0x6656fb);
   function sp(x,y,z,tx,ty,tz,I,dist,ang,pen,c){ spot.color.copy(c); spot.position.set(-x,y,z); spot.target.position.set(-tx,ty,tz); spot.intensity=I; spot.distance=dist; spot.angle=ang; spot.penumbra=pen; spot.shadow.camera.far=dist; spot.target.updateMatrixWorld(); }
   function dl(x,y,z,tx,ty,tz,I,ext){ dir.position.set(-x,y,z); dir.target.position.set(-tx,ty,tz); dir.intensity=I; var c=dir.shadow.camera; c.left=-ext; c.right=ext; c.top=ext; c.bottom=-ext; c.near=0.5; c.far=400; c.updateProjectionMatrix(); dir.target.updateMatrixWorld(); }
   function pt(n,x,y,z,I,dist,c){ pts[n].position.set(-x,y,z); pts[n].intensity=I; pts[n].distance=dist; pts[n].color.copy(c||CAMB); }
-  var FOGS=[[34,110],[30,60],[70,230],[30,60],[30,80],[20,70]];
-  var EXP=[1.5,1.25,1.5,1.5,1.35,1.5], GLOW=[[0.035,0.02,0.01],[0,0,0],[0.06,0.03,0.012],[0.03,0.022,0.015],[0.02,0.014,0.008],[0.035,0.022,0.012]];
+  var FOGS=[[34,110],[30,60],[70,230],[30,60],[30,80],[16,120]];
+  /* the afternoon sun over the garden: low on the left, a little behind you */
+  var GSUN={x:-34, y:22, z:-24, i:4.8, hemi:0.62};
+  var EXP=[1.5,1.25,1.5,1.5,1.35,1.12], GLOW=[[0.035,0.02,0.01],[0,0,0],[0.012,0.014,0.055],[0.03,0.022,0.015],[0.02,0.014,0.008],[0,0,0]];
   var ALB=[PAL.az,PAL.au,PAL.az,PAL.ws,PAL.az,PAL.az];
   function rig(s,t,ex){
+    hemi.color.setHex(0x2c3c60); hemi.groundColor.setHex(0x0b0908); dir.color.copy(CMOON); SKYD.value=0;
     if(s===0){ hemi.intensity=0.16; sp(5,2.6,39.4, 5,0,25, 160,44,0.9,0.6,CDOOR); dl(-40,46,70, 0,0,18, 0.06,40);
       pt(0,-5,5.4,3,14,9); pt(1,5,5.4,3,14,9); pt(2,-5,5.4,13,14,9); pt(3,5,5.4,13,14,9); }
     else if(s===1){ hemi.intensity=0.1; sp(1.0,2.92,7.22, 1.2,0,8.1, 34,12,0.85,0.75,CGOLD); dl(0,40,0, 0,0,7, 0,12);
       pt(0,-2.5,2.4,11.2,1.7,9,CGOLD); pt(1,3.9,2.5,11.4,1.9,7,CGOLD); pt(2,-4,2.6,3,0.6,8,CGOLD); pt(3,0,0,-50,0,1); }
-    else if(s===2){ hemi.intensity=0.14; sp(0,60,-60, 0,0,50, 0,10,0.5,0.5,CAMB); dl(-90,70,-120, 0,0,55, 0.1,110);
-      for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,24,CWARM); } }
+    else if(s===2){ hemi.intensity=0.14; hemi.color.setHex(0x26306a); sp(0,60,-60, 0,0,50, 0,10,0.5,0.5,CAMB); dl(-90,70,-120, 0,0,55, 0.1,110); dir.color.copy(CASP);
+      for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,24,q%2?CASP:CASB); } }
     else if(s===3){ hemi.intensity=0.09; var bc=onBoard(0.6,0.55); sp(0.27,1.8,4.07, bc[0],bc[1],bc[2], 9,7,0.95,0.7,CTEAL); dl(-16,7.5,1.2, 0,0,4.6, 0.22,9);
       pt(0,-4.4,2.5,3.0,0.8,3,CTEAL); pt(1,0,3.3,6.5,1.2,9,CTEAL); pt(2,-1,0.3,1.0,0,1); pt(3,0,0,-50,0,1); }
-    else if(s===5){ hemi.intensity=0.13; sp(GLP.x,2.7,GLP.z-0.13, GLP.x+1.3,0,GLP.z, 38,11,1.05,0.75,CWARM); dl(-24,34,-26, 0,0,8, 0.07,16);
-      pt(0,GLP.x,2.74,GLP.z-0.5,2.5,7,CWARM); pt(1,1,6,21,6,14,CAMB); pt(2,4,1.3,10.4,0.6,5,CWARM); pt(3,0,0,-50,0,1); }
+    else if(s===5){ SKYD.value=1; hemi.intensity=GSUN.hemi; hemi.color.setHex(0xb4d0ee); hemi.groundColor.setHex(0x56603a); dir.color.setHex(0xffe6c2);
+      sp(0,30,0, 0,0,8, 0,10,0.5,0.5,CWARM); dl(GSUN.x,GSUN.y,GSUN.z, 0,0,6, GSUN.i,17);
+      pt(0,0,0,-50,0,1); pt(1,0,0,-50,0,1); pt(2,0,0,-50,0,1); pt(3,0,0,-50,0,1); }
     else { var op=doorOpen(t); hemi.intensity=0.13; sp(0,2.9,10.8, 0,0,4.2, 4+34*op,24,0.62,0.5,CDOOR); dl(30,60,-20, 0,0,8, 0.05,18);
       leaf.parent.rotation.y=-op*1.3;
       pt(0,1.95,2.9,7.0,2.6,5,CAMB); pt(1,5,2.0,6.6,3.5,6,CWARM); pt(2,0,5.9,6.8,2.4,5,CWARM); pt(3,5,9.4,6.8,2.4,5,CWARM); }
-    U.uFog.value.set(FOGS[s][0],FOGS[s][1]);
+    U.uFog.value.set(FOGS[s][0],FOGS[s][1]); if(s===5) U.uHaze.value.set(0.42,0.5,0.6); else U.uHaze.value.set(0.004,0.006,0.012);
     SCP.value.fromArray(ALB[s]); SKYG.value.fromArray(GLOW[s]);
   }
 
@@ -1775,13 +1898,14 @@ function initGL(T){
   var tex2=new T.CanvasTexture(cv); tex2.minFilter=T.LinearFilter; tex2.magFilter=T.LinearFilter; tex2.generateMipmaps=false;
   var qS=new T.Scene(), qC=new T.OrthographicCamera(-1,1,1,-1,0,1), quad=new T.Mesh(new T.PlaneGeometry(2,2)); quad.frustumCulled=false; qS.add(quad);
   var QV='varying vec2 vU;\nvoid main(){ vU=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
-  var SCN='uniform sampler2D tS;\nuniform sampler2D t2;\nuniform float uBoost;\nvarying vec2 vU;\n'+
-    'vec3 scn(vec2 uv){ vec3 s=texture2D(tS,uv).rgb; vec4 c=texture2D(t2,uv); vec3 l=pow(max(c.rgb,vec3(0.0)),vec3(2.2)); float y=dot(l,vec3(0.2126,0.7152,0.0722));'+
-    ' l*=1.0+uBoost*smoothstep(0.28,0.85,y)*smoothstep(0.86,1.0,c.a); return mix(s,l,c.a); }\n';
+  var SCN='uniform sampler2D tS;\nuniform sampler2D t2;\nuniform vec4 uRect;\nvarying vec2 vU;\n'+
+    'float inR(vec2 p){ return step(uRect.x,p.x)*step(p.x,uRect.z)*step(uRect.y,p.y)*step(p.y,uRect.w); }\n'+
+    'vec3 scn(vec2 uv, float bo){ vec3 s=texture2D(tS,uv).rgb; vec4 c=texture2D(t2,uv); vec3 l=pow(max(c.rgb,vec3(0.0)),vec3(2.2)); float y=dot(l,vec3(0.2126,0.7152,0.0722));'+
+    ' l*=1.0+bo*smoothstep(0.28,0.85,y)*smoothstep(0.86,1.0,c.a); return mix(s,l,c.a); }\n';
   function sm(fs,un){ return new T.ShaderMaterial({uniforms:un, vertexShader:QV, fragmentShader:fs, depthTest:false, depthWrite:false}); }
-  var mB=sm(SCN+'uniform vec2 uTx;\nuniform float uTh;\nvoid main(){ vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y))+scn(vU+vec2(uTx.x,-uTx.y))+scn(vU+vec2(-uTx.x,uTx.y))+scn(vU+vec2(uTx.x,uTx.y)))*0.25;'+
+  var mB=sm(SCN+'uniform vec2 uTx;\nuniform vec2 uBA, uBB;\nvoid main(){ vec2 g=mix(uBA,uBB,inR(vU)); float uTh=g.y; vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y),g.x)+scn(vU+vec2(uTx.x,-uTx.y),g.x)+scn(vU+vec2(-uTx.x,uTx.y),g.x)+scn(vU+vec2(uTx.x,uTx.y),g.x))*0.25;'+
     ' float br=max(c.r,max(c.g,c.b)); float kn=uTh*0.6; float so=clamp(br-uTh+kn,0.0,2.0*kn); so=so*so/(4.0*kn+1e-4); float w=max(so,br-uTh)/max(br,1e-4); gl_FragColor=vec4(min(c*w,vec3(30.0)),1.0); }',
-    {tS:{value:null}, t2:{value:tex2}, uBoost:{value:0.6}, uTx:{value:new T.Vector2()}, uTh:{value:0.8}});
+    {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, uTx:{value:new T.Vector2()}, uBA:{value:new T.Vector2(0.6,0.8)}, uBB:{value:new T.Vector2(0.6,0.8)}});
   var mD=sm('uniform sampler2D tI;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec3 c=texture2D(tI,vU).rgb*4.0; c+=texture2D(tI,vU+vec2(-uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(-uTx.x,uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,uTx.y)).rgb; gl_FragColor=vec4(c*0.125,1.0); }',
     {tI:{value:null}, uTx:{value:new T.Vector2()}});
   var mU=sm('uniform sampler2D tI;\nuniform sampler2D tA;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec2 o=uTx; vec3 c=texture2D(tI,vU+vec2(-2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(0.0,-2.0*o.y)).rgb+texture2D(tI,vU+vec2(0.0,2.0*o.y)).rgb;'+
@@ -1789,22 +1913,30 @@ function initGL(T){
     {tI:{value:null}, tA:{value:null}, uTx:{value:new T.Vector2()}});
   /* highlights never reach white: past a knee the brightness eases toward a ceiling and the
      colour turns to the scene's own warm light (amber, gold in the vault, teal for TELOS) */
-  var mF=sm(SCN+'uniform sampler2D tB;\nuniform float uT, uBloom, uExp, uFr, uGr, uVig, uZoom, uPost, uAsp, uCap;\nuniform vec2 uZC;\nuniform vec3 uTint;\n'+
+  var mF=sm(SCN+'uniform sampler2D tB;\nuniform float uT, uBloom, uZoom, uPost, uAsp;\nuniform vec2 uZC;\nuniform vec4 uGA, uGB, uHA, uHB;\nuniform vec3 uTA, uTB;\n'+
     'const vec3 LW=vec3(0.2126,0.7152,0.0722);\n'+
-    'vec3 roll(vec3 m){ float L=dot(m,LW), kn=0.3; float Lc=L<kn?L:kn+(uCap-kn)*(1.0-exp(-(L-kn)/(uCap-kn)));'+
-    ' vec3 o=m*(Lc/max(L,1e-5)); float k=smoothstep(0.2,uCap,Lc); return mix(o, uTint*(Lc/dot(uTint,LW)), 0.95*k); }\n'+
-    'vec3 full(vec2 uv){ return scn(uv)+texture2D(tB,uv).rgb*uBloom*uPost; }\n'+
+    'vec3 roll(vec3 m, float cap, float kn, float rk, vec3 tint){ float L=dot(m,LW); float Lc=L<kn?L:kn+(cap-kn)*(1.0-exp(-(L-kn)/(cap-kn)));'+
+    ' vec3 o=m*(Lc/max(L,1e-5)); float k=smoothstep(0.2,cap,Lc); return mix(o, tint*(Lc/dot(tint,LW)), rk*k); }\n'+
+    'vec3 full(vec2 uv, float bo){ return scn(uv,bo)+texture2D(tB,uv).rgb*uBloom*uPost; }\n'+
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }\n'+
     'float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n'+
-    'void main(){ vec2 uv=vU, d=uv-0.5; vec3 c;\n'+
-    ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, w=1.0-0.6*f; acc+=full(uZC+(uv-uZC)*(1.0-uZoom*f))*w; ws+=w; } c=acc/ws; }\n'+
-    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*uFr*uPost; c=vec3(full(uv+off).r, full(uv).g, full(uv-off).b); }\n'+
-    ' c=mix(pow(clamp(c,0.0,1.0),vec3(1.0/2.2)), pow(roll(aces(c*uExp)),vec3(1.0/2.2)), uPost);\n'+
-    ' float v=smoothstep(1.55,0.42,length(d*2.0)); c*=mix(1.0,0.3+0.7*v,uVig*uPost);\n'+
-    ' float gr=h21(gl_FragCoord.xy+floor(uT*24.0)*vec2(17.0,29.0))-0.5; c+=gr*uGr*uPost*(0.4+0.6*(1.0-c.g));\n'+
+    'void main(){ vec2 uv=vU, d=uv-0.5; float w=inR(uv); vec4 G=mix(uGA,uGB,w), H=mix(uHA,uHB,w); vec3 tint=mix(uTA,uTB,w); float bo=mix(uGA.w,uGB.w,w); vec3 c;\n'+
+    ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, wt=1.0-0.6*f; acc+=full(uZC+(uv-uZC)*(1.0-uZoom*f),bo)*wt; ws+=wt; } c=acc/ws; }\n'+
+    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*H.y*uPost; c=vec3(full(uv+off,bo).r, full(uv,bo).g, full(uv-off,bo).b); }\n'+
+    ' c=mix(pow(clamp(c,0.0,1.0),vec3(1.0/2.2)), pow(roll(aces(c*G.x),G.y,H.w,G.z,tint),vec3(1.0/2.2)), uPost);\n'+
+    ' float v=smoothstep(1.55,0.42,length(d*2.0)); c*=mix(1.0,0.3+0.7*v,H.x*uPost);\n'+
+    ' float gr=h21(gl_FragCoord.xy+floor(uT*24.0)*vec2(17.0,29.0))-0.5; c+=gr*H.z*uPost*(0.4+0.6*(1.0-c.g));\n'+
     ' gl_FragColor=vec4(c,1.0); }',
-    {tS:{value:null}, t2:{value:tex2}, uBoost:{value:5.0}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uExp:{value:3.0}, uFr:{value:0.006}, uGr:{value:0.045}, uVig:{value:1.0}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)}, uCap:{value:0.55}, uTint:{value:new T.Vector3(1,0.5,0.17)}});
-  var TINT=[[1,0.5,0.17],[0.92,0.6,0.2],[1,0.5,0.17],[0.347,0.723,0.753],[1,0.5,0.17],[1,0.54,0.2]];
+    {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)},
+     uGA:{value:new T.Vector4()}, uGB:{value:new T.Vector4()}, uHA:{value:new T.Vector4()}, uHB:{value:new T.Vector4()}, uTA:{value:new T.Vector3(1,0.5,0.17)}, uTB:{value:new T.Vector3(1,0.5,0.17)}});
+  var TINT=[[1,0.5,0.17],[0.92,0.6,0.2],[0.33,0.49,0.99],[0.347,0.723,0.753],[1,0.5,0.17],[1,0.86,0.62]];
+  /* each place grades its own light. The night places roll every highlight under a low
+     ceiling into their own colour; the Windows keep blue and purple apart; Laura's garden is
+     day, so it keeps its whites and greens and only warms a little. Across a cut the opening
+     takes the inner place's grade and the frame around it keeps the outer one. */
+  var CAPS=[0.55,0.55,0.62,0.55,0.55,0.97], KNEE=[0.3,0.3,0.3,0.3,0.3,0.55], RMIX=[0.95,0.95,0.42,0.95,0.95,0.08];
+  var BOOSTF=[5,5,5,5,5,0], BOOSTB=[0.6,0.6,0.6,0.6,0.6,0], THR=[0.8,0.8,0.8,0.8,0.8,1.15], VIGS=[1,1,1,1,1,0.38], FRS=[0.006,0.006,0.006,0.006,0.006,0.0012], GRS=[0.045,0.045,0.045,0.045,0.045,0.028];
+  var gA=0, gB=0, gR=null;
   function gsize(){
     R.setPixelRatio(GDPR); R.setSize(W,H,false);
     var w=Math.max(2,Math.round(W*GDPR)), h=Math.max(2,Math.round(H*GDPR)); rtS.setSize(w,h);
@@ -1815,6 +1947,7 @@ function initGL(T){
   var curS=0;
   function pass(s,t,ex,rect){
     curS=s;
+    if(rect){ gB=s; gR=rect; } else { gA=s; gB=s; gR=null; }
     for(var n=0;n<G.length;n++) G[n].visible=(n===s);
     rig(s,t,ex);
     PMAT.uniforms.uT.value=nowS(); PMAT.uniforms.uS.value=F*GDPR;
@@ -1837,6 +1970,8 @@ function initGL(T){
   function post(t){
     tex2.needsUpdate=true;
     var mix=GLMIX;
+    var RC=gR?[gR[0]/W, 1-gR[3]/H, gR[2]/W, 1-gR[1]/H]:[0,0,1,1];
+    mB.uniforms.uRect.value.fromArray(RC); mB.uniforms.uBA.value.set(BOOSTB[gA],THR[gA]); mB.uniforms.uBB.value.set(BOOSTB[gB],THR[gB]);
     quad.material=mB; mB.uniforms.tS.value=rtS.texture; mB.uniforms.uTx.value.set(1/rtS.width,1/rtS.height);
     R.setRenderTarget(rtD[0]); R.render(qS,qC);
     quad.material=mD;
@@ -1845,7 +1980,10 @@ function initGL(T){
     for(j=LV-2;j>=0;j--){ mU.uniforms.tI.value=src.texture; mU.uniforms.tA.value=rtD[j].texture; mU.uniforms.uTx.value.set(0.5/src.width,0.5/src.height); R.setRenderTarget(rtU[j]); R.render(qS,qC); src=rtU[j]; }
     var u=mF.uniforms; quad.material=mF;
     u.tS.value=rtS.texture; u.tB.value=rtU[0].texture; u.uT.value=t; u.uPost.value=mix; u.uAsp.value=W/Math.max(1,H);
-    u.uZoom.value=RM?0:ZOOM; u.uZC.value.set(ZC[0],ZC[1]); u.uExp.value=EXP[curS]; u.uBloom.value=MOB?0.18:0.2; u.uTint.value.fromArray(TINT[curS]);
+    u.uZoom.value=RM?0:ZOOM; u.uZC.value.set(ZC[0],ZC[1]); u.uBloom.value=MOB?0.18:0.2; u.uRect.value.fromArray(RC);
+    u.uGA.value.set(EXP[gA],CAPS[gA],RMIX[gA],BOOSTF[gA]); u.uGB.value.set(EXP[gB],CAPS[gB],RMIX[gB],BOOSTF[gB]);
+    u.uHA.value.set(VIGS[gA],FRS[gA],GRS[gA],KNEE[gA]); u.uHB.value.set(VIGS[gB],FRS[gB],GRS[gB],KNEE[gB]);
+    u.uTA.value.fromArray(TINT[gA]); u.uTB.value.fromArray(TINT[gB]);
     R.setRenderTarget(null); R.render(qS,qC);
     if(!shown){ shown=true; body.classList.add('lit'); }
   }
