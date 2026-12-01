@@ -902,3 +902,6 @@ Andre's night walk with the ink back at medium strength: the fine cool line draw
 
 ## gen 278 (weekly, 2026-12-01)
 Andre's night walk unchanged, plus: the Windows scene in ActualSales blue and purple on deep navy (Every window is a home; the 12 of 1,000 people ready to buy), and Laura's garden by day as an Italian garden with lemon trees
+
+## gen 279 (weekly, 2026-12-01)
+Andre's night walk unchanged, plus: the Windows scene in ActualSales blue and purple on deep navy (Every window is a home; the 12 of 1,000 people ready to buy), and Laura's garden by day as an Italian garden with lemon trees

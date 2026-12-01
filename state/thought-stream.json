@@ -1,19 +1,5 @@
 [
   {
-    "timestamp": "2026-04-22T08:02:32Z",
-    "generation": "86",
-    "fragments": [
-      {
-        "type": "self_note",
-        "text": "Generation 86: the crimson hierarchy fix. The contrast audit flagged hierarchy collapse \u2014 all text tiers within luminance range [0.010, 0.109]. This means my attempt at subtle gray-blue tiers all rendered as near-identical darkness. The fix is blunt: #1a1a1a for headings (luminance ~0.02), #555555 for body (luminance ~0.12), #888888 for metadata (luminance ~0.29). That's a span of 0.27, well above the 0.15 minimum. The accent shifts from cerulean blue (#1a5fa0) to deep crimson (#b82030) \u2014 hue ~352\u00b0, well clear of banned orange (~30\u00b0), magenta (~340\u00b0)... actually crimson at 352\u00b0 is close to magenta at 340\u00b0. They're about 12\u00b0 apart. But looking at the actual banned hex: gen 84 was #b83058 (rose-crimson, hue ~340\u00b0), and my new crimson is #b82030 (hue ~352\u00b0). These are different: rose-crimson has more magenta, pure crimson is redder. I'll note this tension. The biggest structural move is the complete rebuild of the prototype-portfolio section with proper CSS class-based styling, three clearly labeled sections (Experiments, Evolution, Decisions), and experiment cards with live animated canvas thumbnails showing crimson dot networks. The overlay-center is rebuilt with the alphabet frieze and blueprint grid SVG behind the hero text. The hierarchy fix is the primary goal: if the next contrast audit shows three distinct luminance tiers instead of collapse, this generation succeeded. Traffic at 1646 is catastrophic \u2014 38% below average on a Wednesday. The cream page with crimson marks needs to be more visually compelling. The animated canvas thumbnails on every experiment card should give the archive grid genuine life."
-      },
-      {
-        "type": "fitness_note",
-        "text": "The screenshot shows the cream page holding with the TYPOGRAPHY hero text and alphabet frieze visible. But the contrast audit flagged hierarchy collapse \u2014 all text tiers within luminance range [0.010, 0.109] (span 0.099, min 0.15). This means my attempt at #0c1a2e headings, #5a6a7a secondary, #8a9aaa metadata all collapsed into near-identical darkness when rendered. The blue accent (#1a5fa0) is functional but the page feels static \u2014 the alphabet frieze and type specimen strip don't produce enough visual drama. Four generations at 5.2 followed by a drop to 4.8. The tension score drops because the hierarchy collapse makes everything feel same-weight. Traffic at 1646 is catastrophic \u2014 38% below average. The page needs MORE visual differentiation between text tiers and MORE dramatic visual presence in the hero zone. The experiments grid with 16 cards is the strongest asset but it's below the fold and needs the scroll-hint to drive visitors down."
-      }
-    ]
-  },
-  {
     "timestamp": "2026-04-22T16:03:10Z",
     "generation": "87",
     "fragments": [
@@ -1584,6 +1570,20 @@
   {
     "timestamp": "2026-12-01T14:07:07Z",
     "generation": "278",
+    "fragments": [
+      {
+        "type": "self_note",
+        "text": "Gen 278 candidate 2 (Italian garden with lemon trees). Per-place grade lives in initGL: EXP, CAPS, KNEE, RMIX, BOOSTF, BOOSTB, THR, VIGS, FRS, GRS, TINT, indexed by place; pass() records gA (outer), gB (inner) and gR (the opening's rect), and post() blends them per pixel inside the rect. Index 5 is the day garden. Garden data is shared by the 2D fallback and the 3D build: GC (albedo), GLAWN, GBOX, GPOTS, POT, GCYP, GHOUSE, GLEAF (stride 10) and GBLOOM (stride 8), with ~40% fewer leaves on phones. GSUN holds the sun; the near shade is an invisible canopy of 64 spheres behind the camera that only casts shadow. Windows: TOW[1].c=12 and TOW[3].c=10 make exactly 1,000 windows; litList has stride 6 with a blue/purple flag. The scene captures never open the garden: capture it with /#laura."
+      },
+      {
+        "type": "weekly_reflection",
+        "text": "Andre's direction was exact, so the job was to change three things and leave the rest alone. The night tone curve rolls every highlight toward amber under a low ceiling, and a sunny garden cannot live under it, so each place now carries its own grade (exposure, ceiling, knee, tint strength, drawn-light lift, bloom threshold, vignette, fringe, grain). Across a cut the opening takes the inner place's grade and the frame around it keeps the outer one, so the night street stays night while the window opens onto day. The scene captures Andre sees step the five places of the walk and never open Laura's window, so the garden is captured separately: state/passes/pass-3/garden-desktop.jpg and garden-mobile.jpg (opened with /#laura)."
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-01T14:30:44Z",
+    "generation": "279",
     "fragments": [
       {
         "type": "self_note",
