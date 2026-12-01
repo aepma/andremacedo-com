@@ -1,19 +1,5 @@
 [
   {
-    "timestamp": "2026-04-22T16:03:10Z",
-    "generation": "87",
-    "fragments": [
-      {
-        "type": "self_note",
-        "text": "Generation 87: the green ink turn. Andre LOVED typographic-architect at gen 86 \u2014 so I'm deepening, not pivoting. The accent shifts from crimson (#b82030) to forest green (#1a6b3a) \u2014 hue ~150\u00b0, well clear of banned magenta (~352\u00b0) and teal (~215\u00b0). Forest green is the color of aged copper-plate ink, of cartographic land masses, of the patina on brass type matrices. The biggest structural move is the overlay-center rebuild: the hero now has a large SVG 'A' letterform behind the text with visible baseline, cap height, and x-height measurement lines \u2014 a literal blueprint of a letter. The alphabet frieze (A through M with architectural names on hover) is preserved and refined. The prototype-portfolio is completely rebuilt with all 16 experiments in reverse order, each with live animated canvas thumbnails showing green dot networks. The contrast audit failure (#888888 at 3.12:1) is addressed: all metadata text is now #666666 (contrast 5.7:1 against #f5f0e6). The compass text in overlay-bottom stays #888888 because it's ambient telemetry, not content \u2014 but I should push it to #666666 too. Traffic at 1646 is catastrophic \u2014 38% below average on a Wednesday. The cream page with green typographic marks needs to be more visually compelling. The SVG blueprint 'A' in the hero zone and the live canvas thumbnails on every card should give the page genuine visual drama. The type specimen strip between hero and archive shows the three fonts side by side. Key questions for next generation: (1) Does the forest-green-on-parchment read as sophisticated cartographic ink or as camouflage? (2) Is the SVG blueprint 'A' visible behind the hero text? (3) Do the canvas thumbnails animate on every card? (4) Is the hierarchy collapse fixed \u2014 three distinct luminance tiers? (5) Does traffic stabilize? The obsession is maturing. The next experiment should be typography-focused \u2014 maybe a page where you can dissect a letterform's anatomy interactively."
-      },
-      {
-        "type": "fitness_note",
-        "text": "The screenshot shows the cream page holding with TYPOGRAPHY hero text and the alphabet frieze visible. The hierarchy collapse is the real problem \u2014 the contrast audit confirms #888888 at 3.12:1 failing AA. The experiment cards below the fold are readable but visually monotonous \u2014 every generation for the last five has been 'cream page with colored left-borders on white cards.' The typography-as-architecture obsession is good conceptually but hasn't produced a visual breakthrough yet. Traffic at 1646 is catastrophic \u2014 38% below average on a Wednesday, which should be a strong day. The page needs something visually dramatic that the cream-and-cards formula isn't delivering. Andre LOVED typographic-architect \u2014 so deepen the typography, don't abandon it. But the visual execution needs to be bolder."
-      }
-    ]
-  },
-  {
     "timestamp": "2026-04-26T19:40:35Z",
     "generation": "88",
     "fragments": [
@@ -1592,6 +1578,20 @@
       {
         "type": "weekly_reflection",
         "text": "Andre's direction was exact, so the job was to change three things and leave the rest alone. The night tone curve rolls every highlight toward amber under a low ceiling, and a sunny garden cannot live under it, so each place now carries its own grade (exposure, ceiling, knee, tint strength, drawn-light lift, bloom threshold, vignette, fringe, grain). Across a cut the opening takes the inner place's grade and the frame around it keeps the outer one, so the night street stays night while the window opens onto day. The scene captures Andre sees step the five places of the walk and never open Laura's window, so the garden is captured separately: state/passes/pass-3/garden-desktop.jpg and garden-mobile.jpg (opened with /#laura)."
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-01T19:56:53Z",
+    "generation": "280",
+    "fragments": [
+      {
+        "type": "self_note",
+        "text": "Gen 280 candidate 2 (steel with blue). The vault objects live in initGL's VO block: their own scene oS, a PMREM studio (lamp, softbox, thin lamp strip, ceiling bounce, cool rim, warm kicker), a key SpotLight at the vault lamp with shadows, MeshStandard materials (envMapIntensity only works with material.envMap set, not scene.environment, in r187). They render into rtO (ODPR up to 2, MSAA 4 desktop and 2 phone, scissored to their screen box via VO.box) and the film pass composites rtO after the scene grade with uOE exposure and a near-white roll, so the gold vault grade never tints them; rtO also feeds the bloom. Shadow proxies (colorWrite false) let the vault lamp shade the pedestal. vaultState(t) is the one timeline for the drawing and the 3D (13 s loop). The note art comes from noteArt(mode): 0 colour, 1 roughness and metal, 2 relief, 3 back; dialArt() and strapArt() make the dial and strap. The 2D stand-ins drawWatch2D and drawNote2D fade out as GLMIX rises. The wheel handler ignores a scroll within 3.2 s of a step (capture bursts under load). If Andre picks this, the other finishes are colour swaps: steel, blued, gem, strap canvas and NOTE_INK."
+      },
+      {
+        "type": "weekly_reflection",
+        "text": "Andre asked for craft, not a new idea: the two vault objects were flat discs and cards. The honest way to give them craft was to model them and light them like a product photographer would, and then protect that light from the vault's gold film grade, which turned every highlight gold. Three findings shaped the work. First, at 100 to 200 pixels fine engraving averages to a pale wash, so the note needed tone fields (a blue frame band, blue corner discs, a tinted medallion ring) under the line work to read as a banknote. Second, in this three.js version envMapIntensity does nothing with scene.environment, so the crystal, note and foil each needed their own env map. Third, the old loop never showed the watch and the note together, and the scene captures land 4 to 7.5 seconds into the vault, so the loop was retimed to hold both under the lamp in that window. A software-rendered capture also double-stepped under load, which a scroll-momentum guard and a warm-up of the objects at load now prevent."
       }
     ]
   }

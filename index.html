@@ -724,29 +724,194 @@ function boxLeaf(a){
   var w=BOX.x1-BOX.x0, fx=BOX.x0+w*Math.cos(a), fz=BOX.z-w*Math.sin(a);
   P([BOX.x0,BOX.y1,BOX.z, fx,BOX.y1,fz, fx,BOX.y0,fz, BOX.x0,BOX.y0,BOX.z],BG,1);
 }
-function drawWatch(sx,sy,R){
-  var lw=Math.max(1.1,R*0.055);
-  glowAt(sx,sy,R*2.6,0.55);
-  ctx.lineWidth=lw; ctx.strokeStyle=INK; ctx.fillStyle=INK;
-  ctx.beginPath(); ctx.rect(sx-R*0.44,sy-R*1.95,R*0.88,R*1.1); ctx.rect(sx-R*0.44,sy+R*0.85,R*0.88,R*1.1); ctx.fill();
-  ctx.fillRect(sx+R*0.94,sy-R*0.17,R*0.26,R*0.34);
-  ctx.fillStyle=GOLDHI; ctx.fillRect(sx+R*0.99,sy-R*0.12,R*0.16,R*0.24);
-  /* the case is gold: a bright bezel between two ink rings */
-  ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(sx,sy,R*1.24,0,TAU); ctx.fill();
-  var gg=ctx.createLinearGradient(sx-R,sy-R,sx+R,sy+R); gg.addColorStop(0,GOLDHI); gg.addColorStop(0.5,GOLD); gg.addColorStop(1,GOLDLO);
-  ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(sx,sy,R*1.16,0,TAU); ctx.fill();
-  ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(sx,sy,R*0.86,0,TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(sx,sy,R*0.8,0,TAU); ctx.fillStyle=WHITE; ctx.fill();
-  if(R>7){
-    ctx.beginPath();
-    for(var i=0;i<12;i++){ var a=i/12*TAU, r0=(i%3===0)?0.56:0.68; ctx.moveTo(sx+Math.sin(a)*R*r0, sy-Math.cos(a)*R*r0); ctx.lineTo(sx+Math.sin(a)*R*0.78, sy-Math.cos(a)*R*0.78); }
-    ctx.stroke();
+/* ---------- the two objects in the vault ----------
+   A dress watch in polished steel: bevelled bezel, crown with a blue stone, curved lugs, a
+   navy leather strap stitched in cream, a cream dial with applied steel hour markers, slim
+   blued hands and a small seconds dial, under a domed crystal. And the loan: a note engraved
+   in steel blue on cream paper, with guilloche, a fine border, a medallion with no portrait,
+   numerals in the corners, a serial number, a silver foil strip and RealWorld.fi in small
+   type. The lit city models both in 3D (see initGL); the drawing below stands in before it
+   loads, or where there is no WebGL. One timeline moves both. */
+var WRAD=0.4, WTILT=-0.3, NHX=0.57, NHY=0.268, VCYC=13;
+var WSTRAP={A:1.5, B:0.95, z0:-0.782, th:0.07};
+var NOTE_INK='#173570', NOTE_INK2='#3d63a3', NOTE_PAPER='#eee2c6', NOTE_SERIAL='#162c55', DIAL_INK='#1c2c52';
+/* it stands on its strap on the pedestal: find its lowest point and its depth once */
+var WREST=(function(){
+  var ys=[], zs=[], i, a, ct=Math.cos(WTILT), st=Math.sin(WTILT);
+  function add(y,z){ ys.push(y*ct-z*st); zs.push(-(y*st+z*ct)); }
+  for(i=0;i<=96;i++){ a=i/96*TAU; add((WSTRAP.A+WSTRAP.th/2)*Math.sin(a), WSTRAP.z0+(WSTRAP.B+WSTRAP.th/2)*Math.cos(a)); }
+  for(i=0;i<=48;i++){ a=i/48*TAU; add(Math.sin(a),0.19); add(Math.sin(a),-0.22); }
+  var y0=Math.min.apply(null,ys), z0=Math.min.apply(null,zs), z1=Math.max.apply(null,zs);
+  return [1.0, PED.y-y0*WRAD+0.004, PED.z0+(PED.z1-PED.z0)/2-(z0+z1)/2*WRAD+0.1];
+})();
+/* the loop, 13 s: the note comes out of the box while the watch stands under the lamp; the
+   two share the light for five seconds; the watch goes into the box; at the end the loan goes back and the
+   watch comes home (the caption: pay it back and the watch comes home) */
+function vaultState(t){
+  var c=RM?4.6:((t%VCYC)+VCYC)%VCYC, ang=0, u=0, v=0, wv=true, nv=false, tt=RM?2.2:t;
+  if(c>0.4&&c<1.2) ang=1.9*ease((c-0.4)/0.8); else if(c>=1.2&&c<12.1) ang=1.9; else if(c>=12.1&&c<12.8) ang=1.9*(1-ease((c-12.1)/0.7));
+  if(c>=8.2&&c<9.6) u=ease((c-8.2)/1.4); else if(c>=9.6&&c<10.6) u=1; else if(c>=10.6&&c<12.1) u=1-ease((c-10.6)/1.5);
+  if(u>0.985) wv=false;
+  if(c>=1.0&&c<3.0) v=ease((c-1.0)/2.0); else if(c>=3.0&&c<10.6) v=1; else if(c>=10.6&&c<12.1) v=1-ease((c-10.6)/1.5);
+  nv=v>0.015;
+  var box=[(BOX.x0+BOX.x1)/2,(BOX.y0+BOX.y1)/2,BOX.z], hv=RM?0:v;
+  return { c:c, ang:ang,
+    wv:wv, wp:[lerp(WREST[0],box[0],u), lerp(WREST[1],box[1],u)+0.9*Math.sin(Math.PI*u), lerp(WREST[2],box[2]-0.08,u)],
+    ws:lerp(1,0.3,u), wyaw:(RM?0.18:0.22*Math.sin(tt*0.42))*(1-u), wroll:0.45*Math.sin(Math.PI*u),
+    nv:nv, np:[lerp(box[0],-0.35,v), lerp(box[1],1.3,v)+0.35*Math.sin(Math.PI*v)+0.014*Math.sin(tt*1.3)*hv, lerp(box[2]-0.1,6.4,v)],
+    ns:lerp(0.3,1,v), nroll:lerp(0,-0.22,v)+0.035*Math.sin(tt*0.53)*hv, ntilt:lerp(0,0.55,v), nyaw:0.16*Math.sin(tt*0.37+1.1)*hv };
+}
+function artCanvas(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+/* the note, engraved. mode 0 colour, 1 roughness (green) and metal (blue), 2 relief, 3 the back */
+function noteArt(mode){
+  var key='note'+mode; if(ART[key]) return ART[key];
+  var Wn=1280, Hn=602, cv2=artCanvas(Wn,Hn), g=cv2.getContext('2d'), i, j, k, x, y, a;
+  var C=mode===1?{p:'rgb(0,158,0)',i:'rgb(0,190,0)',i2:'rgb(0,175,0)',f:'rgb(0,28,255)',s:'rgb(0,190,0)'}
+       :mode===2?{p:'#000',i:'#fff',i2:'#8a8a8a',f:'#505050',s:'#e0e0e0'}
+       :{p:NOTE_PAPER,i:NOTE_INK,i2:NOTE_INK2,f:'#aab2bf',s:NOTE_SERIAL};
+  if(mode===3){ g.translate(Wn,0); g.scale(-1,1); }
+  g.fillStyle=C.p; g.fillRect(0,0,Wn,Hn);
+  if(mode===0||mode===3){
+    var pg=g.createRadialGradient(Wn*0.5,Hn*0.5,Hn*0.2,Wn*0.5,Hn*0.5,Wn*0.62); pg.addColorStop(0,'rgba(255,252,242,0.5)'); pg.addColorStop(1,'rgba(196,178,140,0.35)');
+    g.fillStyle=pg; g.fillRect(0,0,Wn,Hn);
+    var fr=rng(mode*31+5); g.lineWidth=1; g.strokeStyle='rgba(120,100,70,0.07)'; g.beginPath();
+    for(i=0;i<900;i++){ x=fr()*Wn; y=fr()*Hn; a=fr()*TAU; g.moveTo(x,y); g.lineTo(x+Math.cos(a)*7,y+Math.sin(a)*7); } g.stroke();
   }
+  function wave(y0,amp,f,ph,lw,col,al){ g.globalAlpha=al; g.strokeStyle=col; g.lineWidth=lw; g.beginPath(); for(var xx=40; xx<=Wn-40; xx+=6){ var yy=y0+amp*Math.sin(xx*f+ph)+amp*0.6*Math.sin(xx*f*0.37-ph*1.3); if(xx===40) g.moveTo(xx,yy); else g.lineTo(xx,yy); } g.stroke(); g.globalAlpha=1; }
+  function rosette(cx,cy,r0,r1,n,kk,lw,col,al){ g.globalAlpha=al; g.strokeStyle=col; g.lineWidth=lw;
+    for(var q=0;q<kk;q++){ g.beginPath(); for(var s=0;s<=720;s++){ var ph=s/720*TAU, rr=r0+(r1-r0)*(0.5+0.5*Math.sin(n*ph+q*TAU/kk)); var px=cx+rr*Math.cos(ph), py=cy+rr*Math.sin(ph); if(s===0) g.moveTo(px,py); else g.lineTo(px,py); } g.stroke(); }
+    g.globalAlpha=1; }
+  function ring(cx,cy,r,lw,col){ g.strokeStyle=col; g.lineWidth=lw; g.beginPath(); g.arc(cx,cy,r,0,TAU); g.stroke(); }
+  /* lathework across the field */
+  g.save(); g.beginPath(); g.rect(48,48,Wn-96,Hn-96); g.clip();
+  for(k=0;k<24;k++) wave(56+k*21, 9, 0.011, k*0.7, 2.6, C.i2, 0.42);
+  if(mode===0||mode===3){ var bw2=g.createRadialGradient(Wn*0.705,Hn*0.5,Hn*0.1,Wn*0.705,Hn*0.5,Hn*0.62); bw2.addColorStop(0,'rgba(120,160,215,0.32)'); bw2.addColorStop(1,'rgba(120,160,215,0)'); g.fillStyle=bw2; g.fillRect(0,0,Wn,Hn); }
+  g.restore();
+  /* the border: two fine rules and a braided band between them */
+  g.fillStyle=C.i2; g.beginPath(); g.rect(14,14,Wn-28,Hn-28); g.rect(48,Hn-48,Wn-96,-(Hn-96)); g.fill('evenodd');
+  g.strokeStyle=C.i; g.lineWidth=8; g.strokeRect(14,14,Wn-28,Hn-28); g.lineWidth=4; g.strokeRect(48,48,Wn-96,Hn-96);
+  g.lineWidth=2.8; g.globalAlpha=0.95;
+  for(j=0;j<4;j++){ var ph2=j*Math.PI/2; g.beginPath();
+    for(x=20;x<=Wn-20;x+=4){ y=31+9*Math.sin(x*TAU/56+ph2); if(x===20) g.moveTo(x,y); else g.lineTo(x,y); }
+    for(x=20;x<=Wn-20;x+=4){ y=Hn-31+9*Math.sin(x*TAU/56+ph2); if(x===20) g.moveTo(x,y); else g.lineTo(x,y); }
+    for(y=20;y<=Hn-20;y+=4){ x=31+9*Math.sin(y*TAU/56+ph2); if(y===20) g.moveTo(x,y); else g.lineTo(x,y); }
+    for(y=20;y<=Hn-20;y+=4){ x=Wn-31+9*Math.sin(y*TAU/56+ph2); if(y===20) g.moveTo(x,y); else g.lineTo(x,y); }
+    g.strokeStyle=j%2?C.p:C.i; g.stroke(); }
+  g.globalAlpha=1;
+  var SANS='"Avenir Next","Segoe UI","Roboto","Arial",sans-serif', MONO='ui-monospace,"SF Mono",Menlo,Consolas,monospace';
+  /* numerals in the corners, each on a small rosette */
+  var CN=[[86,86],[Wn-86,86],[86,Hn-86],[Wn-86,Hn-86]];
+  for(i=0;i<4;i++){ var cx=CN[i][0], cy=CN[i][1];
+    g.fillStyle=C.p; g.beginPath(); g.arc(cx,cy,64,0,TAU); g.fill();
+    rosette(cx,cy,42,62,8,3,2.4,C.i,1); g.fillStyle=C.i; g.beginPath(); g.arc(cx,cy,41,0,TAU); g.fill();
+    g.fillStyle=C.p; g.font='700 38px '+SANS; g.textAlign='center'; g.textBaseline='middle'; g.fillText('100',cx,cy+1); }
+  /* the medallion: guilloche rings around an engraved watch, no portrait */
+  var mx=Wn*0.705, my=Hn*0.5, mr=Hn*0.37;
+  g.fillStyle=C.p; g.beginPath(); g.arc(mx,my,mr+10,0,TAU); g.fill();
+  g.globalAlpha=0.55; g.fillStyle=C.i2; g.beginPath(); g.arc(mx,my,mr,0,TAU); g.arc(mx,my,mr*0.66,0,TAU,true); g.fill(); g.globalAlpha=1;
+  ring(mx,my,mr+8,6,C.i); ring(mx,my,mr-2,2.6,C.i);
+  rosette(mx,my,mr*0.68,mr*0.95,16,4,2.4,C.i,1);
+  rosette(mx,my,mr*0.71,mr*0.92,11,3,1.8,C.p,0.9);
+  ring(mx,my,mr*0.66,3.4,C.i);
+  rosette(mx,my,mr*0.38,mr*0.63,9,4,2.2,C.i,0.95);
+  g.globalAlpha=0.25; g.fillStyle=C.i2; g.beginPath(); g.arc(mx,my,mr*0.66,0,TAU); g.fill(); g.globalAlpha=1;
+  rosette(mx,my,mr*0.38,mr*0.63,9,4,2.2,C.i,0.95);
+  g.fillStyle=C.p; g.beginPath(); g.arc(mx,my,mr*0.37,0,TAU); g.fill(); ring(mx,my,mr*0.37,3.4,C.i);
+  g.globalAlpha=0.5; g.strokeStyle=C.i2; g.lineWidth=1.6; for(k=6;k<mr*0.35;k+=6){ g.beginPath(); g.arc(mx,my,k,0,TAU); g.stroke(); } g.globalAlpha=1;
+  var wr=mr*0.21;
+  g.fillStyle=C.p; g.fillRect(mx-wr*0.42,my-wr*1.75,wr*0.84,wr*3.5); g.strokeStyle=C.i; g.lineWidth=3.4;
+  g.strokeRect(mx-wr*0.42,my-wr*1.75,wr*0.84,wr*3.5);
+  g.fillStyle=C.p; g.beginPath(); g.arc(mx,my,wr,0,TAU); g.fill(); ring(mx,my,wr,5,C.i); ring(mx,my,wr*0.8,2,C.i);
+  for(k=0;k<12;k++){ a=k/12*TAU; g.beginPath(); g.moveTo(mx+Math.sin(a)*wr*0.62,my-Math.cos(a)*wr*0.62); g.lineTo(mx+Math.sin(a)*wr*0.78,my-Math.cos(a)*wr*0.78); g.lineWidth=k%3?2:4; g.stroke(); }
+  g.lineWidth=4; g.beginPath(); g.moveTo(mx,my); g.lineTo(mx+wr*0.38,my-wr*0.3); g.moveTo(mx,my); g.lineTo(mx-wr*0.12,my-wr*0.66); g.stroke();
+  g.fillStyle=C.i; g.fillRect(mx+wr*1.0,my-wr*0.12,wr*0.16,wr*0.24);
+  /* the foil strip: silver, with fine diffraction lines */
+  var fx=Wn*0.44, fw=Wn*0.062;
+  g.fillStyle=C.f; g.fillRect(fx,14,fw,Hn-28);
+  if(mode!==1){ g.save(); g.beginPath(); g.rect(fx,14,fw,Hn-28); g.clip();
+    g.strokeStyle=mode===2?'#7a7a7a':'rgba(255,255,255,0.55)'; g.lineWidth=1; g.beginPath(); for(k=-80;k<Hn+80;k+=5){ g.moveTo(fx,k); g.lineTo(fx+fw,k-fw*0.6); } g.stroke();
+    g.strokeStyle=mode===2?'#3a3a3a':'rgba(80,96,128,0.35)'; for(k=40;k<Hn-30;k+=56){ g.beginPath(); g.arc(fx+fw/2,k,fw*0.3,0,TAU); g.stroke(); }
+    g.restore(); }
+  /* the words, small: who issues it and what it is */
+  g.textAlign='left'; g.textBaseline='alphabetic'; g.fillStyle=C.i;
+  g.font='700 58px '+SANS; g.fillText('RealWorld.fi',96,Hn*0.4);
+  g.font='600 34px '+SANS; g.fillText('Loan note',98,Hn*0.4+50);
+  g.font='700 28px '+MONO; g.fillStyle=C.s; g.fillText('RW 048 271 963',98,Hn-112);
+  g.textAlign='right'; g.fillText('RW 048 271 963',Wn-170,122);
+  g.strokeStyle=C.i; g.lineWidth=3; g.beginPath(); g.moveTo(98,Hn*0.4+74); g.lineTo(380,Hn*0.4+74); g.stroke();
+  ART[key]=cv2; return cv2;
+}
+/* the dial: cream, a faint sunray, a railroad minute track, and a small seconds dial at six */
+function dialArt(){
+  if(ART.dial) return ART.dial;
+  var S=1024, c2=artCanvas(S,S), g=c2.getContext('2d'), k=S/2/0.862, cx=S/2, cy=S/2, i, a;
+  function P2(x,y){ return [cx+x*k, cy-y*k]; }
+  var bg=g.createRadialGradient(cx,cy,0,cx,cy,S/2); bg.addColorStop(0,'#e6dabd'); bg.addColorStop(0.85,'#dccfae'); bg.addColorStop(1,'#c8b994');
+  g.fillStyle=bg; g.fillRect(0,0,S,S);
+  g.lineWidth=1.4;
+  for(i=0;i<300;i++){ a=i/300*TAU; g.strokeStyle=i%2?'rgba(255,255,255,0.07)':'rgba(120,100,64,0.045)'; g.beginPath(); g.moveTo(cx+Math.sin(a)*0.04*k,cy-Math.cos(a)*0.04*k); g.lineTo(cx+Math.sin(a)*0.86*k,cy-Math.cos(a)*0.86*k); g.stroke(); }
+  g.strokeStyle=DIAL_INK; g.lineWidth=2.2;
+  g.beginPath(); g.arc(cx,cy,0.792*k,0,TAU); g.stroke(); g.beginPath(); g.arc(cx,cy,0.832*k,0,TAU); g.stroke();
+  for(i=0;i<60;i++){ a=i/60*TAU; g.lineWidth=i%5?2:5; g.beginPath(); g.moveTo(cx+Math.sin(a)*0.792*k,cy-Math.cos(a)*0.792*k); g.lineTo(cx+Math.sin(a)*0.832*k,cy-Math.cos(a)*0.832*k); g.stroke(); }
+  var sc=P2(0,-0.43), sr=0.196*k;
+  g.fillStyle='#d6c8a6'; g.beginPath(); g.arc(sc[0],sc[1],sr,0,TAU); g.fill();
+  g.strokeStyle='rgba(28,44,82,0.2)'; g.lineWidth=1.3; for(var r=0.012*k; r<sr-6; r+=0.0068*k){ g.beginPath(); g.arc(sc[0],sc[1],r,0,TAU); g.stroke(); }
+  g.strokeStyle=DIAL_INK; g.lineWidth=2.2; g.beginPath(); g.arc(sc[0],sc[1],sr-1,0,TAU); g.stroke();
+  for(i=0;i<60;i++){ a=i/60*TAU; var r0=i%15?0.172:0.158; g.lineWidth=i%15?1.3:3.4; g.beginPath(); g.moveTo(sc[0]+Math.sin(a)*r0*k,sc[1]-Math.cos(a)*r0*k); g.lineTo(sc[0]+Math.sin(a)*0.193*k,sc[1]-Math.cos(a)*0.193*k); g.stroke(); }
+  var sh=g.createRadialGradient(cx,cy,0.74*k,cx,cy,0.862*k); sh.addColorStop(0,'rgba(60,44,20,0)'); sh.addColorStop(1,'rgba(60,44,20,0.22)');
+  g.fillStyle=sh; g.fillRect(0,0,S,S);
+  ART.dial=c2; return c2;
+}
+/* the strap: navy leather with a pebbled grain, dark painted edges and cream stitching */
+function strapArt(){
+  if(ART.strap) return ART.strap;
+  var c2=artCanvas(1024,128), g=c2.getContext('2d'), r=rng(91), i, x;
+  g.fillStyle='#17253f'; g.fillRect(0,0,1024,128);
+  for(i=0;i<5200;i++){ g.fillStyle=r()<0.5?'rgba(6,10,22,0.22)':'rgba(70,92,140,0.14)'; g.beginPath(); g.arc(r()*1024,r()*128,0.8+r()*2.2,0,TAU); g.fill(); }
+  g.fillStyle='#0b1222'; g.fillRect(0,0,1024,9); g.fillRect(0,119,1024,9);
+  var rows=[24,104];
+  for(var q=0;q<2;q++){ var y=rows[q];
+    for(x=8;x<1024;x+=64){
+      g.strokeStyle='rgba(0,0,0,0.45)'; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.moveTo(x+2,y+2.5); g.lineTo(x+36,y+2.5); g.stroke();
+      g.strokeStyle='#eadfc4'; g.lineWidth=6; g.beginPath(); g.moveTo(x,y); g.lineTo(x+34,y); g.stroke();
+      g.fillStyle='#070b14'; g.beginPath(); g.arc(x-6,y,2.6,0,TAU); g.arc(x+40,y,2.6,0,TAU); g.fill(); } }
+  ART.strap=c2; return c2;
+}
+var ART={};
+/* the stand-ins drawn on the page itself */
+function drawWatch2D(sx,sy,R,yaw,roll){
+  if(R<2) return;
+  ctx.save(); ctx.translate(sx,sy); ctx.rotate(-(roll||0)); ctx.scale(0.45+0.55*Math.cos(yaw),0.955);
+  var k, a, i;
+  for(k=-1;k<=1;k+=2){
+    ctx.fillStyle='#16233e'; ctx.beginPath(); ctx.moveTo(-0.49*R,0.88*R*k); ctx.lineTo(0.49*R,0.88*R*k);
+    ctx.bezierCurveTo(0.46*R,1.3*R*k,0.43*R,1.58*R*k,0.41*R,1.72*R*k); ctx.lineTo(-0.41*R,1.72*R*k); ctx.bezierCurveTo(-0.43*R,1.58*R*k,-0.46*R,1.3*R*k,-0.49*R,0.88*R*k); ctx.fill();
+    if(R>10){ ctx.setLineDash([R*0.07,R*0.055]); ctx.strokeStyle='rgba(234,223,196,0.85)'; ctx.lineWidth=Math.max(0.6,R*0.022);
+      ctx.beginPath(); ctx.moveTo(-0.36*R,0.98*R*k); ctx.lineTo(-0.31*R,1.66*R*k); ctx.moveTo(0.36*R,0.98*R*k); ctx.lineTo(0.31*R,1.66*R*k); ctx.stroke(); ctx.setLineDash([]); }
+    var lg=ctx.createLinearGradient(0,0.7*R*k,0,1.25*R*k); lg.addColorStop(0,'#eef1f5'); lg.addColorStop(1,'#7d838d');
+    ctx.fillStyle=lg; ctx.fillRect(-0.63*R,Math.min(0.72*k,1.24*k)*R,0.13*R,0.52*R); ctx.fillRect(0.5*R,Math.min(0.72*k,1.24*k)*R,0.13*R,0.52*R);
+  }
+  ctx.fillStyle='#b9bec6'; ctx.fillRect(0.98*R,-0.12*R,0.15*R,0.24*R); ctx.fillStyle='#1b3c9c'; ctx.beginPath(); ctx.arc(1.15*R,0,0.06*R,0,TAU); ctx.fill();
+  var cg=ctx.createLinearGradient(-R,-R,R,R); cg.addColorStop(0,'#f4f6f9'); cg.addColorStop(0.45,'#9aa0a9'); cg.addColorStop(0.7,'#e1e5ea'); cg.addColorStop(1,'#6f757e');
+  ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fill();
+  var bz=ctx.createLinearGradient(R,R,-R,-R); bz.addColorStop(0,'#f6f8fb'); bz.addColorStop(0.5,'#8c929b'); bz.addColorStop(1,'#dfe3e8');
+  ctx.fillStyle=bz; ctx.beginPath(); ctx.arc(0,0,0.95*R,0,TAU); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(0,0,0.862*R,0,TAU); ctx.clip(); ctx.drawImage(dialArt(),-0.862*R,-0.862*R,1.724*R,1.724*R); ctx.restore();
+  if(R>9){ ctx.fillStyle='#aeb4bd'; for(i=0;i<12;i++){ if(i===6) continue; a=i/12*TAU; ctx.save(); ctx.rotate(a); ctx.fillRect(-0.022*R,-0.73*R,0.044*R,0.15*R); ctx.restore(); } }
   var d=new Date(), hm=(d.getHours()%12+d.getMinutes()/60)/12*TAU, mm=(d.getMinutes()+d.getSeconds()/60)/60*TAU, ss=(d.getSeconds()+d.getMilliseconds()/1000)/60*TAU;
-  ctx.lineCap='round';
-  ctx.lineWidth=lw*2.2; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+Math.sin(hm)*R*0.42, sy-Math.cos(hm)*R*0.42); ctx.stroke();
-  ctx.lineWidth=lw*1.5; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+Math.sin(mm)*R*0.64, sy-Math.cos(mm)*R*0.64); ctx.stroke();
-  if(R>7){ ctx.lineWidth=lw*0.7; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+Math.sin(ss)*R*0.7, sy-Math.cos(ss)*R*0.7); ctx.stroke(); }
+  ctx.strokeStyle='#1d3e9e'; ctx.lineCap='round';
+  ctx.lineWidth=Math.max(1,R*0.05); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.sin(hm)*R*0.46,-Math.cos(hm)*R*0.46); ctx.stroke();
+  ctx.lineWidth=Math.max(0.8,R*0.036); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.sin(mm)*R*0.72,-Math.cos(mm)*R*0.72); ctx.stroke();
+  if(R>9){ ctx.lineWidth=Math.max(0.6,R*0.012); ctx.beginPath(); ctx.moveTo(0,0.43*R); ctx.lineTo(Math.sin(ss)*R*0.17,0.43*R-Math.cos(ss)*R*0.17); ctx.stroke(); }
+  ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.lineWidth=Math.max(0.8,R*0.04); ctx.beginPath(); ctx.arc(0,0,0.8*R,Math.PI*1.08,Math.PI*1.42); ctx.stroke();
+  ctx.restore();
+}
+function drawNote2D(vs){
+  var hx=NHX*vs.ns, hy=NHY*vs.ns, p0=notePoint(vs.np,hx,hy,vs.nroll,vs.ntilt,-1,1), p1=notePoint(vs.np,hx,hy,vs.nroll,vs.ntilt,1,1), p3=notePoint(vs.np,hx,hy,vs.nroll,vs.ntilt,-1,-1);
+  var a=proj(p0[0],p0[1],p0[2]), b=proj(p1[0],p1[1],p1[2]), d=proj(p3[0],p3[1],p3[2]); if(!a||!b||!d) return;
+  var img=noteArt(0);
+  ctx.save(); ctx.transform((b[0]-a[0])/img.width,(b[1]-a[1])/img.width,(d[0]-a[0])/img.height,(d[1]-a[1])/img.height,a[0],a[1]);
+  ctx.drawImage(img,0,0); ctx.restore();
 }
 function notePoint(c,hx,hy,roll,tilt,lx,ly){
   var x=lx*hx, y=ly*hy;
@@ -755,7 +920,7 @@ function notePoint(c,hx,hy,roll,tilt,lx,ly){
 }
 SC[1]={
   name:'Vault',
-  idle:function(t){ var u=RM?0.4:eout(t/12); return pose(0.3+0.2*Math.sin(t*0.27), 1.6, 0.4+1.4*u, {cx:0.6,cy:0.47,mx:0.5,my:0.5}); },
+  idle:function(t){ var u=RM?0.4:eout(t/12); return pose((MOB?0.08:0.3)+0.2*Math.sin(t*0.27), 1.6, 0.4+1.4*u+(MOB?1.25:0), {cx:0.6,cy:0.47,mx:0.5,my:0.5}); },
   approach:function(){ return pose((BOX.x0+BOX.x1)/2,(BOX.y0+BOX.y1)/2,BOX.z-0.95); },
   aperture:function(){ return BOXQ; },
   draw:function(t,ex){
@@ -766,8 +931,7 @@ SC[1]={
     if(vc){ var R1=F*1.75/vc[2], R2=F*1.5/vc[2], R3=F*0.24/vc[2]; ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(vc[0],vc[1],R1,0,TAU); ctx.arc(vc[0],vc[1],R2,0,TAU,true); ctx.fill(); ctx.beginPath(); ctx.arc(vc[0],vc[1],R3,0,TAU); ctx.fill(); }
     segs(S1); flush();
     if(vc){ ctx.strokeStyle='rgba(255,214,150,0.55)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(vc[0],vc[1],F*1.62/vc[2],Math.PI*1.05,Math.PI*1.6); ctx.stroke(); }
-    var c=RM?7:(t%9.5), ang=0;
-    if(c>1.0&&c<2.0) ang=1.9*ease(c-1.0); else if(c>=2.0&&c<3.7) ang=1.9; else if(c>=3.7&&c<4.4) ang=1.9*(1-ease((c-3.7)/0.7));
+    var vs=vaultState(t), ang=vs.ang;
     if(ex>0 || ang>0.01) P(BOXQ,INK);
     if(!ex && ang>0.01) boxLeaf(ang);
     P([PED.x0,0,PED.z0, PED.x0,0,PED.z1, PED.x0,PED.y,PED.z1, PED.x0,PED.y,PED.z0],BG,0);
@@ -778,24 +942,13 @@ SC[1]={
     spill([0.74,3.0,7.4, 1.26,3.0,7.4, 2.5,0,7.4, -0.5,0,7.4],[1.0,3.0,7.4],[1.0,0,7.4],0.16);
     P([0.7,3.0,7.4, 1.3,3.0,7.4, 1.1,3.34,7.4, 0.9,3.34,7.4],INK);
     bulb(1.0,2.97,7.4,0.07);
-    var rest=[1.0,1.5,7.4], box=[(BOX.x0+BOX.x1)/2,(BOX.y0+BOX.y1)/2,BOX.z], wp=null;
-    if(c<1.9) wp=[rest[0], rest[1]+0.03*Math.sin(t*2.4), rest[2]];
-    else if(c<3.55){ var u=ease((c-1.9)/1.6); wp=[lerp(rest[0],box[0],u), lerp(rest[1],box[1],u)+0.9*Math.sin(Math.PI*u), lerp(rest[2],box[2]-0.05,u)]; }
-    if(wp && !ex){ var s=proj(wp[0],wp[1],wp[2]); if(s) drawWatch(s[0],s[1],F*0.3/s[2]); }
-    if(c>4.4 && !ex || (ex>0 && c>4.4)){
-      /* the loan: a gold note printed in navy, out of the box and down beside the pedestal */
-      var v=RM?1:ease((c-4.4)/2.0), sc=lerp(0.3,0.8,v);
-      var ctr=[lerp(box[0],-0.35,v), lerp(box[1],1.3,v)+0.35*Math.sin(Math.PI*v), lerp(box[2]-0.1,6.4,v)];
-      var hx=0.46*sc, hy=0.23*sc, roll=lerp(0,-0.22,v), tilt=lerp(0,0.55,v), q=[], k;
-      var cs=[[-1,1],[1,1],[1,-1],[-1,-1]];
-      for(k=0;k<4;k++){ var pp=notePoint(ctr,hx,hy,roll,tilt,cs[k][0],cs[k][1]); q.push(pp[0],pp[1],pp[2]); }
-      var nc=quadScreen(q); if(nc) glowAt((nc[0]+nc[2]+nc[4]+nc[6])/4,(nc[1]+nc[3]+nc[5]+nc[7])/4,Math.abs(nc[2]-nc[0])*1.1+20,0.3*v);
-      ctx.globalAlpha=0.86; P(q,'#b48d4f',null); ctx.globalAlpha=1; P(q,null,1);
-      var iq=[]; for(k=0;k<4;k++){ var ip=notePoint(ctr,hx,hy,roll,tilt,cs[k][0]*0.82,cs[k][1]*0.7); iq.push(ip[0],ip[1],ip[2]); }
-      var circ=[]; for(k=0;k<14;k++){ var a=k/14*TAU, cp=notePoint(ctr,hx,hy,roll,tilt,Math.cos(a)*0.3,Math.sin(a)*0.55); circ.push(cp[0],cp[1],cp[2]); }
-      for(k=0;k<4;k++){ var k2=(k+1)%4; L(iq[k*3],iq[k*3+1],iq[k*3+2],iq[k2*3],iq[k2*3+1],iq[k2*3+2],1,610+k); }
-      for(k=0;k<14;k++){ var k3=(k+1)%14; L(circ[k*3],circ[k*3+1],circ[k*3+2],circ[k3*3],circ[k3*3+1],circ[k3*3+2],1,620+k); }
-      flush(NAVY,0.85,1.1);
+    /* the watch and the note: once the lit city is up they are modelled there, so the drawing lets go */
+    var oa=1-GLMIX;
+    if(oa>0.01){
+      ctx.globalAlpha=oa;
+      if(vs.wv){ var s=proj(vs.wp[0],vs.wp[1],vs.wp[2]); if(s) drawWatch2D(s[0],s[1],F*WRAD*vs.ws/s[2],vs.wyaw,vs.wroll); }
+      if(vs.nv) drawNote2D(vs);
+      ctx.globalAlpha=1;
     }
   },
   fore:function(t,p,k){ ctx.globalAlpha=1-k; boxLeaf(1.9*ease(p/0.45)); ctx.globalAlpha=1; }
@@ -1548,7 +1701,7 @@ document.getElementById('lauraBack').addEventListener('click', function(e){ e.st
 var typed='';
 
 /* input: any input takes over from the autoplay */
-var lockUntil=0;
+var lockUntil=0, stepAt=-1e9;
 function setAuto(on){ auto=on; body.classList.toggle('auto', on); playBtn.textContent=on?'Pause':'Play'; playBtn.setAttribute('aria-label', on?'Pause the walk':'Play the walk'); if(on) holdT0=nowS(); }
 /* the lock is read against when each input happened, not when it is handled, so a scroll
    queued behind a busy frame never takes a second step */
@@ -1557,7 +1710,7 @@ function step(d, ts){
   var now=performance.now(), t=(ts>0 && ts<=now)?ts:now;
   if(t<lockUntil) return;
   setAuto(false);
-  if(go(d)) lockUntil=now+(RM?350:1800);
+  if(go(d)){ lockUntil=now+(RM?350:1800); stepAt=now; }
 }
 playBtn.addEventListener('click', function(e){ e.stopPropagation(); if(!built) finishBuild(); setAuto(!auto); if(auto && cur===GARDEN) leaveGarden(); });
 document.getElementById('ask').addEventListener('click', function(e){ e.stopPropagation(); var fab=document.getElementById('telos-chat-fab'); if(fab) fab.click(); });
@@ -1576,6 +1729,8 @@ var wheelAcc=0, wheelTimer=0;
 window.addEventListener('wheel', function(e){
   if(e.target.closest && e.target.closest('#telos-chat-panel')) return;
   e.preventDefault();
+  /* a scroll that lands within 3.2 s of a step is that step's momentum, not a new one */
+  if(e.timeStamp>0 && e.timeStamp-stepAt<3200){ wheelAcc=0; return; }
   wheelAcc+=e.deltaY+e.deltaX; clearTimeout(wheelTimer); wheelTimer=setTimeout(function(){ wheelAcc=0; },220);
   if(Math.abs(wheelAcc)>30){ var d=wheelAcc>0?1:-1; wheelAcc=0; step(d, e.timeStamp); }
 }, {passive:false});
@@ -1892,8 +2047,165 @@ function initGL(T){
     SCP.value.fromArray(ALB[s]); SKYG.value.fromArray(GLOW[s]);
   }
 
+  /* ---------- the vault's two objects, modelled and lit like product renders ----------
+     They live in their own small scene with their own studio: the lamp as a warm-white key
+     with soft shadows (the hands shade the dial), a long softbox behind the viewer and a cool
+     rim, all reflected in the steel, the crystal and the foil. They are drawn after the city,
+     over the drawing, with a clean grade of their own, so steel stays steel under the gold lamp. */
+  var VO=(function(){
+    var oS=new T.Scene(), ANI=Math.min(8,R.capabilities.getMaxAnisotropy()), i, a;
+    var eS=new T.Scene();
+    eS.add(new T.Mesh(new T.SphereGeometry(40,32,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false,
+      vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:'varying vec3 vP; void main(){ float y=normalize(vP).y; vec3 c=mix(vec3(0.035,0.026,0.016), vec3(0.12,0.088,0.052), smoothstep(-0.5,0.05,y)); c=mix(c, vec3(0.02,0.017,0.014), smoothstep(0.15,0.8,y)); gl_FragColor=vec4(c,1.0); }'})));
+    function panel(w,h,x,y,z,col){ var m=new T.Mesh(new T.PlaneGeometry(w,h), new T.MeshBasicMaterial({color:col, side:T.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); eS.add(m); }
+    panel(5,5,0,17,1.5,new T.Color(10,7.2,4.2));       /* the lamp, overhead */
+    panel(30,1.5,0,11.2,-13.2,new T.Color(12,9.6,6.8));   /* the lamp as the crystal sees it: one thin bright band */
+    panel(16,8,0,13.6,-8,new T.Color(1.6,1.32,0.98));   /* the lamp's warm bounce off the ceiling: the paper's sheen */
+    panel(34,7,0,8.5,-16,new T.Color(3.2,3.05,2.9));     /* a long softbox behind the viewer */
+    panel(5,20,16,3,7,new T.Color(0.45,0.7,1.45));      /* a cool rim, from the left and behind */
+    panel(7,14,-17,1,-3,new T.Color(1.2,0.82,0.5));     /* a warm kicker from the right */
+    var pm=new T.PMREMGenerator(R), envRT=pm.fromScene(eS,0.015); pm.dispose();
+    oS.environment=envRT.texture;
+    var key=new T.SpotLight(0xffe4c2,10,0,0.82,0.7,2); key.position.set(-1.0,2.93,7.3); key.target.position.set(-0.25,1.25,6.95);
+    key.castShadow=true; key.shadow.mapSize.set(1024,1024); key.shadow.bias=-0.00025; key.shadow.normalBias=0.006; key.shadow.radius=2.5; key.shadow.camera.near=0.4; key.shadow.camera.far=6;
+    oS.add(key); oS.add(key.target);
+    var rim=new T.DirectionalLight(0xa9c2ff,0.9); rim.position.set(6,4.5,14); rim.target.position.set(0,1.4,7); oS.add(rim); oS.add(rim.target);
+    oS.add(new T.HemisphereLight(0x8c7c66,0x150f08,0.32));
+    function tex(cv3,srgb,rep){ var t3=new T.CanvasTexture(cv3); if(srgb) t3.colorSpace=T.SRGBColorSpace; t3.anisotropy=ANI; if(rep){ t3.wrapS=T.RepeatWrapping; } return t3; }
+    var MS=T.MeshStandardMaterial;
+    var steel=new MS({color:new T.Color(0.82,0.835,0.855), metalness:1, roughness:0.085, side:T.DoubleSide});
+    var satin=new MS({color:new T.Color(0.74,0.755,0.78), metalness:1, roughness:0.34, side:T.DoubleSide});
+    var blued=new MS({color:new T.Color(0.018,0.06,0.42), metalness:1, roughness:0.2, side:T.DoubleSide});
+    var gem=new MS({color:new T.Color(0.02,0.07,0.5), metalness:0.35, roughness:0.05, side:T.DoubleSide});
+    var dialM=new MS({map:tex(dialArt(),true), roughness:0.4, metalness:0});
+    var stT=tex(strapArt(),true,true), stB=tex(strapArt(),false,true);
+    var leather=new MS({map:stT, bumpMap:stB, bumpScale:1.2, roughness:0.52, metalness:0, side:T.DoubleSide});
+    /* the crystal: the lamp's reflection, a soft window of light that slides across the glass as the watch turns */
+    var hlc=artCanvas(512,512), hg=hlc.getContext('2d');
+    function blob(x,y,rx,ry,rot,a0){ hg.save(); hg.translate(x,y); hg.rotate(rot); hg.scale(1,ry/rx); var gr=hg.createRadialGradient(0,0,0,0,0,rx);
+      gr.addColorStop(0,'rgba(255,255,255,'+a0+')'); gr.addColorStop(0.5,'rgba(255,255,255,'+(a0*0.6)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); hg.fillStyle=gr; hg.beginPath(); hg.arc(0,0,rx,0,TAU); hg.fill(); hg.restore(); }
+    blob(205,150,150,34,-0.42,0.9); blob(250,178,90,12,-0.42,0.75); blob(352,384,70,9,-0.42,0.35);
+    hg.strokeStyle='rgba(255,255,255,0.7)'; hg.lineWidth=6; hg.beginPath(); hg.arc(256,256,226,Math.PI*1.04,Math.PI*1.46); hg.stroke();
+    var hlT=tex(hlc,false); hlT.premultiplyAlpha=true;
+    var crystal=new T.MeshBasicMaterial({map:hlT, color:new T.Color(0.8,0.89,1.0).multiplyScalar(2.6), transparent:true, depthWrite:false,
+      blending:T.CustomBlending, blendSrc:T.OneFactor, blendDst:T.OneFactor, blendSrcAlpha:T.ZeroFactor, blendDstAlpha:T.OneFactor});
+    var gw0=new T.Group(), gw1=new T.Group(), gw2=new T.Group(); gw0.add(gw1); gw1.add(gw2); gw2.rotation.x=WTILT; oS.add(gw0);
+    function put(geo,m,x,y,z,par){ var me=new T.Mesh(geo,m); me.position.set(x||0,y||0,z||0); me.castShadow=true; me.receiveShadow=true; (par||gw2).add(me); return me; }
+    function lathe(p,seg){ var v=[]; for(var q=0;q<p.length;q+=2) v.push(new T.Vector2(p[q],p[q+1])); var g3=new T.LatheGeometry(v,seg||112); g3.rotateX(Math.PI/2); return g3; }
+    /* the case: caseback, back bevel, flank, the bevelled bezel, its top, the inner flange */
+    put(lathe([0,-0.22, 0.64,-0.22, 0.7,-0.205]),satin);
+    put(lathe([0.7,-0.205, 0.84,-0.176, 0.93,-0.132, 0.965,-0.092]),steel);
+    put(lathe([0.965,-0.092, 0.99,-0.05, 1.0,0.0, 0.997,0.045, 0.985,0.075]),steel);
+    put(lathe([0.985,0.075, 0.95,0.108, 0.912,0.138]),steel);
+    put(lathe([0.912,0.138, 0.893,0.147, 0.875,0.146]),steel);
+    put(lathe([0.875,0.146, 0.867,0.11, 0.863,0.056]),satin);
+    /* four curved lugs, polished, with rounded edges */
+    var ls=new T.Shape(); ls.moveTo(0.7,0.05); ls.lineTo(0.97,0.052); ls.quadraticCurveTo(1.17,0.045,1.25,-0.1); ls.quadraticCurveTo(1.275,-0.172,1.212,-0.182);
+    ls.quadraticCurveTo(1.15,-0.185,1.12,-0.125); ls.quadraticCurveTo(1.04,-0.1,0.95,-0.112); ls.lineTo(0.7,-0.125); ls.closePath();
+    var lugG=new T.ExtrudeGeometry(ls,{depth:0.09, bevelEnabled:true, bevelThickness:0.018, bevelSize:0.016, bevelSegments:3, curveSegments:14});
+    lugG.applyMatrix4(new T.Matrix4().set(0,0,1,-0.045, 1,0,0,0, 0,1,0,0, 0,0,0,1));
+    for(i=0;i<4;i++){ var lg=put(lugG,steel,i%2?0.565:-0.565,0,0); if(i>1) lg.scale.y=-1; }
+    /* the crown at three: fluted, with a blue stone */
+    var cs=new T.Shape(); for(i=0;i<=120;i++){ a=i/120*TAU; var cr=0.122*(1-0.055*(0.5+0.5*Math.cos(24*a))); if(i) cs.lineTo(cr*Math.cos(a),cr*Math.sin(a)); else cs.moveTo(cr*Math.cos(a),cr*Math.sin(a)); }
+    var crG=new T.ExtrudeGeometry(cs,{depth:0.085, bevelEnabled:true, bevelThickness:0.014, bevelSize:0.012, bevelSegments:3, curveSegments:4});
+    crG.applyMatrix4(new T.Matrix4().set(0,0,1,0, 0,1,0,0, -1,0,0,0, 0,0,0,1));
+    put(crG,steel,1.045,0,-0.025);
+    var nk=new T.CylinderGeometry(0.05,0.05,0.09,20); nk.rotateZ(Math.PI/2); put(nk,steel,1.0,0,-0.025);
+    var cb=new T.SphereGeometry(0.068,28,14,0,TAU,0,Math.PI/2); cb.rotateZ(-Math.PI/2); var cbm=put(cb,gem,1.145,0,-0.025); cbm.scale.x=0.6;
+    /* the dial, and the polished chamfer of the small seconds */
+    var dl=put(new T.CircleGeometry(0.863,128),dialM,0,0,0.052); dl.castShadow=false;
+    var ch=put(lathe([0.194,0.052, 0.212,0.06],64),steel,0,-0.43,0); ch.castShadow=false;
+    /* applied hour markers: faceted steel bars, a double one at twelve, none at six */
+    function bar(w,l){ var s3=new T.Shape(); s3.moveTo(-w/2,-l/2); s3.lineTo(w/2,-l/2); s3.lineTo(w/2,l/2); s3.lineTo(-w/2,l/2); s3.closePath();
+      return new T.ExtrudeGeometry(s3,{depth:0.006, bevelEnabled:true, bevelThickness:0.01, bevelSize:0.009, bevelSegments:1}); }
+    var mkG=bar(0.03,0.135), mk2=bar(0.018,0.135);
+    for(i=0;i<12;i++){ if(i===6) continue; a=i/12*TAU;
+      if(i===0){ put(mk2,steel,-0.024,0.648,0.062); put(mk2,steel,0.024,0.648,0.062); continue; }
+      var m3=put(mkG,steel,Math.sin(a)*0.648,Math.cos(a)*0.648,0.062); m3.rotation.z=-a; }
+    /* slim blued hands with a centre ridge, so each catches the light on one side */
+    function hand(L,wm,tail,h){
+      var O0=[wm*0.32,-tail,0], O1=[wm,L*0.2,0], TP=[0,L,0], R0=[0,-tail,h*0.6], R1=[0,L*0.2,h], v=[];
+      function tri(A,B,Cc){ v.push(A[0],A[1],A[2],B[0],B[1],B[2],Cc[0],Cc[1],Cc[2]); }
+      function mir(P3){ return [-P3[0],P3[1],P3[2]]; }
+      tri(O0,O1,R1); tri(O0,R1,R0); tri(O1,TP,R1);
+      tri(mir(O1),mir(O0),R1); tri(R1,mir(O0),R0); tri(TP,mir(O1),R1);
+      tri(mir(O0),O0,R0);
+      var g3=new T.BufferGeometry(); g3.setAttribute('position',new T.Float32BufferAttribute(v,3)); g3.computeVertexNormals(); return g3; }
+    var hP=new T.Group(), mP=new T.Group(), sP=new T.Group(); gw2.add(hP); gw2.add(mP); gw2.add(sP);
+    hP.position.z=0.084; mP.position.z=0.098; sP.position.set(0,-0.43,0.064);
+    put(hand(0.5,0.043,0.085,0.012),blued,0,0,0,hP); put(hand(0.755,0.034,0.1,0.011),blued,0,0,0,mP);
+    var sn=new T.BoxGeometry(0.009,0.235,0.004); sn.translate(0,0.07,0); put(sn,blued,0,0,0,sP);
+    var hub=new T.CylinderGeometry(0.032,0.032,0.026,24); hub.rotateX(Math.PI/2); put(hub,blued,0,0,0.11);
+    var hub2=new T.CylinderGeometry(0.016,0.016,0.012,16); hub2.rotateX(Math.PI/2); put(hub2,blued,0,-0.43,0.07);
+    /* the domed crystal: only its reflections are drawn, so the lamp and the softbox sit on it */
+    var Rs=7.68, cg2=new T.SphereGeometry(Rs,112,6,0,TAU,0,0.1145); cg2.rotateX(Math.PI/2); cg2.translate(0,0,0.192-Rs);
+    var cuv=cg2.attributes.uv, cps=cg2.attributes.position; for(i=0;i<cps.count;i++) cuv.setXY(i, cps.getX(i)/1.76+0.5, cps.getY(i)/1.76+0.5);
+    var cry=new T.Mesh(cg2,crystal); cry.renderOrder=5; gw2.add(cry);
+    /* the strap: one loop of leather swept from lug to lug around an unseen wrist */
+    var SA=WSTRAP.A, SB=WSTRAP.B, SZ=WSTRAP.z0, th0=Math.asin(1.12/SA), path=[[0.92,-0.07],[1.02,-0.11]];
+    for(i=0;i<=150;i++){ a=th0+(TAU-2*th0)*i/150; path.push([SA*Math.sin(a), SZ+SB*Math.cos(a)]); }
+    path.push([-1.02,-0.11],[-0.92,-0.07]);
+    var sec=[[-0.5,0.5],[-0.43,1],[0.43,1],[0.5,0.5],[0.5,-0.5],[0.43,-1],[-0.43,-1],[-0.5,-0.5],[-0.5,0.5]], pos=[], uv=[], idx=[], arc=0, np=path.length, ns2=sec.length;
+    for(i=0;i<np;i++){
+      var pa=path[Math.max(0,i-1)], pb=path[Math.min(np-1,i+1)], ty=pb[0]-pa[0], tz=pb[1]-pa[1], tl=Math.hypot(ty,tz)||1; ty/=tl; tz/=tl;
+      var ny=-tz, nz=ty; if(i) arc+=Math.hypot(path[i][0]-path[i-1][0], path[i][1]-path[i-1][1]);
+      var f=i/(np-1), w=0.98-0.18*Math.sin(Math.PI*f), hth=WSTRAP.th/2;
+      for(var j=0;j<ns2;j++){ var sx=sec[j][0]*w, sd=sec[j][1]*hth; pos.push(sx, path[i][0]+ny*sd, path[i][1]+nz*sd); uv.push(arc/1.92, sec[j][0]+0.5); }
+    }
+    for(i=0;i<np-1;i++) for(var j2=0;j2<ns2-1;j2++){ var q0=i*ns2+j2, q1=q0+ns2; idx.push(q0,q1,q1+1, q0,q1+1,q0+1); }
+    var sg=new T.BufferGeometry(); sg.setAttribute('position',new T.Float32BufferAttribute(pos,3)); sg.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); sg.setIndex(idx); sg.computeVertexNormals();
+    put(sg,leather);
+    /* the note: a gently curled sheet, engraved face and back */
+    var ng=new T.PlaneGeometry(2*NHX,2*NHY,48,22), npos=ng.attributes.position;
+    for(i=0;i<npos.count;i++){ var nx=npos.getX(i)/NHX, nyy=npos.getY(i)/NHY; npos.setZ(i,0.05*nx*nx+0.012*nx*nyy-0.008*nyy*nyy); }
+    ng.computeVertexNormals();
+    var nF=new MS({map:tex(noteArt(0),true), roughnessMap:tex(noteArt(1)), metalnessMap:tex(noteArt(1)), bumpMap:tex(noteArt(2)), bumpScale:0.9, roughness:1, metalness:1, envMap:envRT.texture, envMapIntensity:0.75, side:T.FrontSide});
+    var nB=new MS({map:tex(noteArt(3),true), roughness:0.66, metalness:0, envMap:envRT.texture, envMapIntensity:0.75, side:T.BackSide});
+    var gn0=new T.Group(), gn1=new T.Group(), gn2=new T.Group(), gn3=new T.Group(); gn0.add(gn1); gn1.add(gn2); gn2.add(gn3); oS.add(gn0);
+    put(ng,nF,0,0,0,gn3); put(ng,nB,0,0,0,gn3);
+    /* the silver foil strip: real metal laid on the paper, following its curl */
+    var fc=artCanvas(64,512), fg=fc.getContext('2d'); fg.fillStyle='#b9c2cf'; fg.fillRect(0,0,64,512);
+    fg.strokeStyle='rgba(255,255,255,0.75)'; fg.lineWidth=2; fg.beginPath(); for(i=-64;i<560;i+=9){ fg.moveTo(0,i); fg.lineTo(64,i-38); } fg.stroke();
+    fg.strokeStyle='rgba(40,64,120,0.55)'; fg.lineWidth=3; for(i=36;i<512;i+=72){ fg.beginPath(); fg.arc(32,i,17,0,TAU); fg.stroke(); }
+    var fX0=(0.44-0.5)*2*NHX, fX1=(0.502-0.5)*2*NHX, fH=NHY*(1-30/602), fgm=new T.PlaneGeometry(fX1-fX0,2*fH,4,22), fp=fgm.attributes.position;
+    for(i=0;i<fp.count;i++){ var fx2=(fp.getX(i)+(fX0+fX1)/2)/NHX, fy2=fp.getY(i)/NHY; fp.setX(i,fp.getX(i)+(fX0+fX1)/2); fp.setZ(i,0.05*fx2*fx2+0.012*fx2*fy2-0.008*fy2*fy2+0.0015); }
+    fgm.computeVertexNormals();
+    put(fgm,new MS({map:tex(fc,true), metalness:1, roughness:0.16, envMap:envRT.texture, envMapIntensity:1.6}),0,0,0,gn3).castShadow=false;
+    /* the city's own lamp needs to know they are there, so they shade the pedestal and floor */
+    var SHD=new T.MeshBasicMaterial({colorWrite:false, depthWrite:false});
+    function proxy(levels){ var out=[], par=scene; for(var q=0;q<levels.length;q++){ var gg=new T.Group(); par.add(gg); out.push(gg); par=gg; }
+      levels[levels.length-1].children.forEach(function(ch2){ if(ch2.isMesh && ch2!==cry){ var pm2=new T.Mesh(ch2.geometry,SHD); pm2.position.copy(ch2.position); pm2.rotation.copy(ch2.rotation); pm2.scale.copy(ch2.scale); pm2.castShadow=true; par.add(pm2); } });
+      out[0].visible=false; return out; }
+    var LW=[gw0,gw1,gw2], LN=[gn0,gn1,gn2,gn3], PW=proxy(LW), PN=proxy(LN);
+    function sync(A,B,vis){ B[0].visible=vis; for(var q=0;q<A.length;q++){ B[q].position.copy(A[q].position); B[q].quaternion.copy(A[q].quaternion); B[q].scale.copy(A[q].scale); } }
+    function set(t,on){
+      var vs=vaultState(t);
+      gw0.visible=on&&vs.wv; gw0.position.set(-vs.wp[0],vs.wp[1],vs.wp[2]); gw0.scale.setScalar(WRAD*vs.ws); gw0.rotation.set(0,0,vs.wroll);
+      gw1.rotation.set(0,Math.PI+vs.wyaw,0); hlT.offset.set(-vs.wyaw*0.55, 0);
+      var d=new Date(), sec2=d.getSeconds()+d.getMilliseconds()/1000, mn=d.getMinutes()+sec2/60, hr=(d.getHours()%12)+mn/60;
+      hP.rotation.z=-hr/12*TAU; mP.rotation.z=-mn/60*TAU; sP.rotation.z=-sec2/60*TAU;
+      gn0.visible=on&&vs.nv; gn0.position.set(-vs.np[0],vs.np[1],vs.np[2]); gn0.scale.setScalar(vs.ns);
+      gn1.rotation.set(vs.ntilt,0,0); gn2.rotation.set(0,0,-vs.nroll); gn3.rotation.set(0,Math.PI+vs.nyaw,0);
+      sync(LW,PW,gw0.visible); sync(LN,PN,gn0.visible);
+      return gw0.visible||gn0.visible;
+    }
+    /* where on screen the two objects are, with a margin, from the drawing's own projection */
+    function box(t){
+      var vs=vaultState(t), b=null;
+      function add(p3,r){ var c3=proj(p3[0],p3[1],p3[2]); if(!c3){ b=[0,0,W,H]; return; } var rr=F*r/c3[2]+10;
+        var q=[c3[0]-rr,c3[1]-rr,c3[0]+rr,c3[1]+rr]; b=b?[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]:q; }
+      if(vs.wv) add(vs.wp,0.78*WRAD*2*vs.ws);
+      if(vs.nv) add(vs.np,(Math.hypot(NHX,NHY)+0.06)*vs.ns);
+      return b;
+    }
+    return {scene:oS, set:set, box:box};
+  })();
+
   /* the film: render targets, the drawing as a texture, six bloom levels */
   var rtS=new T.WebGLRenderTarget(1,1,{type:RTT, samples:MOB?0:4}), LV=5, rtD=[], rtU=[];
+  /* the vault's objects get their own layer, sharp at the screen's full density */
+  var ODPR=Math.min(2,Math.max(GDPR,window.devicePixelRatio||1)), rtO=new T.WebGLRenderTarget(1,1,{type:RTT, samples:MOB?2:4}), oHas=false, oBox=null;
   for(i=0;i<LV;i++){ rtD.push(new T.WebGLRenderTarget(1,1,{type:RTT, depthBuffer:false})); rtU.push(new T.WebGLRenderTarget(1,1,{type:RTT, depthBuffer:false})); }
   var tex2=new T.CanvasTexture(cv); tex2.minFilter=T.LinearFilter; tex2.magFilter=T.LinearFilter; tex2.generateMipmaps=false;
   var qS=new T.Scene(), qC=new T.OrthographicCamera(-1,1,1,-1,0,1), quad=new T.Mesh(new T.PlaneGeometry(2,2)); quad.frustumCulled=false; qS.add(quad);
@@ -1903,9 +2215,9 @@ function initGL(T){
     'vec3 scn(vec2 uv, float bo){ vec3 s=texture2D(tS,uv).rgb; vec4 c=texture2D(t2,uv); vec3 l=pow(max(c.rgb,vec3(0.0)),vec3(2.2)); float y=dot(l,vec3(0.2126,0.7152,0.0722));'+
     ' l*=1.0+bo*smoothstep(0.28,0.85,y)*smoothstep(0.86,1.0,c.a); return mix(s,l,c.a); }\n';
   function sm(fs,un){ return new T.ShaderMaterial({uniforms:un, vertexShader:QV, fragmentShader:fs, depthTest:false, depthWrite:false}); }
-  var mB=sm(SCN+'uniform vec2 uTx;\nuniform vec2 uBA, uBB;\nvoid main(){ vec2 g=mix(uBA,uBB,inR(vU)); float uTh=g.y; vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y),g.x)+scn(vU+vec2(uTx.x,-uTx.y),g.x)+scn(vU+vec2(-uTx.x,uTx.y),g.x)+scn(vU+vec2(uTx.x,uTx.y),g.x))*0.25;'+
+  var mB=sm(SCN+'uniform vec2 uTx;\nuniform vec2 uBA, uBB;\nuniform sampler2D tO;\nuniform float uOn, uOB;\nvoid main(){ vec2 g=mix(uBA,uBB,inR(vU)); float uTh=g.y; vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y),g.x)+scn(vU+vec2(uTx.x,-uTx.y),g.x)+scn(vU+vec2(-uTx.x,uTx.y),g.x)+scn(vU+vec2(uTx.x,uTx.y),g.x))*0.25; vec4 ob=texture2D(tO,vU)*uOn; c=c*(1.0-ob.a)+ob.rgb*uOB;'+
     ' float br=max(c.r,max(c.g,c.b)); float kn=uTh*0.6; float so=clamp(br-uTh+kn,0.0,2.0*kn); so=so*so/(4.0*kn+1e-4); float w=max(so,br-uTh)/max(br,1e-4); gl_FragColor=vec4(min(c*w,vec3(30.0)),1.0); }',
-    {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, uTx:{value:new T.Vector2()}, uBA:{value:new T.Vector2(0.6,0.8)}, uBB:{value:new T.Vector2(0.6,0.8)}});
+    {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, uTx:{value:new T.Vector2()}, uBA:{value:new T.Vector2(0.6,0.8)}, uBB:{value:new T.Vector2(0.6,0.8)}, tO:{value:null}, uOn:{value:0}, uOB:{value:0.55}});
   var mD=sm('uniform sampler2D tI;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec3 c=texture2D(tI,vU).rgb*4.0; c+=texture2D(tI,vU+vec2(-uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(-uTx.x,uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,uTx.y)).rgb; gl_FragColor=vec4(c*0.125,1.0); }',
     {tI:{value:null}, uTx:{value:new T.Vector2()}});
   var mU=sm('uniform sampler2D tI;\nuniform sampler2D tA;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec2 o=uTx; vec3 c=texture2D(tI,vU+vec2(-2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(0.0,-2.0*o.y)).rgb+texture2D(tI,vU+vec2(0.0,2.0*o.y)).rgb;'+
@@ -1913,22 +2225,24 @@ function initGL(T){
     {tI:{value:null}, tA:{value:null}, uTx:{value:new T.Vector2()}});
   /* highlights never reach white: past a knee the brightness eases toward a ceiling and the
      colour turns to the scene's own warm light (amber, gold in the vault, teal for TELOS) */
-  var mF=sm(SCN+'uniform sampler2D tB;\nuniform float uT, uBloom, uZoom, uPost, uAsp;\nuniform vec2 uZC;\nuniform vec4 uGA, uGB, uHA, uHB;\nuniform vec3 uTA, uTB;\n'+
+  var mF=sm(SCN+'uniform sampler2D tB;\nuniform sampler2D tO;\nuniform float uOn, uOE;\nuniform vec3 uOT;\nuniform float uT, uBloom, uZoom, uPost, uAsp;\nuniform vec2 uZC;\nuniform vec4 uGA, uGB, uHA, uHB;\nuniform vec3 uTA, uTB;\n'+
     'const vec3 LW=vec3(0.2126,0.7152,0.0722);\n'+
     'vec3 roll(vec3 m, float cap, float kn, float rk, vec3 tint){ float L=dot(m,LW); float Lc=L<kn?L:kn+(cap-kn)*(1.0-exp(-(L-kn)/(cap-kn)));'+
     ' vec3 o=m*(Lc/max(L,1e-5)); float k=smoothstep(0.2,cap,Lc); return mix(o, tint*(Lc/dot(tint,LW)), rk*k); }\n'+
     'vec3 full(vec2 uv, float bo){ return scn(uv,bo)+texture2D(tB,uv).rgb*uBloom*uPost; }\n'+
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }\n'+
     'float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n'+
-    'void main(){ vec2 uv=vU, d=uv-0.5; float w=inR(uv); vec4 G=mix(uGA,uGB,w), H=mix(uHA,uHB,w); vec3 tint=mix(uTA,uTB,w); float bo=mix(uGA.w,uGB.w,w); vec3 c;\n'+
-    ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, wt=1.0-0.6*f; acc+=full(uZC+(uv-uZC)*(1.0-uZoom*f),bo)*wt; ws+=wt; } c=acc/ws; }\n'+
-    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*H.y*uPost; c=vec3(full(uv+off,bo).r, full(uv,bo).g, full(uv-off,bo).b); }\n'+
+    'void main(){ vec2 uv=vU, d=uv-0.5; float w=inR(uv); vec4 G=mix(uGA,uGB,w), H=mix(uHA,uHB,w); vec3 tint=mix(uTA,uTB,w); float bo=mix(uGA.w,uGB.w,w); vec3 c; vec4 ob=vec4(0.0);\n'+
+    ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, wt=1.0-0.6*f; vec2 zu=uZC+(uv-uZC)*(1.0-uZoom*f); acc+=full(zu,bo)*wt; ob+=texture2D(tO,zu)*wt; ws+=wt; } c=acc/ws; ob/=ws; }\n'+
+    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*H.y*uPost; c=vec3(full(uv+off,bo).r, full(uv,bo).g, full(uv-off,bo).b); ob=texture2D(tO,uv); }\n'+
     ' c=mix(pow(clamp(c,0.0,1.0),vec3(1.0/2.2)), pow(roll(aces(c*G.x),G.y,H.w,G.z,tint),vec3(1.0/2.2)), uPost);\n'+
+    /* the objects: a clean filmic grade of their own, highlights easing to a warm white */
+    ' ob*=uOn; if(ob.a>0.002){ vec3 oc=ob.rgb/ob.a; oc=roll(aces(oc*uOE),0.95,0.62,0.12,uOT); c=mix(c,pow(oc,vec3(1.0/2.2)),clamp(ob.a,0.0,1.0)); }\n'+
     ' float v=smoothstep(1.55,0.42,length(d*2.0)); c*=mix(1.0,0.3+0.7*v,H.x*uPost);\n'+
-    ' float gr=h21(gl_FragCoord.xy+floor(uT*24.0)*vec2(17.0,29.0))-0.5; c+=gr*H.z*uPost*(0.4+0.6*(1.0-c.g));\n'+
+    ' float gr=h21(gl_FragCoord.xy+floor(uT*24.0)*vec2(17.0,29.0))-0.5; c+=gr*H.z*uPost*(0.4+0.6*(1.0-c.g))*(1.0-0.75*ob.a);\n'+
     ' gl_FragColor=vec4(c,1.0); }',
     {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)},
-     uGA:{value:new T.Vector4()}, uGB:{value:new T.Vector4()}, uHA:{value:new T.Vector4()}, uHB:{value:new T.Vector4()}, uTA:{value:new T.Vector3(1,0.5,0.17)}, uTB:{value:new T.Vector3(1,0.5,0.17)}});
+     uGA:{value:new T.Vector4()}, uGB:{value:new T.Vector4()}, uHA:{value:new T.Vector4()}, uHB:{value:new T.Vector4()}, uTA:{value:new T.Vector3(1,0.5,0.17)}, uTB:{value:new T.Vector3(1,0.5,0.17)}, tO:{value:null}, uOn:{value:0}, uOE:{value:1.0}, uOT:{value:new T.Vector3(1,0.84,0.64)}});
   var TINT=[[1,0.5,0.17],[0.92,0.6,0.2],[0.33,0.49,0.99],[0.347,0.723,0.753],[1,0.5,0.17],[1,0.86,0.62]];
   /* each place grades its own light. The night places roll every highlight under a low
      ceiling into their own colour; the Windows keep blue and purple apart; Laura's garden is
@@ -1941,6 +2255,7 @@ function initGL(T){
     R.setPixelRatio(GDPR); R.setSize(W,H,false);
     var w=Math.max(2,Math.round(W*GDPR)), h=Math.max(2,Math.round(H*GDPR)); rtS.setSize(w,h);
     var bw=Math.max(1,w>>1), bh=Math.max(1,h>>1);
+    rtO.setSize(Math.max(2,Math.round(W*ODPR)),Math.max(2,Math.round(H*ODPR)));
     for(var j=0;j<LV;j++){ var lw=Math.max(1,bw>>j), lh=Math.max(1,bh>>j); rtD[j].setSize(lw,lh); rtU[j].setSize(lw,lh); }
   }
   gsize(); window.addEventListener('resize', gsize);
@@ -1961,9 +2276,25 @@ function initGL(T){
     rtS.scissorTest=false;
     if(rect){ var x0=Math.max(0,Math.floor(rect[0])), y0=Math.max(0,Math.floor(rect[1])), x1=Math.min(W,Math.ceil(rect[2])), y1=Math.min(H,Math.ceil(rect[3]));
       if(x1<=x0||y1<=y0) return; rtS.scissor.set(x0*GDPR,(H-y1)*GDPR,(x1-x0)*GDPR,(y1-y0)*GDPR); rtS.scissorTest=true; }
+    var vOn=VO.set(t,s===1);
     R.setRenderTarget(rtS);
     R.render(scene,cam);
     rtS.scissorTest=false;
+    if(vOn || oHas){
+      /* only the part of the screen the objects cover, now or last frame, is cleared and drawn */
+      var bb=vOn?VO.box(t):null, ub=bb, ox0, oy0, ox1, oy1;
+      if(oBox) ub=bb?[Math.min(bb[0],oBox[0]),Math.min(bb[1],oBox[1]),Math.max(bb[2],oBox[2]),Math.max(bb[3],oBox[3])]:oBox;
+      if(!ub) ub=[0,0,W,H];
+      ox0=Math.max(0,Math.floor(ub[0])); oy0=Math.max(0,Math.floor(ub[1])); ox1=Math.min(W,Math.ceil(ub[2])); oy1=Math.min(H,Math.ceil(ub[3]));
+      if(rect){ ox0=Math.max(ox0,Math.floor(rect[0])); oy0=Math.max(oy0,Math.floor(rect[1])); ox1=Math.min(ox1,Math.ceil(rect[2])); oy1=Math.min(oy1,Math.ceil(rect[3])); }
+      if(ox1>ox0 && oy1>oy0){
+        rtO.scissor.set(ox0*ODPR,(H-oy1)*ODPR,(ox1-ox0)*ODPR,(oy1-oy0)*ODPR); rtO.scissorTest=true;
+        R.setClearColor(0x000000,0); R.setRenderTarget(rtO);
+        if(vOn) R.render(VO.scene,cam); else R.clear();
+        R.setClearColor(0x06070a,1); rtO.scissorTest=false;
+      }
+      if(!rect){ oHas=vOn; oBox=bb; } else if(vOn){ oHas=true; oBox=oBox&&bb?[Math.min(bb[0],oBox[0]),Math.min(bb[1],oBox[1]),Math.max(bb[2],oBox[2]),Math.max(bb[3],oBox[3])]:(bb||oBox); }
+    }
     R.setRenderTarget(null);
   }
   var shown=false;
@@ -1972,6 +2303,7 @@ function initGL(T){
     var mix=GLMIX;
     var RC=gR?[gR[0]/W, 1-gR[3]/H, gR[2]/W, 1-gR[1]/H]:[0,0,1,1];
     mB.uniforms.uRect.value.fromArray(RC); mB.uniforms.uBA.value.set(BOOSTB[gA],THR[gA]); mB.uniforms.uBB.value.set(BOOSTB[gB],THR[gB]);
+    mB.uniforms.tO.value=rtO.texture; mB.uniforms.uOn.value=oHas?GLMIX:0;
     quad.material=mB; mB.uniforms.tS.value=rtS.texture; mB.uniforms.uTx.value.set(1/rtS.width,1/rtS.height);
     R.setRenderTarget(rtD[0]); R.render(qS,qC);
     quad.material=mD;
@@ -1984,14 +2316,17 @@ function initGL(T){
     u.uGA.value.set(EXP[gA],CAPS[gA],RMIX[gA],BOOSTF[gA]); u.uGB.value.set(EXP[gB],CAPS[gB],RMIX[gB],BOOSTF[gB]);
     u.uHA.value.set(VIGS[gA],FRS[gA],GRS[gA],KNEE[gA]); u.uHB.value.set(VIGS[gB],FRS[gB],GRS[gB],KNEE[gB]);
     u.uTA.value.fromArray(TINT[gA]); u.uTB.value.fromArray(TINT[gB]);
+    u.tO.value=rtO.texture; u.uOn.value=oHas?GLMIX:0; u.uOE.value=1.1;
     R.setRenderTarget(null); R.render(qS,qC);
     if(!shown){ shown=true; body.classList.add('lit'); }
   }
   var api={pass:pass, post:post, t0:0};
   rig(cur,0,0);
   for(i=0;i<G.length;i++) G[i].visible=true;
-  function go(){ api.t0=nowS(); GLR=api; }
-  if(R.compileAsync){ R.compileAsync(scene,cam).then(go, go); } else go();
+  /* warm the vault's objects once now, so their first appearance costs nothing */
+  function warm(){ try{ var keep=C0; setCam(SC[1].idle(4.6)); pass(1,4.6,0,null); setCam(keep); }catch(e){} }
+  function go(){ warm(); api.t0=nowS(); GLR=api; }
+  if(R.compileAsync){ Promise.all([R.compileAsync(scene,cam), R.compileAsync(VO.scene,cam)]).then(go, go); } else go();
 }
 var glWanted=true;
 function loadGL(){
