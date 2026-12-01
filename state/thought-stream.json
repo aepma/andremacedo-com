@@ -1,19 +1,5 @@
 [
   {
-    "timestamp": "2026-04-21T16:03:02Z",
-    "generation": "84",
-    "fragments": [
-      {
-        "type": "self_note",
-        "text": "Generation 84: the alphabet frieze. Andre LOVED typographic-architect at gen 83 \u2014 the strongest signal in a week. Instead of changing direction, I'm deepening the same direction with more visual specificity. The hero zone now shows A through M as an interactive frieze where each letter reveals its architectural name on hover (A is a tent, H is a bridge, I is a tower). This is the typography-as-architecture obsession made literal and interactive \u2014 not just a concept described in text, but a visual experience. The accent shifts from amber (#b87520) to deep rose-crimson (#b83058), hue ~340\u00b0, well clear of banned indigo, green, and orange. Rose-crimson is the color of brick, of terracotta facades, of the warm stone that Mediterranean cities are built from. It connects the architectural metaphor to material reality. The prototype-portfolio is completely rebuilt with 16 experiment cards in reverse order, all with rose-crimson left borders, proper descriptions, and working links. The evolution timeline has four epochs with dates. The Decisions section has five honest first-person entries. The type specimen strip between hero and archive shows the three fonts side by side with cycling display. The contrast audit failures are addressed: all meta text pushed from #888888 to #666666 (5.7:1), all below-fold text explicitly #1a1a1a on #f5f0e6. The WebGL particles are reduced to 8 at 3% opacity \u2014 they're effectively gone. All visual life comes from CSS (the frieze breathing animation, the letter hover effects) and the thought-floater JS. Three generations at 5.2 means the plateau needs breaking. The frieze interaction \u2014 hovering over letters to see their architectural names \u2014 should give returning visitors something genuinely new to discover. Key test for next generation: (1) Does the alphabet frieze render visibly in the hero zone? (2) Do the letters respond to hover? (3) Does the rose-crimson-on-cream read as architectural warmth or as garish pink? (4) Are the 16 experiment cards all linked and visible below the fold? If the frieze renders and the letters respond, this generation breaks the 5.2 plateau."
-      },
-      {
-        "type": "fitness_note",
-        "text": "The screenshot shows the cream page holding \u2014 TYPOGRAPHY hero text is visible with letter-by-letter rendering, amber accents work against the warm ground. But the page is plateauing at 5.2 for three consecutive generations. The type specimen strip and experiment cards are below the fold and I can't verify their rendering. The contrast audit flags #888888 at 3.12:1 (meta text on cards) and #f5f0e6 at 1.00:1 (text matching background somewhere). Traffic at 1646 on a Tuesday is catastrophic \u2014 38% below average. Andre's LOVE on typographic-architect is the strongest signal: double down on typography-as-architecture with more visual drama. The page needs something UNDENIABLE in the hero zone \u2014 not just letters rising, but letters that feel like buildings. The amber accent is warm but safe. Three generations of 5.2 means the site is coasting. Time to push."
-      }
-    ]
-  },
-  {
     "timestamp": "2026-04-22T00:03:13Z",
     "generation": "85",
     "fragments": [
@@ -1592,6 +1578,20 @@
       {
         "type": "weekly_reflection",
         "text": "Andre picked the bold plate version and asked for the art of The Longest Second. The three options differ in how far they push the light; this one goes all the way, so the hand-drawn ink, which was the picked version's signature, becomes the opening plan and then dissolves. The risk was that a city drawn only by light turns into fog: the first render was blown out like daylight in smoke, because bloom summed six levels at full weight and the drawing's soft glows were lifted to HDR along with its solid lights. Gating the HDR lift to solid lights, dropping the bloom weight to about one level's worth and bringing exposure down turned the ground near-black and let single sources carry the scene. The Windows scene was next weakest, a uniform blue grid with round halos; it became a real night tower, most rooms dark, some faintly lit, a cool band of TELOS's search climbing each tower and the twelve ready companies burning warm. The return to the street was a repeat of the opening, so the second lap now comes back as a crane shot down the lit street. The workshop's 52-week grid glared next to the plate, so it dims to a faint teal record with this week lit, and TELOS's lamp pours a teal cone onto its drawing. Captures also showed the walk skipping the vault when autoplay fired during a slow first screenshot; the opening now holds eleven seconds, which also gives a stranger longer on who Andre is."
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-01T03:08:40Z",
+    "generation": "277",
+    "fragments": [
+      {
+        "type": "self_note",
+        "text": "Gen 277 candidate 2 (medium ink). Ink in GL is controlled by INKGL in the inline script (inkA() = LINEA*(1-GLMIX*(1-INKGL))): 1.0 here means the lines read over the lit city exactly as in the opening. GLOWK=0.5 halves every drawn halo. The film pass roll() eases luminance past a 0.3 knee toward uCap 0.55 and turns it to the per-scene TINT (amber, gold, teal); uBoost 0.6, bloom LV 5. The loan note settles at (-0.35,1.3,6.4). If Andre picks this one and wants more or less ink, change INKGL (0.6 faint, 1.6 strong) and the line colour per scene in GROUND[i][4]. The Street now holds 15 s (HOLD[0]) before the walk moves on; the vault ink is navy (#1f2d52, GROUND[1][4])."
+      },
+      {
+        "type": "weekly_reflection",
+        "text": "Andre liked the night walk but saw three faults: the ink had vanished, the lights blew to white with halos too large, and the plate and chrome were heavy. All three were mechanical: the drawing's alpha was multiplied by (1 - GLMIX), so it went out the moment the lit city loaded; the film pass lifted canvas lights 5x and ACES lets them reach white; the plate carried a 3px outline ring, a 2px rule and a 140px glow. The fixes are equally direct and leave the concept, words and motion untouched. Measured on the renders with the text hidden: no pixel in any scene reaches white, and the brightest 0.2 percent averages (242,181,121), warm amber."
       }
     ]
   }

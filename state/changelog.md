@@ -896,3 +896,6 @@ Andre's city walk at night, drawn only by light: the ink goes out and lamps, win
 
 ## gen 276 (weekly, 2026-11-30)
 Andre's city walk at night, drawn only by light: the ink goes out and lamps, windows, his open door, a gold vault and TELOS's teal workshop carry everything, with bloom, grain, twinkling dust and stars, one large line per scene, and a crane shot down the lit street at the end.
+
+## gen 277 (weekly, 2026-12-01)
+Andre's night walk with the ink back at medium strength: the fine cool line drawing stays over the lit 3D city in every scene, every light rolls off into warm amber and never reaches white, halos are half the size, the vault's white slab is now a small gold note by the pedestal, and the name plate a
