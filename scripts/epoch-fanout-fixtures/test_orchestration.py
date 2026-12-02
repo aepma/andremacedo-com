@@ -19,7 +19,8 @@ Cases:
   2. Same site again while the offer waits: exit 4, no session, no message.
   3. Tap "2": picked once (second tap refused), screenshots in references/picks,
      one site run queued; the next run installs candidate 3 (exit 0) with a
-     zero-usage OK result event; the offer reads installed.
+     zero-usage OK result event; the offer reads installing, and installed
+     once the runner settles it deployed.
   4. A craft-gate SLOP and a critic error both fail their candidate; zero
      passing means exit 4, no message, no offer.
   5. Expiry: an unanswered offer past 48 hours expires on the daily pass, its
@@ -254,8 +255,10 @@ def base_cases(root):
         check("case3: record and result event are candidate 3's, usage zero",
               meta["summary"] == "stub summary 3" and len(ev) == 1
               and ev[0]["result"].endswith("GENERATION_VERDICT: OK") and ev[0]["usage"]["output_tokens"] == 0)
-        check("case3: offer reads installed, no session ran", sp.read_offer(o["run_id"])["status"] == "installed"
-              and len(lines(env["STUB_TRACE"])) == 3)
+        check("case3: offer reads installing until the deploy, no session ran",
+              sp.read_offer(o["run_id"])["status"] == "installing" and len(lines(env["STUB_TRACE"])) == 3)
+        check("case3: the runner's deploy settles it installed",
+              sp.settle("deployed", site=site) == 0 and sp.read_offer(o["run_id"])["status"] == "installed")
 
         case5to7(root, site, o)
 

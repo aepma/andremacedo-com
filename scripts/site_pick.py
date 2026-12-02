@@ -39,7 +39,16 @@ request) quotes it at the top of the first photo. A direction run closes any
 offer still open (supersede): Andre has asked for a new rebuild.
 
 Statuses: offered, held (the gate did not deliver it), picked, declined,
-expired, installed. Exit codes: 0 ok; 3 nothing to install; 64 usage; 70 a
+expired, installing, installed, failed.
+
+A pick survives the deploy-cycle gates (proposal andremacedo-pick-survives-gate,
+2026-11-30). `install` leaves the offer installing, not installed. The runner
+calls `settle --outcome deployed` only after the deploy ran; any other way out of
+that run (a gate revert, a crash) calls `settle --outcome reverted --reason R`
+from its exit trap. A revert puts the pick's files back, returns the offer to
+picked with the failure recorded so the next run retries it, and sends Andre one
+Telegram line. After MAX_INSTALL_ATTEMPTS failed attempts the offer reads failed
+and the line says the page stays as it is. Exit codes: 0 ok; 3 nothing to install; 64 usage; 70 a
 failed invariant. Python 3.9+. Loads no secrets: Telegram sends go through
 telegram-send.sh, which resolves its own token.
 """
@@ -61,6 +70,8 @@ REQUIRED = ("index.html", os.path.join("state", "generation-meta.json"))
 NO_INSTALL = 3
 IDLE_WAIT_S = 3 * 3600
 IDLE_POLL_S = 30
+MAX_INSTALL_ATTEMPTS = 3
+STALE_INSTALL_S = 6 * 3600
 
 
 class PickError(Exception):
@@ -362,7 +373,7 @@ def tap(run_id, choice, site=SITE, now=None, queue=queue_site_run, edit=telegram
             o = read_offer(run_id)
         except (OSError, ValueError, PickError):
             return "I do not know that set of site versions. Nothing changed."
-        if o["status"] in ("picked", "installed"):
+        if o["status"] in ("picked", "installing", "installed", "failed"):
             return f"You already picked version {o['choice']}. Nothing changed."
         if o["status"] == "declined":
             return "You already chose None. The live page stays as it is."
@@ -429,12 +440,7 @@ def install(site, output):
                     os.makedirs(os.path.dirname(dst), exist_ok=True)
                     shutil.copy2(os.path.join(cdir, "files", rel), dst, follow_symlinks=False)
         except Exception:
-            for rel, existed in reversed(done):
-                dst = os.path.join(site, rel)
-                if os.path.lexists(dst):
-                    os.remove(dst)
-                if existed:
-                    shutil.copy2(os.path.join(backup, rel), dst, follow_symlinks=False)
+            restore(site, backup, done)
             raise
         with open(os.path.join(cdir, "result.json"), encoding="utf-8") as f:
             event = json.load(f)
@@ -443,10 +449,79 @@ def install(site, output):
                           "cache_read_input_tokens": 0, "output_tokens": 0}
         with open(output, "w", encoding="utf-8") as f:
             f.write(json.dumps(event) + "\n")
-        o.update(status="installed", installed_at=iso())
+        o.update(status="installing", installing_at=iso(), installing_at_s=time.time(),
+                 install_record=[[rel, existed] for rel, existed in done],
+                 attempts=int(o.get("attempts") or 0) + 1)
         write_offer(o)
     log(f"installed pick {o['run_id']} version {o['choice']} (candidate {entry['slot']}): "
         f"{len(entry['changes'])} file(s) written, {len(entry['deleted'])} removed")
+    return 0
+
+
+def restore(site, backup, done):
+    """Put the site back as it was before an install: every file the install
+    wrote or removed returns to its backup, a file that did not exist goes."""
+    for rel, existed in reversed(done):
+        dst = os.path.join(site, rel)
+        if os.path.lexists(dst):
+            os.remove(dst)
+        if existed:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(os.path.join(backup, rel), dst, follow_symlinks=False)
+
+
+def installing_pick():
+    for o in reversed(offers()):
+        if o["status"] == "installing":
+            return o
+    return None
+
+
+def telegram_line(text):
+    env = dict(os.environ, TG_INTERVENTION_PRODUCER=PRODUCER, TG_INTERVENTION_KIND="requested",
+               TG_INTERVENTION_REQUEST_REF=REQUEST_REF)
+    cp = subprocess.run(["/bin/bash", TG_SEND, "text", OWNER_CHAT, text],
+                        capture_output=True, text=True, timeout=60, env=env)
+    return cp.returncode == 0
+
+
+def settle(outcome, reason=None, site=SITE, now=None, send=None):
+    """The runner's word on an installing pick. deployed: it is live, so it reads
+    installed. reverted: the files go back, the pick waits for the next run with
+    the failure recorded, and Andre gets one line. NO_INSTALL when none waits."""
+    check(outcome in ("deployed", "reverted"), f"bad outcome {outcome!r}")
+    now = time.time() if now is None else now
+    with locked():
+        o = installing_pick()
+        if o is None:
+            return NO_INSTALL
+        entry = o["candidates"][o["choice"] - 1]
+        if outcome == "deployed":
+            o.update(status="installed", installed_at=iso(now))
+            write_offer(o)
+            log(f"pick {o['run_id']} version {o['choice']} is live")
+            return 0
+        cdir = os.path.join(offer_dir(o["run_id"]), f"cand{entry['slot']}")
+        restore(site, os.path.join(cdir, "install-backup"),
+                [(rel, bool(existed)) for rel, existed in o.get("install_record") or []])
+        reason = (reason or "the run stopped before the deploy").strip()[:300]
+        failures = list(o.get("failures") or [])
+        failures.append({"at": iso(now), "attempt": o.get("attempts"), "reason": reason})
+        attempts = int(o.get("attempts") or 0)
+        if attempts >= MAX_INSTALL_ATTEMPTS:
+            o.update(status="failed", failed_at=iso(now), failures=failures, queued=False)
+            text = (f"Version {o['choice']} you picked did not pass the site's final checks after "
+                    f"{attempts} tries, so the live page stays as it is. Last reason: {reason}")
+        else:
+            o.update(status="picked", failures=failures, queued=False, queue_detail=None)
+            text = (f"Version {o['choice']} you picked did not go live: the site's final checks "
+                    f"stopped it ({reason}). I kept your pick and the next run tries it again.")
+        o.pop("install_record", None)
+        write_offer(o)
+        sent = (send or telegram_line)(text[:1000])
+        o["failure_notified"] = bool(sent)
+        write_offer(o)
+    log(f"pick {o['run_id']} version {o['choice']} reverted ({reason}); status {o['status']}")
     return 0
 
 
@@ -523,6 +598,9 @@ def daily(now=None, queue=None, edit=telegram_markup):
     now = time.time() if now is None else now
     if queue is not None:
         first_run(queue)
+    stale = installing_pick()
+    if stale is not None and now - float(stale.get("installing_at_s") or now) >= STALE_INSTALL_S:
+        settle("reverted", "the site run that installed it stopped before the deploy", now=now)
     with locked():
         for o in offers():
             if o["status"] == "offered" and now >= o["expires_at_s"]:
@@ -543,6 +621,9 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("tap"); t.add_argument("run_id"); t.add_argument("choice")
     i = sub.add_parser("install"); i.add_argument("--site", default=SITE); i.add_argument("--output", required=True)
+    st = sub.add_parser("settle", help="the runner's word on an installing pick")
+    st.add_argument("--outcome", required=True, choices=("deployed", "reverted"))
+    st.add_argument("--reason", default=None); st.add_argument("--site", default=SITE)
     sub.add_parser("daily")
     sub.add_parser("queue-when-idle")
     sub.add_parser("status")
@@ -555,6 +636,8 @@ def main(argv=None):
             return 0
         if a.cmd == "install":
             return install(os.path.abspath(a.site), a.output)
+        if a.cmd == "settle":
+            return settle(a.outcome, a.reason, os.path.abspath(a.site))
         if a.cmd == "daily":
             return daily()
         if a.cmd == "queue-when-idle":

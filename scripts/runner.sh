@@ -209,6 +209,14 @@ _on_exit() {
     log_error "unexpected exit without deploy — tripping failure counter"
     record_failure
   fi
+  # A pick this run installed but did not deploy (a gate reverted it, or the run
+  # stopped) goes back to picked with the reason, and Andre gets one line.
+  # (proposal andremacedo-pick-survives-gate)
+  if [ "${PICK_INSTALLING:-0}" = "1" ] && [ "${PICK_SETTLED:-0}" != "1" ]; then
+    python3 "$SCRIPT_DIR/site_pick.py" settle --outcome reverted --site "$SITE_DIR" \
+      --reason "${PICK_REVERT_REASON:-the run stopped before the deploy}" >> "$LOG_FILE" 2>&1 \
+      || log_error "site_pick.py settle reverted failed (see $LOG_FILE)"
+  fi
 }
 trap '_on_exit' EXIT
 
@@ -617,6 +625,9 @@ if [ "$FANOUT_EXIT" != "0" ]; then
   DEPLOY_SUCCEEDED=1
   exit 0
 fi
+# Exit 0 means a pick is installed but not yet live: it reads installing until
+# the deploy below runs; every other way out settles it as reverted (_on_exit).
+PICK_INSTALLING=1
 HELPER_EXIT=0
 
 # Persist the full stream-json transcript (perceptibility self-check evidence
@@ -1049,6 +1060,7 @@ set -e
 
 if [ "$GATE_EXIT" = "1" ]; then
     log "Mobile gate FAIL - reverting index.html, skipping deploy this cycle"
+    PICK_REVERT_REASON="the phone layout check failed"
     echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [gen $GENERATION] mobile-gate-fail: $(cat "$GATE_OUT" | head -1)" >> "$CHANGELOG"
     cat "$GATE_OUT" >> "$ERROR_LOG"
     cp "$SITE_DIR/index.html" "/tmp/last-failed-mobile-gate-$(date -u +%Y%m%dT%H%M%SZ).html" 2>/dev/null || true
@@ -1075,6 +1087,7 @@ set -e
 
 if [ "$GATE_EXIT" = "1" ]; then
     log "Visitor-floor gate FAIL - reverting index.html, skipping deploy this cycle"
+    PICK_REVERT_REASON="your name, role or email was not readable on first view"
     echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [gen $GENERATION] visitor-floor-fail: $(jq -r '.summary' "$FLOOR_GATE_OUT" 2>/dev/null || head -1 "$FLOOR_GATE_OUT")" >> "$CHANGELOG"
     cat "$FLOOR_GATE_OUT" >> "$ERROR_LOG"
     cp "$SITE_DIR/index.html" "/tmp/last-failed-visitor-floor-$(date -u +%Y%m%dT%H%M%SZ).html" 2>/dev/null || true
@@ -1101,6 +1114,7 @@ if [ "$AGENTIC" = "1" ] || [ "${CONTRAST_GATE_ENABLED:-0}" = "1" ]; then
     set -e
     if [ "$GATE_EXIT" = "1" ]; then
         log "Contrast gate FAIL (CRITICAL) - reverting index.html, skipping deploy this cycle"
+        PICK_REVERT_REASON="some text was too faint to read"
         echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [gen $GENERATION] contrast-gate-fail: $(jq -c '.summary.critical_failures' "$CONTRAST_GATE_OUT" 2>/dev/null || echo 'parse-error')" >> "$CHANGELOG"
         cat "$CONTRAST_GATE_OUT" >> "$ERROR_LOG"
         cd "$SITE_DIR" && git checkout HEAD -- index.html
@@ -1197,6 +1211,7 @@ if [ "$AGENTIC" = "1" ]; then
       CRAFT_WHY="judge produced no verdict (exit $CRAFT_EXIT, killed at the ${CRAFT_WALL}s wall bound or crashed)"
     fi
     log_error "craft judge FAILED (exit $CRAFT_EXIT): $CRAFT_WHY — reverting index.html, no deploy"
+    PICK_REVERT_REASON="the design quality check failed"
     echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [gen $GENERATION] craft-fail: $CRAFT_WHY" >> "$CHANGELOG"
     cat "$CRAFT_RUN_OUT" >> "$ERROR_LOG" 2>/dev/null || true
     rm -f "$CRAFT_RUN_OUT"
@@ -1228,6 +1243,7 @@ PYEOF
   set -e
   if [ "$COH_EXIT" != "0" ]; then
     log_error "coherence teeth FAILED — live epoch identity abandoned without a declared transition — reverting, no deploy"
+    PICK_REVERT_REASON="the page broke from the live design without saying so"
     echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [gen $GENERATION] coherence-fail" >> "$CHANGELOG"
     cd "$SITE_DIR" && git checkout HEAD -- index.html
     telegram "andremacedo.com $PULSE_TYPE: coherence gate FAILED (live epoch abandoned). Deploy skipped, working tree reverted."
@@ -1315,6 +1331,7 @@ cd "$SCREENSHOT_DIR" && ls -t *.png 2>/dev/null | tail -n +101 | xargs rm -f 2>/
 # never from this prod path. Adds no non-main branch reference — INV-10 intact.
 if [ "${ANDREMACEDO_NO_PROD_DEPLOY:-0}" = "1" ]; then
   log "NO_PROD_DEPLOY=1 — generation committed to $(git rev-parse --abbrev-ref HEAD 2>/dev/null); skipping prod deploy + origin/main push (preview build)."
+  PICK_REVERT_REASON="this was a preview run, not a live deploy"
   record_success
   DEPLOY_SUCCEEDED=1
   exit 0
@@ -1325,8 +1342,15 @@ log "Deploying to Cloudflare Pages..."
 export CLOUDFLARE_ACCOUNT_ID="98a1dcdbeec2aa3aac24e49c22c652d2"
 purge_local_caches
 if ! pages_deploy "$PULSE_TYPE" "$BUILD_LOG"; then
+  PICK_REVERT_REASON="the upload to the live site failed"
   record_failure
   exit 1
+fi
+# The deploy ran: an installed pick is live now, and only now.
+if [ "${PICK_INSTALLING:-0}" = "1" ]; then
+  python3 "$SCRIPT_DIR/site_pick.py" settle --outcome deployed --site "$SITE_DIR" >> "$LOG_FILE" 2>&1 \
+    || log_error "site_pick.py settle deployed failed (see $LOG_FILE)"
+  PICK_SETTLED=1
 fi
 
 log "Deployed to andremacedo.com"

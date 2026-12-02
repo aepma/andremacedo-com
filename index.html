@@ -289,7 +289,7 @@
   </section>
   <section class="scene-copy" data-copy="5">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0"><svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="5"/></svg>For</span> <span class="w k" style="--i:1">Laura.</span></p>
-    <p class="cap">A sunny garden in the city, with lemon trees and roses.</p>
+    <p class="cap">A sunny garden in the city, with lemon trees, roses and bougainvillea.</p>
     <button type="button" class="go back" id="lauraBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>Back to the street</button>
   </section>
 </main>
@@ -1321,8 +1321,11 @@ SC[4]={
 
 /* ---------- the garden behind Laura's window: off the walk ----------
    An Italian garden on a summer afternoon. A gravel walk runs between two lawns edged with
-   clipped box, past three pairs of lemon trees in stone pots, to her bench against a warm
-   ochre wall where climbing roses are in full flower. Cypresses and a house with green
+   clipped box, past two pairs of lemon trees in stone pots, to her bench against a warm
+   ochre wall. An iron arch stands over the bench, smothered in roses, so the whole walk ends in
+   a frame of flowers round her seat. On either side a low pergola carries bougainvillea, magenta
+   on the left and violet on the right, which pours over the wall, the beams and the side walls;
+   roses climb the wall in every bay and fill the beds. Cypresses and a house with green
    shutters stand beyond the wall under a soft blue sky. The sun is warm and low on the left:
    the left wall shades its lawn, and a tree behind you, out of sight, shades the near walk. */
 var GARDEN=5;
@@ -1339,38 +1342,130 @@ var CYPP=[[0,0],[0.35,0.04],[0.6,0.2],[0.66,0.36],[0.58,0.56],[0.4,0.76],[0.18,0
 var GHOUSE=[{x0:1.2,x1:12.5,z:21,h:8.4,c:[0.92,0.76,0.52]},{x0:-15,x1:-6.5,z:24,h:6.6,c:[0.9,0.66,0.56]}];
 /* albedo, linear, shared by the lit city and the painted fallback */
 var GC={pot:[0.6,0.31,0.19], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
-  leaf:[0.12,0.3,0.08], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11]};
+  leaf:[0.12,0.3,0.08], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04]};
 function sRGB(c,k){ k=k||1; return 'rgb('+c.map(function(v){ return Math.round(255*Math.pow(clamp(v*k),1/2.2)); }).join(',')+')'; }
-/* leaf clumps (x,y,z, sx,sy,sz, r,g,b, free turn) and blooms and lemons (x,y,z, size, r,g,b, length) */
-var GLEAF=[], GBLOOM=[];
+/* leaf clumps (x,y,z, sx,sy,sz, r,g,b, kind: 0 or 1 a round clump, 2 a rose or bougainvillea leaf),
+   blooms (x,y,z, size, r,g,b, kind: 1 an open rose, 0.7 a bougainvillea bract, above 1 a lemon and its length),
+   the way each bloom faces, and petals fallen on the gravel (x,z, turn, size, r,g,b) */
+var GLEAF=[], GBLOOM=[], GFACE=[], GPET=[];
+/* the arch over her bench, and a pergola on either side of it whose rafters rest on the wall top */
+var GARCH={r:1.2, hs:2.4, zf:8.97, zb:9.6};
+var GPERG={px:[2.85,4.55,6.25], z:8.9, by:2.82, bt:2.98};
+function archAt(d){ var A=GARCH; if(d<A.hs) return [-A.r,d,-1,0,Math.PI]; d-=A.hs;
+  if(d<Math.PI*A.r){ var a=Math.PI-d/A.r; return [A.r*Math.cos(a),A.hs+A.r*Math.sin(a),Math.cos(a),Math.sin(a),a]; }
+  d-=Math.PI*A.r; return [A.r,Math.max(0,A.hs-d),1,0,0]; }
 (function(){
-  var r=rng(2718), i, k, p, GQ=(window.innerWidth<700)?0.6:1;
+  var r=rng(2718), i, k, p, sd, PH=window.innerWidth<700, GQ=PH?0.7:1;
   function N(n){ return Math.round(n*GQ); }
-  var ROSE=[[0.9,0.22,0.38],[0.95,0.42,0.55],[0.72,0.07,0.2],[0.94,0.5,0.6],[0.82,0.16,0.32],[0.88,0.3,0.45]];
+  /* a phone sees only the middle of the garden: the sides are built thin */
+  function off(x){ return PH && Math.abs(x)>3.3 && r()<0.75; }
+  /* roses by variety, linear albedo: reds, deep pinks, soft pinks, whites, creams and lavender, never yellow or orange */
+  var RZ={ crim:[[0.36,0.008,0.04],[0.28,0.005,0.03],[0.44,0.014,0.05]], dpink:[[0.72,0.07,0.21],[0.63,0.05,0.18],[0.8,0.1,0.26]],
+    pink:[[0.82,0.18,0.34],[0.88,0.26,0.42]], soft:[[0.9,0.34,0.45],[0.93,0.42,0.52],[0.86,0.3,0.42]],
+    white:[[0.82,0.8,0.78],[0.85,0.82,0.81],[0.79,0.79,0.78]], cream:[[0.85,0.76,0.64],[0.87,0.8,0.7]], lav:[[0.5,0.37,0.72],[0.58,0.46,0.78],[0.44,0.32,0.66]] };
+  /* bougainvillea bracts: one magenta plant on the left, one violet on the right */
+  var BZ={ mag:[[0.72,0.02,0.32],[0.6,0.012,0.27],[0.82,0.05,0.38],[0.68,0.02,0.37]], vio:[[0.36,0.06,0.62],[0.27,0.035,0.52],[0.46,0.12,0.72],[0.4,0.05,0.58]] };
   var LG=[[0.07,0.2,0.05],[0.1,0.26,0.07],[0.06,0.16,0.045],[0.12,0.3,0.08],[0.09,0.23,0.06]];
+  var BLG=[[0.1,0.28,0.06],[0.14,0.34,0.08],[0.08,0.24,0.05]];
   var LL=[[0.05,0.17,0.045],[0.08,0.23,0.05],[0.11,0.29,0.07],[0.07,0.2,0.05]];
   var LEM=[[0.98,0.78,0.12],[0.95,0.72,0.08],[0.99,0.85,0.22],[0.88,0.76,0.14]];
   function pick(a){ return a[Math.floor(r()*a.length)]; }
-  function leaf(x,y,z,sx,sy,sz,c,fr){ GLEAF.push(x,y,z,sx,sy,sz,c[0],c[1],c[2],fr?1:0); }
-  function bloom(x,y,z,s,c,e){ GBLOOM.push(x,y,z,s,c[0],c[1],c[2],e||1); }
-  function wallLeaf(x,y,s){ leaf(x,y,GWZ-0.06-s*0.3,s,s*0.52,s*0.42,pick(LG)); leaf(x+(r()-0.5)*s,y+(r()-0.5)*s,GWZ-0.08-s*0.35,s*0.8,s*0.42,s*0.36,pick(LG));
-    if(r()<0.9){ var nb=2+Math.floor(r()*2.6), rc=pick(ROSE); for(k=0;k<nb;k++) bloom(x+(r()-0.5)*s*1.8, y+(r()-0.5)*s*1.5, GWZ-0.1-s*0.55-r()*0.04, 0.052+r()*0.026, r()<0.7?rc:pick(ROSE)); } }
-  /* climbing roses, trained in fans up the back wall */
-  var fans=[[-6.2,150],[-4.6,120],[-3.2,140],[3.2,140],[4.6,120],[6.2,150]];
-  for(var f=0;f<fans.length;f++){ var xc=fans[f][0];
-    for(i=0;i<N(fans[f][1]);i++){ var u=Math.pow(r(),0.7), y=0.3+u*2.62; wallLeaf(xc+(r()-0.5)*(0.55+u*2.0), y, 0.09+r()*0.08); } }
-  /* a swag of roses over her bench */
-  for(i=0;i<N(170);i++){ var gx=-2.1+r()*4.2; wallLeaf(gx, 2.6-0.62*Math.cos(gx/2.1*Math.PI/2)+(r()-0.5)*0.4, 0.09+r()*0.07); }
-  /* spilling over the coping */
-  for(i=0;i<N(95);i++){ var cx=(r()<0.5?-1:1)*(2.2+r()*5.2), cy=GWH+0.1+r()*0.32, cs=0.1+r()*0.08;
-    leaf(cx,cy,GWZ+0.1+(r()-0.5)*0.35,cs,cs*0.8,cs*0.8,pick(LG),1); if(r()<0.7) bloom(cx+(r()-0.5)*cs, cy+cs*0.5, GWZ-0.05-r()*0.06, 0.045+r()*0.02, pick(ROSE)); }
-  /* up the left wall */
-  for(i=0;i<N(90);i++){ var u2=Math.pow(r(),0.7), zy=0.3+u2*2.55, zz=7.3+(r()-0.5)*(0.7+u2*2.6), zs=0.09+r()*0.08;
-    leaf(-7.44+zs*0.3,zy,zz,zs*0.5,zs*0.8,zs,pick(LG)); if(r()<0.72) bloom(-7.38+zs*0.55,zy+(r()-0.5)*zs*1.3,zz+(r()-0.5)*zs*1.6,0.042+r()*0.022,pick(ROSE)); }
-  /* rose bushes in the bed at the foot of the wall */
-  for(i=0;i<14;i++){ var sd=i<7?-1:1, bx=sd*(1.75+(i%7)*0.8), bz=9.7;
-    for(k=0;k<N(24);k++) leaf(bx+(r()-0.5)*0.55, 0.22+r()*0.4, bz+(r()-0.5)*0.34, 0.1+r()*0.04, 0.04+r()*0.02, 0.07+r()*0.03, pick(LG), 1);
-    for(k=0;k<N(11);k++) bloom(bx+(r()-0.5)*0.6, 0.35+r()*0.35, bz-0.14-r()*0.14, 0.045+r()*0.02, pick(ROSE)); }
+  function leaf(x,y,z,sx,sy,sz,c,fr){ GLEAF.push(x,y,z,sx,sy,sz,c[0],c[1],c[2],fr||0); }
+  function rleaf(x,y,z,s,c){ leaf(x,y,z,s,s,s,c||pick(LG),2); }
+  function bloom(x,y,z,s,c,e,fx,fy,fz){ GBLOOM.push(x,y,z,s,c[0],c[1],c[2],e||1);
+    var l=Math.hypot(fx||0,fy||0,fz||0); if(l<1e-4){ fx=0; fy=0.3; fz=-1; l=Math.hypot(0.3,1); } GFACE.push(fx/l,fy/l,fz/l); }
+  /* a couple of rose leaves and, often, a spray of open roses turned to face (nx,ny,nz) */
+  function puff(x,y,z,s,pal,nx,ny,nz,pb,rs,ek){ if(off(x)) return;
+    rleaf(x+(r()-0.5)*s*1.6, y+(r()-0.5)*s*1.6, z+(r()-0.5)*s*0.8, s*(0.85+r()*0.4));
+    rleaf(x+(r()-0.5)*s*2.0, y+(r()-0.5)*s*2.0, z+(r()-0.5)*s, s*(0.7+r()*0.4));
+    if(r()<pb){ var nb=1+Math.floor(r()*2.6), rc=pick(pal);
+      for(var q=0;q<nb;q++) bloom(x+(r()-0.5)*s*2.2+nx*s*0.45, y+(r()-0.5)*s*1.9+ny*s*0.45, z+nz*s*0.55+(r()-0.5)*s*0.4, rs*(0.82+r()*0.38), r()<0.78?rc:pick(pal), ek||1,
+        nx+(r()-0.5)*0.9, ny+0.12+(r()-0.5)*0.8, nz+(r()-0.5)*0.7); }
+  }
+  /* a climbing rose trained in a fan up the back wall */
+  function fan(xc,top,n,pal,w){ for(var q=0;q<N(n);q++){ var u=Math.pow(r(),0.75);
+    puff(xc+(r()-0.5)*(0.45+u*w), 0.3+u*(top-0.3), GWZ-0.08-r()*0.04, 0.1+r()*0.04, pal, 0,0.1,-1, 0.62, 0.062, 0.95); } }
+  /* a rose bush in a bed */
+  function bush(bx,bz,h,pal,nl,nb){ if(off(bx)) return;
+    for(var q=0;q<N(nl);q++){ var a=r()*TAU, rr=Math.sqrt(r())*0.3; rleaf(bx+Math.cos(a)*rr, 0.12+r()*h, bz+Math.sin(a)*rr*0.8, 0.1+r()*0.04); }
+    for(q=0;q<N(nb);q++){ var a2=r()*TAU, rr2=Math.sqrt(r())*0.28; bloom(bx+Math.cos(a2)*rr2, h*0.55+r()*h*0.5, bz+Math.sin(a2)*rr2*0.8-0.05, 0.062+r()*0.018, pick(pal), 1, Math.cos(a2)*0.5, 0.9, Math.sin(a2)*0.5-0.7); } }
+  /* bougainvillea: a bunch of papery bracts with a leaf or two */
+  function bunch(x,y,z,s,pal,lp){ if(off(x)) return;
+    var n=3+Math.floor(r()*3.5), c=pick(pal);
+    for(var q=0;q<n;q++) bloom(x+(r()-0.5)*s*2.4, y+(r()-0.5)*s*2.0, z+(r()-0.5)*s*1.6, s*(0.55+r()*0.5), r()<0.7?c:pick(pal), 0.7, r()-0.5, r()-0.3, -0.6-r()*0.4);
+    if(r()<lp) rleaf(x+(r()-0.5)*s*2.6, y+(r()-0.5)*s*2.2, z+(r()-0.5)*s*1.4, s*(1.0+r()*0.5), pick(BLG)); }
+  /* one cane falling from (x,y0,z) for length L, swaying along the wall, bulging out along (ox,oz) */
+  function strand(x,y0,z,L,pal,sw,ox,oz){
+    var n=Math.max(2,Math.round(L/0.075)), ph=r()*TAU, tx=-oz, tz=ox;
+    for(var q=0;q<n;q++){ var u=q/(n-1); if(r()<u*0.45) continue;
+      var off=Math.sin(ph+u*3.0)*sw*u, bul=0.03+Math.sin(u*Math.PI)*sw*0.9;
+      bunch(x+tx*off+ox*bul, y0-u*L, z+tz*off+oz*bul, 0.05*(1.05-u*0.45), pal, 0.32); } }
+
+  /* the rose arch: a crimson climber up the left post, a soft pink one up the right, meeting over
+     the crown with a white rambler. The opening over her bench stays clear */
+  var A=GARCH, AL=2*A.hs+Math.PI*A.r, IN=A.r-0.15;
+  function archPal(a){ if(a>2.25) return RZ.crim; if(a<0.9) return RZ.soft; var q=r(); return q<0.36?RZ.crim:(q<0.7?RZ.soft:RZ.white); }
+  function onArch(d,off,z,s,pb){ var Q=archAt(d), ax=Q[0]+Q[2]*off, ay=Math.max(0.12,Q[1]+Q[3]*off);
+    if(ay<A.hs){ if(Math.abs(ax)<IN) ax=(ax<0?-1:1)*IN; } else { var dy=ay-A.hs, dl=Math.hypot(ax,dy); if(dl<IN){ ax=ax/dl*IN; ay=A.hs+dy/dl*IN; } }
+    puff(ax,ay,z,s,archPal(Q[4]),Q[2]*0.55,Q[3]*0.35+0.05,-1,pb,0.068); }
+  for(i=0;i<N(1000);i++) onArch(r()*AL, (r()-0.32)*0.46, A.zf-0.16+Math.pow(r(),2.0)*(A.zb-A.zf+0.28), 0.11+r()*0.05, 0.5);
+  /* thicker over the crown and at the feet */
+  for(i=0;i<N(520);i++) onArch(A.hs+r()*Math.PI*A.r, (r()-0.25)*0.5, A.zf-0.14+Math.pow(r(),1.3)*(A.zb-A.zf+0.26), 0.1+r()*0.05, 0.74);
+  for(i=0;i<N(160);i++){ var fd=r()<0.5?r()*0.7:AL-r()*0.7; onArch(fd, (r()-0.2)*0.6, A.zf-0.2+r()*(A.zb-A.zf+0.35), 0.11+r()*0.04, 0.5); }
+  /* sprays hanging into the arch, and canes flung out over its crown */
+  for(i=0;i<N(16);i++){ var a3=0.45+r()*2.25, sx3=IN*Math.cos(a3), sy3=A.hs+IN*Math.sin(a3), Lh=0.2+r()*0.42, z3=A.zf-0.06+r()*0.4, pal3=archPal(a3), m3=Math.max(2,Math.round(Lh/0.07));
+    for(k=0;k<=m3;k++){ var u3=k/m3; puff(sx3*(1-0.1*u3), sy3-u3*Lh, z3, 0.09*(1-0.35*u3), pal3, 0,0.1,-1, u3>0.6?0.95:0.45, 0.064); } }
+  for(i=0;i<N(24);i++){ var a4=0.2+r()*2.75, L4=0.22+r()*0.5, ca=Math.cos(a4), sa=Math.sin(a4), z4=A.zf+r()*(A.zb-A.zf), pal4=archPal(a4), m4=Math.max(2,Math.round(L4/0.07));
+    for(k=0;k<=m4;k++){ var u4=k/m4, rr4=A.r+0.18+u4*L4; puff(rr4*ca, A.hs+rr4*sa+Math.sin(u4*Math.PI)*0.14*L4-u4*u4*0.4*L4, z4, 0.09*(1-0.3*u4), pal4, ca*0.6, sa*0.6, -1, u4>0.5?0.9:0.5, 0.064); } }
+  /* bougainvillea trained over the arch as a second, outer ring: magenta up the left, violet up the
+     right, the two mingling over the crown, and canes falling from it down the outside of the posts */
+  function archBP(a){ var q=(a-Math.PI/2)/0.7+(r()-0.5)*1.1; return q>0?BZ.mag:BZ.vio; }
+  for(i=0;i<N(640);i++){ var bd=A.hs*0.4+r()*(AL-A.hs*0.8), BQ=archAt(bd), bo=0.24+Math.pow(r(),0.75)*0.38;
+    if(BQ[3]<0.2 && r()<0.35) continue;
+    bunch(BQ[0]+BQ[2]*bo, BQ[1]+BQ[3]*bo, A.zf-0.06+r()*(A.zb-A.zf+0.12), 0.058, archBP(BQ[4]), 0.5); }
+  for(i=0;i<N(26);i++){ var sa2=r()<0.5?0.12+r()*0.7:Math.PI-0.12-r()*0.7, sR=A.r+0.35+r()*0.25, sxx=sR*Math.cos(sa2);
+    strand(sxx, A.hs+sR*Math.sin(sa2), A.zf+r()*0.6, 0.6+r()*1.1, sxx<0?BZ.mag:BZ.vio, 0.05, sxx<0?-1:1, -0.4); }
+  /* a rose at the foot of each post */
+  for(sd=-1; sd<=1; sd+=2) bush(sd*1.34, 9.12, 0.62, sd<0?RZ.crim:RZ.soft, 26, 12);
+
+  /* climbing roses on the back wall, one variety to each bay */
+  fan(-2.15,2.3,100,RZ.white,1.0); fan(-3.7,2.55,110,RZ.dpink,1.25); fan(-5.4,2.55,110,RZ.cream,1.25); fan(-6.85,2.55,90,RZ.lav,0.95);
+  fan(2.15,2.3,100,RZ.lav,1.0); fan(3.7,2.55,110,RZ.crim,1.25); fan(5.4,2.55,110,RZ.white,1.25); fan(6.85,2.55,90,RZ.pink,0.95);
+  /* up the side walls, near the back */
+  for(sd=-1; sd<=1; sd+=2) for(i=0;i<N(110);i++){ var u2=Math.pow(r(),0.7), zy=0.3+u2*2.3, zz=7.6+(r()-0.5)*(0.7+u2*2.6);
+    puff(sd*(7.44-0.06), zy, zz, 0.09+r()*0.05, sd<0?RZ.dpink:RZ.soft, -sd,0.1,-0.3, 0.62, 0.062, 0.95); }
+
+  /* roses massed in the bed at the foot of the wall, in drifts of two bushes */
+  var DR=[RZ.soft,RZ.white,RZ.dpink,RZ.lav,RZ.crim,RZ.cream,RZ.pink];
+  for(sd=-1; sd<=1; sd+=2) for(i=0;i<14;i++) bush(sd*(1.66+i*0.41), 9.62+(i%2)*0.14, 0.42+r()*0.22, DR[((i>>1)+(sd>0?3:0))%DR.length], 18, 7);
+  /* and in a long bed across the back of each lawn */
+  for(sd=-1; sd<=1; sd+=2) for(i=0;i<9;i++) for(var row=0; row<2; row++){ var lx=3.05+i*0.45+row*0.22; if(lx>6.9) continue;
+    bush(sd*lx, 7.16+row*0.36, 0.44+r()*0.24, DR[(Math.floor(i/3)+row*2+(sd>0?1:4))%DR.length], 16, 7); }
+
+  /* bougainvillea, magenta on the left and violet on the right: heaped over the pergola, hanging from
+     its beam in swags that are deepest at the posts so every bay frames its roses, down the posts,
+     over the back wall beside the arch, and over the side walls */
+  for(sd=-1; sd<=1; sd+=2){ var bp=sd<0?BZ.mag:BZ.vio;
+    for(i=0;i<N(540);i++){ var tx=2.66+r()*4.84, tz=8.52+Math.pow(r(),1.7)*1.62, hump=Math.sin(Math.min(1,(tz-8.5))*Math.PI*0.5), mound=0.55+0.45*Math.sin(tx*2.1+sd*1.3)*Math.sin(tx*0.9+0.4);
+      bunch(sd*tx, GPERG.bt+0.2+r()*0.42*(0.35+0.65*hump)*mound, tz, 0.056, bp, 0.65); }
+    var xs=[2.85,4.55,6.25,7.5];
+    for(var b2=0;b2<3;b2++){ var xa=xs[b2], xb=xs[b2+1], mid=(xa+xb)/2, half=(xb-xa)/2;
+      for(var sx=xa-0.08; sx<=xb; sx+=0.07/GQ){ var tt=(sx-mid)/half; strand(sd*sx, GPERG.by+0.02, GPERG.z-0.04, 0.14+0.95*tt*tt*(0.75+r()*0.5), bp, 0.05+r()*0.05, 0, -1); } }
+    for(i=0;i<3;i++) for(k=0;k<4;k++) strand(sd*GPERG.px[i]+(r()-0.5)*0.18, GPERG.by, GPERG.z-0.07+(r()-0.5)*0.08, 0.8+r()*0.75, bp, 0.04, 0, -1);
+    /* the pergola's inner end: a curtain that frames the view toward the arch */
+    for(k=0;k<N(7);k++) strand(sd*(2.72+r()*0.12), GPERG.by+0.05, 8.7+r()*0.9, 0.7+r()*0.9, bp, 0.05, -sd, 0);
+    for(i=0;i<N(170);i++) bunch(sd*(1.55+r()*1.25), GWH+0.2+r()*0.28*(0.5+0.5*Math.min(1,(r()+0.3))), GWZ-0.04+r()*0.5, 0.056, bp, 0.5);
+    for(var cx2=1.6; cx2<2.8; cx2+=0.08/GQ) strand(sd*cx2, GWH+0.14, GWZ-0.11, 0.3+Math.pow((cx2-1.5)/1.3,1.2)*1.15*(0.6+r()*0.6), bp, 0.05, 0, -1);
+    var wx=sd*7.5;
+    for(var cz=-3.6; cz<9.7; cz+=0.55){ if(r()<0.2) continue; var heap=0.4+r()*0.8;
+      for(k=0;k<N(12*heap)+1;k++) bunch(wx+sd*0.18*(r()-0.5), GWH+0.18+r()*0.32*heap, cz+(r()-0.5)*0.7, 0.058, bp, 0.5);
+      strand(wx-sd*0.09, GWH+0.12, cz+(r()-0.5)*0.4, (0.35+r()*1.2)*heap, bp, 0.05, -sd, 0); }
+  }
+
+  /* petals fallen on the gravel: rose petals under the arch, bracts under the pergola */
+  for(i=0;i<N(170);i++){ var fp=pick(r()<0.45?RZ.crim:(r()<0.6?RZ.soft:RZ.white)); GPET.push((r()-0.5)*3.2, 8.2+r()*1.4, r()*TAU, 0.028+r()*0.016, fp[0],fp[1],fp[2]); }
+  for(sd=-1; sd<=1; sd+=2) for(i=0;i<N(110);i++){ var fb=pick(sd<0?BZ.mag:BZ.vio); GPET.push(sd*(2.6+r()*4.8), 8.35+r()*0.75, r()*TAU, 0.026+r()*0.014, fb[0],fb[1],fb[2]); }
+
   /* the lemon trees: clipped round crowns of small glossy leaves, hung with lemons */
   for(p=0;p<GPOTS.length;p++){ var px=GPOTS[p][0], pz=GPOTS[p][1];
     for(i=0;i<N(230);i++){ var th=r()*TAU, ph=Math.acos(1-2*r()), rad=POT.cr*(0.84+r()*0.18), dx=Math.sin(ph)*Math.cos(th), dy=Math.cos(ph)*0.92, dz=Math.sin(ph)*Math.sin(th), ls=0.075+r()*0.045;
@@ -1434,6 +1529,22 @@ function hedge(b){
   if(C.x<x0) P([x0,h,z1, x0,h,z0, x0,0,z0, x0,0,z1],col,1);
   P([x0,h,z1, x1,h,z1, x1,h,z0, x0,h,z0],'~'+sRGB(GC.box,1.9),1);
 }
+function gardenPergola(){
+  var Wd='~'+sRGB(GC.wood,1.0), sd, i, rx, z=GPERG.z;
+  for(sd=-1;sd<=1;sd+=2){
+    for(rx=2.95; rx<7.45; rx+=0.5) P([sd*rx-0.045,GPERG.bt+0.14,8.66, sd*rx+0.045,GPERG.bt+0.14,8.66, sd*rx+0.045,GPERG.bt,8.66, sd*rx-0.045,GPERG.bt,8.66],Wd,null);
+    P([sd*2.7,GPERG.bt,z-0.09, sd*7.5,GPERG.bt,z-0.09, sd*7.5,GPERG.by,z-0.09, sd*2.7,GPERG.by,z-0.09],Wd,null);
+    for(i=0;i<3;i++){ var px=sd*GPERG.px[i]; P([px-0.07,GPERG.by,z-0.07, px+0.07,GPERG.by,z-0.07, px+0.07,0,z-0.07, px-0.07,0,z-0.07],Wd,null); }
+  }
+}
+function gardenArch(){
+  var a=1-GLMIX; if(a<0.01) return; var A=GARCH, AL=2*A.hs+Math.PI*A.r;
+  ctx.globalAlpha=a; ctx.strokeStyle=sRGB(GC.archI,2.2); ctx.lineCap='round'; ctx.lineJoin='round';
+  [A.zb,A.zf].forEach(function(z){ ctx.beginPath(); var first=true, lw=1;
+    for(var q=0;q<=48;q++){ var Q=archAt(q/48*AL), c=proj(Q[0],Q[1],z); if(!c) continue; lw=Math.max(1,F*0.05/c[2]); if(first){ ctx.moveTo(c[0],c[1]); first=false; } else ctx.lineTo(c[0],c[1]); }
+    ctx.lineWidth=lw; ctx.stroke(); });
+  ctx.globalAlpha=1;
+}
 function gardenBench(){
   var b=GB, i, y, W0='~'+sRGB(GC.wood,1.1), IR='~'+sRGB(GC.iron,2);
   P([b.x0+0.03,1.02,b.zb+0.07, b.x0+0.12,1.02,b.zb+0.07, b.x0+0.12,0,b.zb+0.07, b.x0+0.03,0,b.zb+0.07],IR,1);
@@ -1460,7 +1571,7 @@ function lemonTree(px,pz){
   /* ink on the shade side only: the sun is on the left */
   var la=inkA(); if(la>0.01){ ctx.globalAlpha=la*0.8; ctx.strokeStyle=LINEC; ctx.lineWidth=Math.max(0.8,R*0.018); ctx.lineCap='round';
     ctx.beginPath(); ctx.arc(c[0],c[1],R*0.98,-0.55,1.9); ctx.stroke(); ctx.globalAlpha=1; }
-  gardenDots(function(x,y,z){ return Math.abs(x-px)<0.9 && Math.abs(z-pz)<0.9 && y>POT.ty-0.1; });
+  gardenDots(function(x,y,z){ return Math.hypot(x-px,(y-POT.cy)*1.1,z-pz)<POT.cr*1.3; });
 }
 SC[GARDEN]={
   name:'Garden',
@@ -1476,7 +1587,7 @@ SC[GARDEN]={
     P([-7.5,GWH,GWZ, 7.5,GWH,GWZ, 7.5,0,GWZ, -7.5,0,GWZ],'~'+sRGB(GC.ochre,1.05),null);
     if(C.x>-7.5) P([-7.5,GWH,-4, -7.5,GWH,GWZ, -7.5,0,GWZ, -7.5,0,-4],'~'+sRGB(GC.ochre,0.75),null);
     if(C.x<7.5) P([7.5,GWH,GWZ, 7.5,GWH,-4, 7.5,0,-4, 7.5,0,GWZ],'~'+sRGB(GC.ochre,0.95),null);
-    gardenDots(function(x,y,z){ return z>9.5 && y>0.25 || x<-7; });
+    gardenDots(function(x,y,z){ return z>9.5 && y>0.25 || x<-7 || x>7; });
     /* the ground: gravel, and two lawns striped by the mower */
     P([-7.5,0,-3, 7.5,0,-3, 7.5,0,GWZ, -7.5,0,GWZ],'~'+sRGB(GC.gravel,1.0),null);
     for(i=0;i<GLAWN.length;i++){ var lw=GLAWN[i]; P([lw[0],0.02,lw[2], lw[1],0.02,lw[2], lw[1],0.02,lw[3], lw[0],0.02,lw[3]],'~'+sRGB(GC.lawn,1.3),null);
@@ -1486,8 +1597,13 @@ SC[GARDEN]={
     segs(GS); flush();
     for(i=0;i<4;i++) hedge(GBOX[i]);
     gardenDots(function(x,y,z){ return z>9.4 && z<9.95 && y<0.9; });
+    gardenPergola();
+    gardenDots(function(x,y,z){ return Math.abs(x)>2.55 && Math.abs(x)<=7 && z>8.4 && z<9.4; });
     gardenBench();
+    gardenArch();
+    gardenDots(function(x,y,z){ return Math.abs(x)<1.75 && z>8.6 && z<9.5; });
     for(i=4;i<GBOX.length;i++) hedge(GBOX[i]);
+    gardenDots(function(x,y,z){ return z>6.7 && z<7.95 && Math.abs(x)>2.7 && Math.abs(x)<=7 && y<1.2; });
     for(i=0;i<GPOTS.length;i++) lemonTree(GPOTS[i][0],GPOTS[i][1]);
     /* the painted fallback carries the near shade itself */
     if(GLMIX<1){ var sg=ctx.createLinearGradient(0,H*0.55,0,H); sg.addColorStop(0,'rgba(18,40,16,0)'); sg.addColorStop(1,'rgba(18,40,16,0.5)'); ctx.globalAlpha=1-GLMIX; ctx.fillStyle=sg; ctx.fillRect(0,H*0.55,W,H*0.45); ctx.globalAlpha=1; }
@@ -1818,14 +1934,17 @@ function initGL(T){
   ACC.w={value:new T.Vector3(1,1,1)}; for(var gk in GC) ACC[gk]={value:new T.Vector3().fromArray(GC[gk])};
   var scene=new T.Scene(), cam=new T.PerspectiveCamera(); cam.matrixAutoUpdate=false;
   var mats={};
-  function mat(k,a){
-    a=a||''; var key=k+a;
+  /* o: a thin double-sided surface (leaf, petal, bract) shaded by its own colour attribute, letting
+     o.tr of its colour through, so it keeps its colour in the shade and glows a little against the sun */
+  function mat(k,a,o){
+    a=a||''; var key=k+a+(o?'~'+o.tr:'');
     if(mats[key]) return mats[key];
-    var m=new T.MeshLambertMaterial({color:0xffffff}), alb=a?ACC[a]:SCP;
+    var m=new T.MeshLambertMaterial(o?{color:0xffffff, side:T.DoubleSide, vertexColors:true}:{color:0xffffff}), alb=a?ACC[a]:SCP;
+    var main=o?GLSL_MAIN.replace('vec3 col=outgoingLight*uAlb*alb;','vec3 col=(outgoingLight+diffuseColor.rgb*'+o.tr.toFixed(3)+')*uAlb*alb;'):GLSL_MAIN;
     m.onBeforeCompile=function(s){
       s.uniforms.uDpr=U.uDpr; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog; s.uniforms.uAlb=alb;
       s.vertexShader='varying vec3 vWP;\nvarying vec3 vWN;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wpI=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwpI=instanceMatrix*wpI;\n#endif\nvWP=(modelMatrix*wpI).xyz;\nvWN=normalize(mat3(modelMatrix)*objectNormal);');
-      s.fragmentShader='#define MK '+k+'\nuniform float uDpr;\nuniform vec3 uHaze;\nuniform vec2 uFog;\nuniform vec3 uAlb;\nvarying vec3 vWP;\nvarying vec3 vWN;\n'+GLSL_FUN+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',GLSL_MAIN);
+      s.fragmentShader='#define MK '+k+'\nuniform float uDpr;\nuniform vec3 uHaze;\nuniform vec2 uFog;\nuniform vec3 uAlb;\nvarying vec3 vWP;\nvarying vec3 vWN;\n'+GLSL_FUN+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',main);
     };
     m.customProgramCacheKey=function(){ return 'citynight'+key; };
     mats[key]=m; return m;
@@ -1928,17 +2047,75 @@ function initGL(T){
     box(g,hb.x0,0,hb.z,hb.x1,hb.h,hb.z+6,0,true,hk); box(g,hb.x0-0.4,hb.h,hb.z-0.4,hb.x1+0.4,hb.h+0.5,hb.z+6.4,1,true,'roof');
     for(var wy=1.9; wy+1.6<hb.h-0.6; wy+=2.9) for(var wx=hb.x0+1.0; wx+0.9<hb.x1-0.6; wx+=2.3){
       box(g,wx,wy,hb.z-0.03,wx+0.9,wy+1.5,hb.z,0,false,'glass'); box(g,wx-0.42,wy,hb.z-0.06,wx-0.02,wy+1.5,hb.z,5,false,'shut'); box(g,wx+0.92,wy,hb.z-0.06,wx+1.32,wy+1.5,hb.z,5,false,'shut'); } }
-  /* leaves, roses and lemons, each an instance with its own colour */
-  var dmy=new T.Object3D(), cc=new T.Color(), nL=GLEAF.length/10, nB=GBLOOM.length/8;
-  var iL=new T.InstancedMesh(new T.SphereGeometry(1,7,5),mat(8,'w'),nL);
-  for(i=0;i<nL;i++){ var o10=i*10; dmy.position.set(GLEAF[o10],GLEAF[o10+1],GLEAF[o10+2]); dmy.scale.set(GLEAF[o10+3],GLEAF[o10+4],GLEAF[o10+5]);
-    if(GLEAF[o10+9]) dmy.rotation.set(hsh(i)*0.8,hsh(i+0.5)*6.28,hsh(i+0.3)*0.8); else dmy.rotation.set(0,0,hsh(i+0.3)*3.14);
-    dmy.updateMatrix(); iL.setMatrixAt(i,dmy.matrix); iL.setColorAt(i,cc.setRGB(GLEAF[o10+6],GLEAF[o10+7],GLEAF[o10+8])); }
-  iL.castShadow=true; iL.receiveShadow=true; iL.frustumCulled=false; g.add(iL);
-  var iB=new T.InstancedMesh(new T.SphereGeometry(1,7,5),mat(0,'w'),nB);
-  for(i=0;i<nB;i++){ var o8=i*8, bs=GBLOOM[o8+3]; dmy.position.set(GBLOOM[o8],GBLOOM[o8+1],GBLOOM[o8+2]); dmy.scale.set(bs,bs*(GBLOOM[o8+7]>1?1:0.8),bs*GBLOOM[o8+7]);
-    dmy.rotation.set(hsh(i+0.11)*1.2,hsh(i+0.7)*6.28,0); dmy.updateMatrix(); iB.setMatrixAt(i,dmy.matrix); iB.setColorAt(i,cc.setRGB(GBLOOM[o8+4],GBLOOM[o8+5],GBLOOM[o8+6])); }
-  iB.castShadow=true; iB.receiveShadow=true; iB.frustumCulled=false; g.add(iB);
+  /* the rose arch: two hoops of dark iron tied by rungs, standing over her bench */
+  var A=GARCH, AL=2*A.hs+Math.PI*A.r;
+  function hoop(z){ var pts=[], q; for(q=0;q<=40;q++){ var Q=archAt(q/40*AL); pts.push(new T.Vector3(Q[0],Q[1],z)); } return new T.CatmullRomCurve3(pts,false,'centripetal'); }
+  mesh(new T.TubeGeometry(hoop(A.zf),120,0.026,6,false),5,'archI',0,0,0,1,1,1);
+  mesh(new T.TubeGeometry(hoop(A.zb),120,0.026,6,false),5,'archI',0,0,0,1,1,1);
+  for(var ad=0.25; ad<AL-0.1; ad+=0.3){ var AQ=archAt(ad), rg=mesh(CYLG,5,'archI',AQ[0],AQ[1],(A.zf+A.zb)/2,0.014,A.zb-A.zf,0.014); rg.rotation.x=Math.PI/2; }
+  /* the pergola on either side: posts, a beam and rafters that rest on the back wall */
+  for(var psd=-1; psd<=1; psd+=2){
+    for(i=0;i<3;i++){ var ppx=psd*GPERG.px[i]; box(g,ppx-0.07,0,GPERG.z-0.07,ppx+0.07,GPERG.bt,GPERG.z+0.07,4,true,'wood'); }
+    box(g,psd*2.7,GPERG.by,GPERG.z-0.09,psd*7.5,GPERG.bt,GPERG.z+0.09,4,true,'wood');
+    for(var rx=2.95; rx<7.45; rx+=0.5) box(g,psd*rx-0.045,GPERG.bt,8.66,psd*rx+0.045,GPERG.bt+0.14,GWZ+0.45,4,true,'wood');
+  }
+  /* an open rose: a deep cup of five petals, an upright inner ring and a closed heart, about one unit
+     across, facing +y.
+     Its colour runs deeper toward the heart and lighter at the petal rims, so it reads as a rose */
+  function roseGeo(lite){
+    var P=[], Cl=[], I=[], RG=lite?[[5,1.0,0.86,0.5,0.14,-0.04,0.75,0.5,1.12,0,2],[3,0.66,0.3,0.3,0.04,0.06,0.8,0.34,0.84,0.4,2]]:
+      [[5,1.0,0.82,0.5,0.14,-0.04,0.75,0.5,1.12,0,3],[4,0.78,0.5,0.35,0.09,0.02,0.8,0.42,0.98,0.63,2],[3,0.5,0.15,0.25,0.03,0.1,0.85,0.32,0.78,0.3,2]];
+    for(var gq=0;gq<RG.length;gq++){ var R0=RG[gq], len=R0[1];
+      for(var j=0;j<R0[0];j++){ var th=j/R0[0]*TAU+R0[9], cx=Math.cos(th), cz=Math.sin(th), b=P.length/3, sx=cx*R0[4], sy=R0[5], sz=cz*R0[4];
+        var nr=R0[10], HW=nr===3?[0.13,0.46,0.34]:[0.16,0.42];
+        for(var v=0;v<nr;v++){ var vv=v/(nr-1);
+          if(v>0){ var ph=R0[2]+R0[3]*(vv-0.5/(nr-1)), st=len/(nr-1); sx+=cx*Math.sin(ph)*st; sy+=Math.cos(ph)*st; sz+=cz*Math.sin(ph)*st; }
+          var pn=R0[2]+R0[3]*vv, nx=cx*Math.cos(pn), ny=-Math.sin(pn), nz=cz*Math.cos(pn), hw=len*HW[v], cup=R0[6]*hw;
+          for(var c=-1;c<=1;c++){ var e=Math.abs(c); P.push((sx-cz*hw*c-nx*cup*e)*0.9, (sy-ny*cup*e)*0.9, (sz+cx*hw*c-nz*cup*e)*0.9);
+            var sh=R0[7]+(R0[8]-R0[7])*vv+(v===nr-1&&e?0.06:0); Cl.push(sh,sh,sh); } }
+        for(v=0;v<nr-1;v++) for(c=0;c<2;c++){ var a0=b+v*3+c; I.push(a0,a0+1,a0+4, a0,a0+4,a0+3); } } }
+    var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(P,3)); geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.setIndex(I); geo.computeVertexNormals(); return geo;
+  }
+  /* a rose leaf: three leaflets folded along their midribs, so each face turns to the sun on its own */
+  function leafGeo(){
+    var P=[], Cl=[];
+    function lf(bx,by,an,L,Wd,f){ var dx=Math.sin(an), dy=Math.cos(an), tx=bx+dx*L, ty=by+dy*L, mx=bx+dx*L*0.45, my=by+dy*L*0.45;
+      P.push(bx,by,0, mx-dy*Wd,my+dx*Wd,f, tx,ty,0,  bx,by,0, tx,ty,0, mx+dy*Wd,my-dx*Wd,f);
+      Cl.push(0.78,0.78,0.78, 1,1,1, 1.1,1.1,1.1, 0.78,0.78,0.78, 1.1,1.1,1.1, 1,1,1); }
+    lf(0,0.3,0,0.7,0.24,0.08); lf(0,0.1,-1.05,0.58,0.2,0.07); lf(0,0.1,1.05,0.58,0.2,0.07);
+    var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(P,3)); geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.computeVertexNormals(); return geo;
+  }
+  /* bougainvillea: three papery bracts round a pale heart, each folded once so it flashes in the sun */
+  function bractGeo(){
+    var P=[], Cl=[];
+    for(var j=0;j<3;j++){ var a=j/3*TAU, ca=Math.cos(a), sa=Math.sin(a), w=0.42, mx=ca*0.5, mz=sa*0.5;
+      P.push(0,0,0, mx-sa*w,0.38,mz+ca*w, ca*0.95,0.55,sa*0.95,  0,0,0, ca*0.95,0.55,sa*0.95, mx+sa*w,0.38,mz-ca*w);
+      Cl.push(1.12,1.12,1.12, 1,1,1, 0.9,0.9,0.9, 1.12,1.12,1.12, 0.9,0.9,0.9, 1,1,1); }
+    var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(P,3)); geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.computeVertexNormals(); return geo;
+  }
+  function petalGeo(){ var geo=new T.CircleGeometry(1,7); geo.rotateX(-Math.PI/2); geo.scale(1,1,0.62); var n=geo.attributes.position.count, Cl=[]; for(var q=0;q<n;q++) Cl.push(1,1,1); geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); return geo; }
+  /* leaves, roses, bracts and lemons, each an instance with its own colour */
+  var dmy=new T.Object3D(), cc=new T.Color(), YV=new T.Vector3(0,1,0), FV=new T.Vector3(), TQ=new T.Quaternion();
+  var nL=GLEAF.length/10, nB=GBLOOM.length/8, LI=[], RL=[], RB=[], RF=[], BB=[], MB=[];
+  for(i=0;i<nL;i++) (GLEAF[i*10+9]===2?RL:LI).push(i);
+  for(i=0;i<nB;i++){ var be=GBLOOM[i*8+7]; (be>1.2?MB:(be<0.9?BB:(be<0.97?RF:RB))).push(i); }
+  function inst(geo,m,list,set,cast){ if(!list.length) return; var im=new T.InstancedMesh(geo,m,list.length);
+    for(var q=0;q<list.length;q++){ set(list[q],q); dmy.updateMatrix(); im.setMatrixAt(q,dmy.matrix); im.setColorAt(q,cc); }
+    im.castShadow=cast!==false; im.receiveShadow=true; im.frustumCulled=false; g.add(im); }
+  function face(o8,j){ FV.set(GFACE[j*3],GFACE[j*3+1],GFACE[j*3+2]); dmy.quaternion.setFromUnitVectors(YV,FV); TQ.setFromAxisAngle(YV,hsh(j+0.37)*TAU); dmy.quaternion.multiply(TQ);
+    dmy.position.set(GBLOOM[o8],GBLOOM[o8+1],GBLOOM[o8+2]); cc.setRGB(GBLOOM[o8+4],GBLOOM[o8+5],GBLOOM[o8+6]); }
+  inst(new T.SphereGeometry(1,7,5),mat(8,'w'),LI,function(j){ var o10=j*10; dmy.position.set(GLEAF[o10],GLEAF[o10+1],GLEAF[o10+2]); dmy.scale.set(GLEAF[o10+3],GLEAF[o10+4],GLEAF[o10+5]);
+    if(GLEAF[o10+9]) dmy.rotation.set(hsh(j)*0.8,hsh(j+0.5)*6.28,hsh(j+0.3)*0.8); else dmy.rotation.set(0,0,hsh(j+0.3)*3.14); cc.setRGB(GLEAF[o10+6],GLEAF[o10+7],GLEAF[o10+8]); });
+  inst(leafGeo(),mat(8,'w',{tr:0.05}),RL,function(j){ var o10=j*10; dmy.position.set(GLEAF[o10],GLEAF[o10+1],GLEAF[o10+2]); dmy.scale.setScalar(GLEAF[o10+3]);
+    dmy.rotation.set((hsh(j)-0.5)*2.0, Math.PI+(hsh(j+0.5)-0.5)*2.4, hsh(j+0.3)*TAU); cc.setRGB(GLEAF[o10+6],GLEAF[o10+7],GLEAF[o10+8]); });
+  var RMAT=mat(0,'w',{tr:0.13}); function rset(j){ var o8=j*8, bs=GBLOOM[o8+3]; face(o8,j); dmy.scale.set(bs,bs*0.9,bs); }
+  inst(roseGeo(false),RMAT,RB,rset); inst(roseGeo(true),RMAT,RF,rset);
+  inst(bractGeo(),mat(0,'w',{tr:0.2}),BB,function(j){ var o8=j*8, bs=GBLOOM[o8+3]; face(o8,j); dmy.scale.setScalar(bs); });
+  inst(new T.SphereGeometry(1,7,5),mat(0,'w'),MB,function(j){ var o8=j*8, bs=GBLOOM[o8+3]; dmy.position.set(GBLOOM[o8],GBLOOM[o8+1],GBLOOM[o8+2]); dmy.scale.set(bs,bs,bs*GBLOOM[o8+7]);
+    dmy.rotation.set(hsh(j+0.11)*1.2,hsh(j+0.7)*6.28,0); cc.setRGB(GBLOOM[o8+4],GBLOOM[o8+5],GBLOOM[o8+6]); });
+  var PL=[]; for(i=0;i<GPET.length/7;i++) PL.push(i);
+  inst(petalGeo(),mat(0,'w',{tr:0.06}),PL,function(j){ var o7=j*7; dmy.position.set(GPET[o7],0.008+hsh(j)*0.004,GPET[o7+1]); dmy.rotation.set((hsh(j+0.2)-0.5)*0.3,GPET[o7+2],(hsh(j+0.9)-0.5)*0.3); dmy.scale.setScalar(GPET[o7+3]);
+    cc.setRGB(GPET[o7+4],GPET[o7+5],GPET[o7+6]); },false);
   /* a tree behind you, out of sight: only its shade falls on the near walk */
   var SHD=new T.MeshBasicMaterial({colorWrite:false, depthWrite:false}), SHR=rng(404);
   for(i=0;i<64;i++){ var sh=new T.Mesh(SPHG,SHD), sr=0.5+SHR()*0.5; sh.position.set(-15.5+SHR()*11, 4.0+SHR()*1.6, -7.2+SHR()*5.4); sh.scale.set(sr,sr*0.75,sr); sh.castShadow=true; g.add(sh); }
@@ -2259,9 +2436,12 @@ function initGL(T){
     for(var j=0;j<LV;j++){ var lw=Math.max(1,bw>>j), lh=Math.max(1,bh>>j); rtD[j].setSize(lw,lh); rtU[j].setSize(lw,lh); }
   }
   gsize(); window.addEventListener('resize', gsize);
-  var curS=0;
+  var curS=0, shS=-1;
   function pass(s,t,ex,rect){
     curS=s;
+    /* nothing in the garden moves but the camera, so its sun shadows are drawn once on the way in */
+    if(s===GARDEN){ if(shS!==s) R.shadowMap.needsUpdate=true; R.shadowMap.autoUpdate=false; } else R.shadowMap.autoUpdate=true;
+    shS=s;
     if(rect){ gB=s; gR=rect; } else { gA=s; gB=s; gR=null; }
     for(var n=0;n<G.length;n++) G[n].visible=(n===s);
     rig(s,t,ex);

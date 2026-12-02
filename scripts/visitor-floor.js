@@ -182,7 +182,32 @@ async function setTextTransparent(page, on) {
   }, on);
 }
 
-async function measure(page, vp, timing, floorOnly = false) {
+// The floor boxes are read from the DOM and the two screenshots are taken after,
+// as separate round trips. On a loaded machine those can land seconds apart, and
+// an opening animation (the name plate sliding in) can move the boxes in between:
+// the contrast samples then land on pixels the text was never over (run
+// 20261130T230142Z, options 1 and 3). So the boxes are read again after the
+// blank screenshot, and when any moved the whole sample is taken again.
+// A sample whose boxes held still is a true sample: a real low-contrast floor
+// fails exactly as before. If the boxes never hold still within the attempts,
+// the last sample is judged as before and its movement is recorded.
+const STABLE_ATTEMPTS = 4;
+const STABLE_EPS_PX = 1;
+
+function boxShift(a, b) {
+  let worst = 0;
+  for (const key of FLOOR_KEYS) {
+    const ra = a.report[key], rb = b.report[key];
+    if (ra.count !== rb.count) return Infinity;
+    if (ra.count !== 1) continue;
+    for (const side of ['left', 'top', 'right', 'bottom']) {
+      worst = Math.max(worst, Math.abs(ra.rect[side] - rb.rect[side]));
+    }
+  }
+  return worst;
+}
+
+async function sample(page, vp, floorOnly) {
   const { width, height } = vp;
   const dom = await page.evaluate(([w, h]) => window.__floorDomReport(w, h), [width, height]);
   // In the later scenes (floorOnly, 2026-11-28) pixels are read only inside the
@@ -203,6 +228,25 @@ async function measure(page, vp, timing, floorOnly = false) {
   await setTextTransparent(page, true);
   const blank = await page.screenshot({ type: 'png', clip: U });
   await setTextTransparent(page, false);
+  const after = await page.evaluate(([w, h]) => window.__floorDomReport(w, h), [width, height]);
+  return { dom, U, normal, blank, shift: boxShift(dom, after) };
+}
+
+async function measure(page, vp, timing, floorOnly = false) {
+  const { width, height } = vp;
+  let s = null, attempts = 0;
+  for (attempts = 1; attempts <= STABLE_ATTEMPTS; attempts++) {
+    s = await sample(page, vp, floorOnly);
+    if (s.shift <= STABLE_EPS_PX) break;
+    // Let the moving element take at least one more frame before resampling.
+    await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
+  }
+  attempts = Math.min(attempts, STABLE_ATTEMPTS);
+  const stable = s.shift <= STABLE_EPS_PX;
+  const { dom, U, normal, blank } = s;
+  const stability = { attempts, stable, shiftPx: Number.isFinite(s.shift) ? Math.round(s.shift * 10) / 10 : null };
+  const note = stable ? (attempts > 1 ? ` (boxes held still on sample ${attempts})` : '')
+    : ` (boxes still moving ${stability.shiftPx}px after ${attempts} samples)`;
   const normalBuf = await screenshotPixels(page, normal, U.width, U.height);
   const blankBuf = await screenshotPixels(page, blank, U.width, U.height);
   const clampX = (x) => Math.min(U.width - 1, Math.max(0, x - U.x));
@@ -261,7 +305,7 @@ async function measure(page, vp, timing, floorOnly = false) {
       }
     }
     const rendered = differing > 0 && differing / Math.max(1, total) >= 0.01;
-    add(key, 'RENDERED', rendered, `${ctx}: ${differing} of ${total} box pixels change when the text is hidden (${(100 * differing / Math.max(1, total)).toFixed(1)}%)`, { differing, total });
+    add(key, 'RENDERED', rendered, `${ctx}: ${differing} of ${total} box pixels change when the text is hidden (${(100 * differing / Math.max(1, total)).toFixed(1)}%)${note}`, { stability, differing, total });
 
     // Contrast: text colour vs the pixels behind the glyphs, worst sample wins
     const fg = parseColor(r.color);
@@ -279,7 +323,7 @@ async function measure(page, vp, timing, floorOnly = false) {
       }
     }
     const wr = Math.round(worst * 100) / 100;
-    add(key, 'CONTRAST', worst >= WCAG_THRESHOLD, `${ctx}: worst ${wr}:1 (mean ${(sum / n).toFixed(2)}) fg ${hex(fg.rgb)} vs bg ${hex(worstBg)} over ${n} samples (min ${WCAG_THRESHOLD})`, { worst: wr, mean: Math.round((sum / n) * 100) / 100, fg: hex(fg.rgb), worstBg: hex(worstBg), samples: n });
+    add(key, 'CONTRAST', worst >= WCAG_THRESHOLD, `${ctx}: worst ${wr}:1 (mean ${(sum / n).toFixed(2)}) fg ${hex(fg.rgb)} vs bg ${hex(worstBg)} over ${n} samples (min ${WCAG_THRESHOLD})${note}`, { stability, worst: wr, mean: Math.round((sum / n) * 100) / 100, fg: hex(fg.rgb), worstBg: hex(worstBg), samples: n });
   }
   return checks;
 }
