@@ -11,7 +11,9 @@
   /* the city at night, drawn only by light. Near-black ground; light is the only colour.
      Warm amber is Andre's: lamps, lit windows, his open door, his name plate's glow.
      Cool blue and TELOS teal are the machine: its search across the windows, its workshop.
-     RealWorld.fi keeps its gold: the vault is lit gold. */
+     RealWorld.fi keeps its gold: the vault is lit gold. TELOS never takes gold: everything
+     that is TELOS's follows its own brand guide, cool slate, electric teal #39d0d8, cool
+     blue #58a6ff, system sans for words, mono only for figures, and its living logo. */
   :root{
     --night:#06070a;
     --ink:#0a0b0f;
@@ -20,13 +22,14 @@
     --dim:#a7abb4;
     --amber:#ffb45e; --amber-hi:#ffd59c;
     --gold-lo:#b08a52; --gold:#d4a865; --gold-hi:#f4d895; --navy:#162642;
-    --slate:#0f141c; --teal:#5ec8cf; --teal-dim:#9fdde1;
+    --slate:#0d1117; --slate-deep:#06080d; --teal:#39d0d8; --teal-hi:#6ee7ed; --tblue:#58a6ff; --t-text:#e6edf3; --t-text2:#c9d1d9;
     --as-blue:#45a6fd; --as-purple:#6656fb; --as-blend:#557efc; --as-navy:#0a0a14;
     --din:"DIN Alternate","Bahnschrift","D-DIN","Roboto","Arial",sans-serif;
     --tall:"DIN Condensed","Bahnschrift Condensed","Roboto Condensed","Arial Narrow",sans-serif;
     --cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
     --sans:"Avenir Next","Avenir","Segoe UI","Roboto","Arial",sans-serif;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --tsans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     /* one ratio, 1.333 */
     --s0:0.875rem; --s1:1rem; --s2:1.333rem; --s3:1.777rem; --s4:2.369rem; --s5:3.157rem; --s6:4.209rem; --s7:5.61rem; --s8:7.478rem;
     --u:8px;
@@ -47,7 +50,7 @@
      navy; at the end it leaves the corner and hangs, lit, on the wall beside his open door. */
   body{--plate:#fbf8f2;--plate-ink:#121212;--plate-rule:rgba(18,18,18,.42);--plate-glow:rgba(255,170,84,.16)}
   body[data-scene="1"]{--plate:var(--gold-hi);--plate-ink:var(--navy);--plate-rule:rgba(22,38,66,.45);--plate-glow:rgba(255,196,110,.2)}
-  body[data-scene="3"]{--plate-glow:rgba(94,200,207,.12)}
+  body[data-scene="3"]{--plate-glow:rgba(57,208,216,.12)}
   /* the Windows are ActualSales's: blue #45A6FD, purple #6656FB, their blend #557EFC, on deep navy */
   body[data-scene="2"]{--plate-glow:rgba(85,126,252,.2)}
   .floor{position:fixed;z-index:20;top:calc(var(--u) * 5);left:var(--edge);margin:0;padding:0}
@@ -96,7 +99,7 @@
   body[data-scene="2"] .route li.on{color:var(--as-blue)}
   body[data-scene="2"] .route li.on::before{background:var(--as-blend);box-shadow:0 0 10px 3px rgba(102,86,251,.6)}
   body[data-scene="3"] .route li.on{color:var(--teal)}
-  body[data-scene="3"] .route li.on::before{background:var(--teal);box-shadow:0 0 10px 3px rgba(94,200,207,.5)}
+  body[data-scene="3"] .route li.on::before{background:var(--teal);box-shadow:0 0 10px 3px rgba(57,208,216,.5)}
   body.plain .route, body.building .route{opacity:0}
 
   /* one short line of large type per scene, its words coming out of the dark one by one,
@@ -115,7 +118,7 @@
   .line .k{color:var(--amber);font-weight:500;text-shadow:0 0 22px rgba(255,150,50,.55), 0 0 60px rgba(255,140,40,.35)}
   .line .k.gold{color:var(--gold-hi);text-shadow:0 0 22px rgba(255,200,110,.55), 0 0 60px rgba(255,180,80,.3)}
   .line .k.as{color:var(--as-blue);text-shadow:0 0 22px rgba(102,86,251,.75), 0 0 60px rgba(85,126,252,.4)}
-  .line .k.teal{color:var(--teal);text-shadow:0 0 22px rgba(94,200,207,.55), 0 0 60px rgba(94,200,207,.3)}
+  .line .k.teal{color:var(--teal);text-shadow:0 0 22px rgba(57,208,216,.55), 0 0 60px rgba(57,208,216,.3)}
   @keyframes wIn{from{opacity:0;filter:blur(12px);transform:translateY(.1em)}to{opacity:1;filter:blur(0);transform:none}}
   .cos{margin:0;display:grid;grid-template-columns:max-content 1fr;column-gap:calc(var(--u) * 2.5);row-gap:calc(var(--u) * .75);align-items:baseline}
   .cos dt{font:700 var(--s2)/1.2 var(--din);color:var(--text)}
@@ -127,11 +130,15 @@
   .cap .n{color:var(--amber-hi);font-weight:600}
   [data-copy="2"] .cap b.as, [data-copy="2"] .cap .n{color:var(--as-blue)}
   .cap .mbl{display:none}
-  /* TELOS's own voice: mono, teal on slate */
-  .tag{display:block;margin:calc(var(--u) * 2.5) 0 0;padding:0 0 0 calc(var(--u) * 2.5);position:relative;
-    font:500 var(--s0)/1.5 var(--mono);color:var(--teal-dim);max-width:100%;box-sizing:border-box;text-shadow:0 0 10px rgba(4,6,9,.9)}
-  .tag::before{content:"";position:absolute;left:1px;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px 1px rgba(94,200,207,.6)}
-  .tag b{color:var(--teal);font-weight:700}
+  /* TELOS's own voice, by its brand guide: its living mark and its wordmark, then words in
+     system sans; mono only for a figure. Teal on slate, never gold */
+  .tag{display:block;margin:calc(var(--u) * 2.5) 0 0;position:relative;
+    font:400 var(--s1)/1.55 var(--tsans);color:var(--t-text2);max-width:100%;box-sizing:border-box;text-shadow:0 0 10px rgba(6,8,13,.95), 0 0 2px rgba(6,8,13,.9)}
+  .tag b{color:var(--teal);font-weight:600}
+  .tag .num{font:600 0.94em/1 var(--mono);color:var(--t-text)}
+  .tlock{display:inline-flex;align-items:center;gap:7px;margin-right:12px;vertical-align:-0.42em;white-space:nowrap}
+  .tmark{display:block;flex:none;width:26px;height:26px}
+  .wm{font:500 var(--s1)/1 var(--tsans);letter-spacing:.3em;margin-right:-.3em;color:var(--t-text)}
   .cameo{display:inline-block;vertical-align:-0.06em;width:.62em;height:.75em;margin-right:.18em;color:var(--amber-hi)}
   .go{pointer-events:auto;margin-top:calc(var(--u) * 2);display:inline-flex;align-items:center;gap:var(--u);font:600 var(--s1)/1.2 var(--sans);color:var(--amber-hi);
     background:none;border:0;padding:var(--u) 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:rgba(255,213,156,.5);cursor:pointer;text-shadow:0 0 10px rgba(4,6,9,.9)}
@@ -156,22 +163,25 @@
   .dock button:focus-visible{outline:2px solid var(--amber-hi);outline-offset:3px}
   .hint{color:#b9bdc6}
 
-  /* the help button and its label are TELOS's: slate and teal */
-  html body #telos-chat-fab{opacity:1;width:52px;height:52px;right:28px;bottom:26px;background:rgba(15,20,28,.82);color:var(--teal);border:1px solid rgba(94,200,207,.4);
-    font:700 24px/1 var(--din);box-shadow:0 0 14px 0 rgba(94,200,207,.18);backdrop-filter:none;-webkit-backdrop-filter:none}
+  /* the help button and its label are TELOS's: slate and teal, and each carries its living mark */
+  html body #telos-chat-fab{opacity:1;width:52px;height:52px;right:28px;bottom:26px;background:rgba(13,17,23,.9);color:var(--t-text);border:1px solid rgba(57,208,216,.42);
+    font:600 21px/1 var(--tsans);box-shadow:0 0 14px 0 rgba(57,208,216,.16);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden}
   html body #telos-chat-fab:hover{transform:scale(1.06)}
   html body #telos-chat-fab:focus-visible{outline:2px solid var(--teal);outline-offset:6px}
-  .ask{position:fixed;z-index:10;right:96px;bottom:38px;display:flex;align-items:center;gap:var(--u);font:600 var(--s0)/1.2 var(--mono);color:var(--teal);
+  #telos-chat-fab .fmark{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;pointer-events:none}
+  #telos-chat-fab .fq{position:relative;z-index:1;text-shadow:0 0 5px rgba(6,8,13,1), 0 0 10px rgba(6,8,13,.9)}
+  .ask{position:fixed;z-index:10;right:96px;bottom:36px;display:flex;align-items:center;gap:var(--u);font:600 var(--s1)/1.2 var(--tsans);color:var(--teal);
     background:none;border:0;padding:6px 0;cursor:pointer;text-shadow:0 0 8px rgba(0,0,0,.95), 0 0 18px rgba(0,0,0,.75)}
   .ask::before{content:"";position:absolute;inset:-14px -22px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(4,6,9,.72),rgba(4,6,9,0))}
   .ask svg{width:22px;height:14px}
+  .ask .tmark{width:24px;height:24px}
   .ask:hover span,.ask:focus-visible span{text-decoration:underline;text-underline-offset:3px}
   .ask:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 
   /* the plain page this one edits itself out of; TELOS's teal pen wipes it away */
   .plain-layer{position:fixed;inset:0;z-index:15;background:#fff;color:#000;font:400 16px/1.25 Arial,sans-serif;padding:120px 8px 0;box-sizing:border-box;display:none}
   .plain-layer p{margin:0 0 16px}
-  .pen{position:fixed;top:0;bottom:0;left:0;width:3px;background:var(--teal);box-shadow:0 0 18px 4px rgba(94,200,207,.7);z-index:16;display:none}
+  .pen{position:fixed;top:0;bottom:0;left:0;width:3px;background:var(--teal);box-shadow:0 0 18px 4px rgba(57,208,216,.7);z-index:16;display:none}
   body.plain .plain-layer, body.plain .pen, body.building .plain-layer, body.building .pen{display:block}
   body.plain .floor{top:8px;left:8px;padding:0}
   body.plain .plate{background:#fff;color:#000;padding:0;box-shadow:none}
@@ -202,7 +212,9 @@
     .cap b{font-size:var(--s1)}
     .cap .dsk{display:none}
     .cap .mbl{display:inline}
-    .tag{margin-top:14px}
+    .tag{margin-top:14px;font-size:15px}
+    .wm{font-size:15px}
+    .tmark{width:24px;height:24px}
     .go{margin-top:10px}
     .dock{bottom:24px;left:20px;gap:12px}
     html body #telos-chat-fab{width:48px;height:48px;right:16px;bottom:18px;font-size:22px}
@@ -268,7 +280,7 @@
       <dt class="rw">RealWorld.fi</dt><dd>Loans against your valuables.</dd>
       <dt>ActualSales</dt><dd>Finds you new customers.</dd>
     </dl>
-    <p class="tag"><b>I'm TELOS, Andre's AI.</b> I rebuild this page every week.</p>
+    <p class="tag"><span class="tlock"><canvas class="tmark" aria-hidden="true"></canvas><span class="wm">TELOS</span></span> <b>I'm Andre's AI.</b> I rebuild this page every week.</p>
   </section>
   <section class="scene-copy" data-copy="1">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Leave</span> <span class="w" style="--i:1">a</span> <span class="w" style="--i:2">watch.</span> <span class="w" style="--i:3">Take</span> <span class="w" style="--i:4">a</span> <span class="w k gold" style="--i:5">loan.</span></p>
@@ -280,7 +292,7 @@
   </section>
   <section class="scene-copy" data-copy="3">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">I</span> <span class="w k teal" style="--i:1">redraw</span> <span class="w" style="--i:2">this</span> <span class="w" style="--i:3">page</span> <span class="w" style="--i:4">every</span> <span class="w" style="--i:5">week.</span></p>
-    <p class="tag"><b>I'm TELOS, Andre's AI.</b> This is week <span id="wk">48</span>.</p>
+    <p class="tag"><span class="tlock"><canvas class="tmark" aria-hidden="true"></canvas><span class="wm">TELOS</span></span> <b>I'm Andre's AI.</b> This is week <span class="num" id="wk">48</span>.</p>
   </section>
   <section class="scene-copy" data-copy="4">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Write</span> <span class="w" style="--i:1">to</span> <span class="w k" style="--i:2">Andre.</span></p>
@@ -299,7 +311,7 @@
   <button type="button" id="playBtn" aria-label="Pause the walk">Pause</button>
   <span class="hint" id="hint">Scroll, use the arrow keys or click to walk on.</span>
 </nav>
-<button type="button" class="ask" id="ask" aria-label="Ask TELOS a question"><span>Questions? Ask TELOS</span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h18M13 1.5L19 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button>
+<button type="button" class="ask" id="ask" aria-label="Ask TELOS a question"><canvas class="tmark" aria-hidden="true"></canvas><span>Questions? Ask TELOS</span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h18M13 1.5L19 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button>
 
 <div class="plain-layer" id="plain" aria-hidden="true">
   <p>RealWorld.fi: loans against your valuables.</p>
@@ -318,8 +330,8 @@ var GOLD='#d4a865', GOLDHI='#f4d895', GOLDLO='#b08a52', NAVY='#162642';
 var VERM='#e34234', GREEN='#1d5c3e', COPPER='#b87333', IVORY='#fff1d6';
 /* ActualSales's colours: blue, purple and their blend, on deep navy */
 var AS_BLUE='#45a6fd', AS_PURPLE='#6656fb', AS_BLEND='#557efc', AS_NAVY='#0a0a14', AS_BLUE_RGB='69,166,253', AS_PURPLE_RGB='102,86,251';
-/* TELOS's look: slate and teal */
-var SLATE='#0f141c', TEAL='#5ec8cf', TEALHI='#c8f7fa';
+/* TELOS's look, from its brand guide: cool slate, electric teal and cool blue. Never gold */
+var SLATE='#0d1117', TEAL='#39d0d8', TEALHI='#c6f6f8', TBLUE='#58a6ff', TSLATE='#5b7392';
 /* Laura's window is lit a little warmer than the rest */
 var WARM='#ffc98a';
 /* the scene being drawn sets the ground, the ink and the colour of its light.
@@ -1105,8 +1117,8 @@ var S3=(function(){
   hatch(o,[-1.55,0,3.5],[2.9,0,0],[0,0,1.45],0.075,-1);
   return o.done();
 })();
-var LAMP=(function(){ var o=mk(); o.h(1.3,1.45,4.95,1.0,2.02,4.6); o.h(1.0,2.02,4.6,0.25,2.16,4.2); o.m(1.3,1.45,4.95,1.42,1.45,4.95); return o.done(); })();
-var LAMPSHADE=[0.02,1.84,4.05, 0.52,1.84,4.05, 0.37,2.16,4.2, 0.17,2.16,4.2];
+/* where the lamp hung, TELOS's living logo hangs now: a point in the room, and the size of its square */
+var LG={x:-0.48,y:1.86,z:4.45,s:0.98};
 var BASK=(function(){ var o=mk(), i, n=14, cx=0.0, cz=3.3, r0=0.13, r1=0.16, h=0.3;
   for(i=0;i<n;i++){ var a0=i/n*TAU, a1=(i+1)/n*TAU; o.h(cx+r1*Math.cos(a0),h,cz+r1*Math.sin(a0)*0.5, cx+r1*Math.cos(a1),h,cz+r1*Math.sin(a1)*0.5); if(i%2===0) o.f(cx+r0*Math.cos(a0),0,cz+r0*Math.sin(a0)*0.5, cx+r1*Math.cos(a0),h,cz+r1*Math.sin(a0)*0.5); }
   o.h(cx-r0,0,cz,cx-r1,h,cz); o.h(cx+r0,0,cz,cx+r1,h,cz);
@@ -1132,6 +1144,75 @@ var DRAW=(function(){
   return srt;
 })();
 var WEEK=(function(d){ var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); var day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t-y0)/864e5+1)/7); })(new Date());
+
+/* ---------- TELOS's living logo ----------
+   The canonical TELOS logo (branding/telos-logo.html), run here as it runs there: a particle
+   network on springs in three tiers, orbiting a core cluster, with convergence lines to the
+   centre, a mesh between near neighbours and a pulsing core glow, in the logo's own palette.
+   Andre's order: no gold anywhere in TELOS, so the logo's one gold is left out of the mix.
+   One network hangs over the workshop table where the lamp was; a small one is TELOS's mark
+   on its line, on Ask TELOS and on the help button. This version breathes: the network swells
+   and settles on one slow breath, and on every out-breath it lets fine lines fall onto the
+   city it is drawing. */
+var TPAL=[[255,120,80],[255,160,60],[240,90,110],[60,210,180],[40,180,220],[100,220,200],[200,100,160]];
+var TCORE=[[255,140,70],[60,210,180]];
+var BREATH=7.5;
+function breathAt(t){ return RM?0.55:0.5-0.5*Math.cos(t*TAU/BREATH); }
+function makeNet(n,cn,seed){
+  var r=rng(seed), ps=[], cs=[], i;
+  for(i=0;i<n;i++){ var a=r()*TAU, d=0.15+r()*0.28, hx=0.5+Math.cos(a)*d, hy=0.5+Math.sin(a)*d;
+    ps.push({hx:hx,hy:hy,x:hx,y:hy,vx:0,vy:0,size:1.5+r()*3,ci:Math.floor(r()*TPAL.length),ph:r()*TAU,sp:0.6+r()*1.2,orb:0.018+r()*0.055,ba:0.008+r()*0.02,tier:i<n/6?0:(i<n/2?1:2)}); }
+  for(i=0;i<cn;i++){ var a2=r()*TAU, d2=r()*0.06; cs.push({hx:0.5+Math.cos(a2)*d2,hy:0.5+Math.sin(a2)*d2,x:0.5,y:0.5,vx:0,vy:0,size:2+r()*2.5,ph:r()*TAU,sp:0.5+r()*0.5,ci:r()>0.5?0:1}); }
+  return {p:ps,c:cs,last:-1};
+}
+function netStep(N,t){
+  if(N.last===t) return; N.last=t;
+  var b=N.p, c=N.c, i, p;
+  for(i=0;i<b.length;i++){ p=b[i]; var br=Math.sin(t*0.6+p.ph)*p.ba, oa=t*p.sp*0.5+p.ph;
+    p.vx+=(p.hx+Math.cos(oa)*p.orb+br-p.x)*0.035; p.vy+=(p.hy+Math.sin(oa)*p.orb+br*0.7-p.y)*0.035; p.vx*=0.9; p.vy*=0.9; p.x+=p.vx; p.y+=p.vy; }
+  for(i=0;i<c.length;i++){ p=c[i]; var ob=t*p.sp*1.5+p.ph, b2=Math.sin(t*0.6+p.ph)*0.008;
+    p.vx+=(p.hx+Math.cos(ob)*0.028+b2-p.x)*0.05; p.vy+=(p.hy+Math.sin(ob)*0.028+b2-p.y)*0.05; p.vx*=0.88; p.vy*=0.88; p.x+=p.vx; p.y+=p.vy; }
+}
+/* each particle is a glow and a dot, drawn once per colour and stamped, so the network stays cheap on a phone */
+var SPR=null;
+function sprites(){ if(SPR) return SPR; SPR=[]; var all=TPAL.concat(TCORE);
+  for(var k=0;k<all.length;k++){ var c=document.createElement('canvas'); c.width=c.height=64; var g=c.getContext('2d'), col=all[k].join(',');
+    var gr=g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba('+col+',0.6)'); gr.addColorStop(0.4,'rgba('+col+',0.15)'); gr.addColorStop(1,'rgba('+col+',0)');
+    g.fillStyle=gr; g.fillRect(0,0,64,64); g.fillStyle='rgb('+col+')'; g.beginPath(); g.arc(32,32,32/3,0,TAU); g.fill(); SPR.push(c); }
+  return SPR; }
+function netXY(p,cx,cy,S,k){ return [cx+(p.x-0.5)*S*k, cy+(p.y-0.5)*S*k]; }
+/* o: k scale, a alpha, sm particle size, lw line width, th mesh reach, mesh/conv line strength, glow core size, pulse */
+function netDraw(g,N,t,cx,cy,S,o){
+  var b=N.p, c=N.c, i, j, k=o.k||1, A=o.a==null?1:o.a, sm=(o.sm||1)*S/540, SP=sprites(), q, q2;
+  var ca=clamp((0.04+Math.sin(t*0.3)*0.02)*(o.conv||1)*A);
+  g.lineWidth=(o.lw||0.5)*0.6;
+  for(i=0;i<b.length;i+=6){ q=netXY(b[i],cx,cy,S,k); g.strokeStyle='rgba('+TPAL[b[i].ci].join(',')+','+ca.toFixed(3)+')'; g.beginPath(); g.moveTo(q[0],q[1]); g.lineTo(cx,cy); g.stroke(); }
+  var th=o.th||0.065, th2=th*th; g.lineWidth=o.lw||0.5;
+  for(i=0;i<b.length;i++){ var pi=b[i]; for(j=i+1;j<b.length;j++){ var pj=b[j], dx=pi.x-pj.x, dy=pi.y-pj.y, d2=dx*dx+dy*dy;
+    if(d2<th2){ var al=(1-Math.sqrt(d2)/th)*0.15*A*(o.mesh||1), ci=TPAL[pi.ci], cj=TPAL[pj.ci];
+      g.strokeStyle='rgba('+((ci[0]+cj[0])>>1)+','+((ci[1]+cj[1])>>1)+','+((ci[2]+cj[2])>>1)+','+Math.min(1,al).toFixed(3)+')';
+      q=netXY(pi,cx,cy,S,k); q2=netXY(pj,cx,cy,S,k); g.beginPath(); g.moveTo(q[0],q[1]); g.lineTo(q2[0],q2[1]); g.stroke(); } } }
+  var pulse=o.pulse!=null?o.pulse:0.7+Math.sin(t*0.5)*0.3, r=S*0.08*pulse*(o.glow||1);
+  if(r>1){ var gr=g.createRadialGradient(cx,cy,0,cx,cy,r); gr.addColorStop(0,'rgba(255,140,80,'+(0.25*A).toFixed(3)+')'); gr.addColorStop(0.5,'rgba(60,200,180,'+(0.08*A).toFixed(3)+')'); gr.addColorStop(1,'rgba(60,200,180,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(cx,cy,r,0,TAU); g.fill(); }
+  for(i=0;i<b.length;i++){ var p=b[i], R=p.size*sm*3; if(R<0.25) continue; q=netXY(p,cx,cy,S,k);
+    g.globalAlpha=clamp(((p.tier===0?0.9:(p.tier===1?0.65:0.4))+Math.sin(t*0.8+p.ph)*0.15)*A); g.drawImage(SP[p.ci],q[0]-R,q[1]-R,2*R,2*R); }
+  for(i=0;i<c.length;i++){ var cp=c[i], R2=cp.size*sm*3; q=netXY(cp,cx,cy,S,k);
+    g.globalAlpha=clamp((0.85+Math.sin(t+cp.ph)*0.1)*A); g.drawImage(SP[TPAL.length+cp.ci],q[0]-R2,q[1]-R2,2*R2,2*R2); }
+  g.globalAlpha=1;
+}
+var NET=null;
+/* a light of any colour, for the agents' windows */
+function glowC(x,y,r,a,rgb){ r*=GLOWK; if(!(r>1)) return; a*=1-0.55*GLMIX;
+  var g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'rgba('+rgb+','+a+')'); g.addColorStop(0.45,'rgba('+rgb+','+(a*0.42).toFixed(3)+')'); g.addColorStop(1,'rgba('+rgb+',0)');
+  ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r); }
+/* the agents at work: some of the lit windows on the back wall take a logo colour and work in it,
+   each on its own rhythm: a spell of steady light with a quick flicker in it, then a rest */
+var AGENTS=(function(){ var a=[], r=rng(4242), used={};
+  for(var q=0;q<9;q++){ var wk; do{ wk=1+Math.floor(r()*Math.max(1,WEEK-1)); }while(used[wk] && q<WEEK-1); used[wk]=1;
+    a.push({wk:wk, c:TPAL[q%TPAL.length].join(','), per:5+r()*6, ph:r(), duty:0.45+r()*0.35, fl:7+r()*9}); }
+  return a; })();
+function agentAt(wk){ for(var q=0;q<AGENTS.length;q++) if(AGENTS[q].wk===wk) return AGENTS[q]; return null; }
 SC[3]={
   name:'Workshop',
   idle:function(t){ var u=RM?0.4:eout(t/12); return pose(-0.5+0.2*Math.sin(t*0.3), 1.78, 0.1+1.0*u, {pitch:0.16,cx:0.63,cy:0.4,mx:0.5,my:0.42}); },
@@ -1139,7 +1220,6 @@ SC[3]={
   aperture:function(){ return SHEETQ; },
   draw:function(t,ex){
     setFog(2.5,16);
-    bulbGlow(0.27,1.81,4.07,0.05);
     pool(0.1,0.005,2.9,1.5,0.38);
     masses(MS3);
     if(GLMIX<0.5) P(WIN3Q,INK);
@@ -1148,7 +1228,16 @@ SC[3]={
     for(var wk=1; wk<=52; wk++){
       if(wk>WEEK) break;
       var col=(wk-1)%13, row=3-Math.floor((wk-1)/13), x0=-4.4+col*0.3, y0=1.5+row*0.33, wq=[x0+0.04,y0+0.29,8.97, x0+0.26,y0+0.29,8.97, x0+0.26,y0+0.04,8.97, x0+0.04,y0+0.04,8.97];
-      if(wk===WEEK){ glowQ(wq,2.2,0.6); P(wq,TEALHI); } else { ctx.globalAlpha=0.1+0.08*hsh(wk); P(wq,TEAL); ctx.globalAlpha=1; }
+      var ag=agentAt(wk);
+      if(wk===WEEK){ glowQ(wq,2.2,0.6); P(wq,TEALHI); }
+      else if(ag){
+        var ph=((RM?0.3:t)/ag.per+ag.ph)%1, on=RM?1:smooth(0,0.08,ph)*(1-smooth(ag.duty,ag.duty+0.08,ph));
+        var fl=RM?1:0.78+0.22*Math.sin(t*ag.fl+ag.per*3)*Math.sin(t*ag.fl*0.37+ag.ph*9);
+        var lv=0.14+0.8*on*fl, sq=quadScreen(wq);
+        if(sq && on>0.02) glowC((sq[0]+sq[2]+sq[4]+sq[6])/4,(sq[1]+sq[3]+sq[5]+sq[7])/4,Math.abs(sq[2]-sq[0])*3.2,0.55*on*fl,ag.c);
+        ctx.globalAlpha=clamp(lv); P(wq,'rgb('+ag.c+')'); ctx.globalAlpha=1;
+      }
+      else { ctx.globalAlpha=0.12+0.08*hsh(wk); P(wq,TSLATE); ctx.globalAlpha=1; }
     }
     var b=BRD;
     P([b.FL[0],b.FL[1],b.FL[2], b.FR[0],b.FR[1],b.FR[2], b.FR[0],b.FR[1]-0.09,b.FR[2], b.FL[0],b.FL[1]-0.09,b.FL[2]],INK);
@@ -1156,20 +1245,62 @@ SC[3]={
     var pc=onBoard(0.6,0.55); pool(pc[0],pc[1]+0.01,pc[2],1.5,0.55);
     P(SHEETQ,SLATE); var shc=quadScreen(SHEETQ); if(shc) glowAt((shc[0]+shc[4])/2,(shc[1]+shc[5])/2,Math.abs(shc[2]-shc[0])*0.75,0.22);
     var n=DRAW.length/4, c=RM?99:(t%10.5), f=ex>0?1:clamp((c-0.4)/7.2), m=f*n, full=Math.floor(m), tip=null, i, p0, p1;
+    /* the whole plan first, faint, in cool blue: the city it is about to draw */
+    for(i=0;i<n;i++){ p0=onSheet(DRAW[i*4],DRAW[i*4+1]); p1=onSheet(DRAW[i*4+2],DRAW[i*4+3]); L(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],1,i*2.1+7); }
+    flush(TBLUE,0.34,0.5);
+    /* then the teal pen over it */
     for(i=0;i<full && i<n;i++){ p0=onSheet(DRAW[i*4],DRAW[i*4+1]); p1=onSheet(DRAW[i*4+2],DRAW[i*4+3]); L(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],1,i*1.3); }
     if(full<n && f>0){ var fr=m-full, u0=DRAW[full*4], v0=DRAW[full*4+1], u1=lerp(u0,DRAW[full*4+2],fr), v1=lerp(v0,DRAW[full*4+3],fr); p0=onSheet(u0,v0); p1=onSheet(u1,v1); L(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],1,full*1.3); tip=p1; }
     flush(TEAL,0.95,0.75);
-    segs(LAMP); flush();
-    /* TELOS's lamp: a slate shade with a teal rim, pouring a cone of teal light onto the drawing */
-    var lb=onBoard(0.62,0.55); spill([0.06,1.84,4.05, 0.48,1.84,4.05, lb[0]+0.9,lb[1],lb[2], lb[0]-0.9,lb[1],lb[2]],[0.27,1.84,4.05],lb,0.2);
-    P(LAMPSHADE,SLATE); L(0.02,1.84,4.05,0.52,1.84,4.05,1,77); flush(TEAL,0.9,1.1);
-    bulb(0.27,1.81,4.07,0.045);
+    /* TELOS's living logo, hanging where the lamp was */
+    if(!NET) NET=makeNet(MOB?140:180, MOB?32:40, 4113);
+    var lc=proj(LG.x,LG.y,LG.z);
+    if(lc){
+      var tt=RM?0:t, br=breathAt(t), S=F*LG.s/lc[2], kk=0.94+0.12*br, A=1-smooth(0.15,0.75,ex||0);
+      netStep(NET,tt);
+      /* on the out-breath it lets fine lines fall onto the part of the city already drawn */
+      var down=(0.1+0.3*(1-br))*A, NP=NET.p;
+      ctx.lineWidth=MOB?0.65:0.85;
+      for(i=0;i<NP.length;i+=3){
+        var si=Math.floor(hsh(i*3.17+0.5)*n); if(si>=full && !(ex>0)) continue;
+        var e=hsh(i*1.9)<0.5?0:2, tg=onSheet(DRAW[si*4+e],DRAW[si*4+e+1]), ts=proj(tg[0],tg[1],tg[2]); if(!ts) continue;
+        var pq=netXY(NP[i],lc[0],lc[1],S,kk), da=down*(NP[i].tier===0?1:(NP[i].tier===1?0.7:0.45));
+        var lg=ctx.createLinearGradient(pq[0],pq[1],ts[0],ts[1]), cc=TPAL[NP[i].ci].join(',');
+        lg.addColorStop(0,'rgba('+cc+','+da.toFixed(3)+')'); lg.addColorStop(1,'rgba(57,208,216,'+(da*0.55).toFixed(3)+')');
+        ctx.strokeStyle=lg; ctx.beginPath(); ctx.moveTo(pq[0],pq[1]); ctx.lineTo(ts[0],ts[1]); ctx.stroke();
+      }
+      /* and one steady line from its core to the pen */
+      if(tip && !ex){ var tq=proj(tip[0],tip[1]+0.005,tip[2]); if(tq){ ctx.lineWidth=MOB?0.8:1.1; ctx.strokeStyle='rgba(110,231,237,'+(0.32+0.2*(1-br)).toFixed(3)+')'; ctx.beginPath(); ctx.moveTo(lc[0],lc[1]); ctx.lineTo(tq[0],tq[1]); ctx.stroke(); } }
+      glowC(lc[0],lc[1],S*(0.5+0.18*br),(0.12+0.1*br)*A,'57,208,216');
+      netDraw(ctx,NET,tt,lc[0],lc[1],S,{k:kk, a:A, sm:1.45, mesh:1.7, conv:1.6, lw:Math.max(0.6,S/450), pulse:0.55+0.6*br});
+    }
     P([-0.13,0,3.3, 0.13,0,3.3, 0.16,0.3,3.3, -0.16,0.3,3.3],INK);
     segs(BASK); flush();
     for(var bb=0;bb<BALLS.length;bb++){ var B=BALLS[bb]; P(B,BG,1); L(B[0],B[1],B[2],B[12],B[13],B[14],2,bb*5+1); L(B[3],B[4],B[5],B[18],B[19],B[20],2,bb*5+2); flush(); }
     if(tip && !ex){ var a=proj(tip[0],tip[1]+0.005,tip[2]); if(a){ glowAt(a[0],a[1],F*0.22/a[2],0.9); ctx.fillStyle=TEALHI; ctx.beginPath(); ctx.arc(a[0],a[1],Math.max(2,F*0.012/a[2]),0,TAU); ctx.fill(); } }
   }
 };
+
+/* ---------- TELOS's small living mark: on its line, on Ask TELOS and on the help button ----------
+   One small network breathes off screen and is stamped into every mark that can be seen */
+var MNET=null, mkCv=null, mkG=null, fabDone=false;
+function markTick(t){
+  if(!fabDone){ var fab=document.getElementById('telos-chat-fab');
+    if(fab){ fabDone=true; fab.textContent=''; var fm=document.createElement('canvas'); fm.className='tmark fmark'; fm.setAttribute('aria-hidden','true'); fab.appendChild(fm);
+      var fq=document.createElement('span'); fq.className='fq'; fq.textContent='?'; fab.appendChild(fq); fab.setAttribute('aria-label','Ask TELOS a question'); } }
+  var els=document.querySelectorAll('canvas.tmark'), vis=[], q;
+  for(q=0;q<els.length;q++){ var el=els[q], sc=el.closest('.scene-copy'); if(sc && !sc.classList.contains('on')) continue; if(!el.offsetParent && !el.closest('#telos-chat-fab')) continue; vis.push(el); }
+  if(!vis.length) return;
+  var M=128, tt=RM?0:t, br=breathAt(t);
+  if(!MNET) MNET=makeNet(40,12,733);
+  if(!mkCv){ mkCv=document.createElement('canvas'); mkCv.width=mkCv.height=M; mkG=mkCv.getContext('2d'); }
+  netStep(MNET,tt);
+  mkG.clearRect(0,0,M,M);
+  netDraw(mkG,MNET,tt,M/2,M/2,M*1.1,{k:0.95+0.07*br, sm:4.2, lw:1.5, th:0.14, mesh:2.6, conv:4, glow:1.8, pulse:0.6+0.5*br});
+  for(q=0;q<vis.length;q++){ var cvm=vis[q], w=Math.round(cvm.clientWidth*DPR), h=Math.round(cvm.clientHeight*DPR); if(!w||!h) continue;
+    if(cvm.width!==w || cvm.height!==h){ cvm.width=w; cvm.height=h; }
+    var g2=cvm.getContext('2d'); g2.clearRect(0,0,w,h); g2.drawImage(mkCv,0,0,w,h); }
+}
 
 /* ---------- scene 4: the front door ---------- */
 var MS4=[], WIN4=[], KO4=[], KOD=[], RAIL4=[];
@@ -1613,7 +1744,7 @@ SC[GARDEN]={
 /* ---------- the walk ---------- */
 var N=5; /* the walk has five places; the garden is off it */
 /* each place has a ground, an ink and a light. The vault is RealWorld.fi's: gold, navy, warm */
-var GROUND=[[NIGHT,BLACK,'255,168,86','#ffd49a','#5d7fb8'],['#0b0805','#070503','255,196,110','#ffe3a8','#1f2d52'],['#0a0a14','#05050c','85,126,252','#d6e0ff','#5563d8'],['#05080b','#04070a','94,200,207','#c8f7fa','#3f8f96'],[NIGHT,BLACK,'255,176,98','#ffe2b5','#5d7fb8'],['#b8ccda','#1d2b1a','255,236,196','#fff6e2','#26432e']];
+var GROUND=[[NIGHT,BLACK,'255,168,86','#ffd49a','#5d7fb8'],['#0b0805','#070503','255,196,110','#ffe3a8','#1f2d52'],['#0a0a14','#05050c','85,126,252','#d6e0ff','#5563d8'],['#06080d','#0d1117','57,208,216','#c6f6f8','#55708f'],[NIGHT,BLACK,'255,176,98','#ffe2b5','#5d7fb8'],['#b8ccda','#1d2b1a','255,236,196','#fff6e2','#26432e']];
 function useScene(i){ var g=GROUND[i]; BG=g[0]; INK=g[1]; LIGHTC=g[2]; WHITE=g[3]; LINEC=g[4]; }
 function hexRGB(h){ return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]; }
 var headC=hexRGB(NIGHT), headTo=hexRGB(NIGHT);
@@ -1773,6 +1904,7 @@ function frame(ms){
   if(trans && lwOn) placeLW();
   plateTick(t);
   headBand();
+  markTick(t);
   if(GLR) GLR.post(t);
   requestAnimationFrame(frame);
 }
@@ -1863,7 +1995,7 @@ document.addEventListener('touchmove', function(e){ if(!(e.target.closest && e.t
 
 /* ---------- the lit city: three.js, loaded after first paint ----------
    Every place is solid geometry at night, lit only by its own lights: street lamps, the
-   open door, the vault lamp, TELOS's teal lamp, the garden lantern. Surfaces take the colour
+   open door, the vault lamp, TELOS's living logo, the garden lantern. Surfaces take the colour
    of the light that reaches them and fall to near-black where none does. Thousands of small
    soft points twinkle: dust in lamplight, far city lights, stars, teal motes, fireflies.
    A film pass then lifts the drawing's lights to HDR, blooms every light on six levels,
@@ -1927,7 +2059,7 @@ function initGL(T){
   var U={uDpr:{value:GDPR}, uHaze:{value:new T.Vector3(0.004,0.006,0.012)}, uFog:{value:new T.Vector2(30,90)}};
   /* albedo only: light carries all the colour. Stone and plaster are a neutral grey, the vault
      is gold, TELOS's workshop is slate, and four objects keep their own paint */
-  var PAL={ az:[0.42,0.41,0.40], au:[0.95,0.70,0.40], ws:[0.30,0.37,0.41],
+  var PAL={ az:[0.42,0.41,0.40], au:[0.95,0.70,0.40], ws:[0.29,0.32,0.37],
     v:[0.90,0.17,0.11], g:[0.10,0.30,0.16], c:[0.86,0.46,0.22] };
   var SCP={value:new T.Vector3().fromArray(PAL.az)}, ACC={v:{value:new T.Vector3().fromArray(PAL.v)}, g:{value:new T.Vector3().fromArray(PAL.g)}, c:{value:new T.Vector3().fromArray(PAL.c)}};
   /* the garden's own materials, one albedo each; 'w' lets each leaf, rose and lemon carry its colour */
@@ -1998,8 +2130,6 @@ function initGL(T){
   var bd=new T.Mesh(BOXG,mat(4)); bd.scale.set(3.0,0.07,1.676); bd.rotation.x=-0.3027; bd.position.set(-0.1,1.17,4.2); bd.castShadow=true; bd.receiveShadow=true; g.add(bd);
   box(g,-1.49,0,3.51,-1.41,0.95,3.59,4); box(g,1.21,0,3.51,1.29,0.95,3.59,4); box(g,-1.49,0,4.81,-1.41,1.4,4.89,4); box(g,1.21,0,4.81,1.29,1.4,4.89,4);
   box(g,-1.45,0.33,3.53,1.25,0.37,3.57,4); box(g,-1.45,0.33,4.83,1.25,0.37,4.87,4);
-  box(g,0.14,1.88,4.08,0.4,2.1,4.18,5,true);
-  box(g,0.98,1.45,4.55,1.04,2.05,4.65,5);
   cyl(g,0,3.3,0.15,0,0.3,3);
   box(g,-4.95,1.5,8.6,-0.5,2.85,8.95,3);
 
@@ -2142,7 +2272,7 @@ function initGL(T){
     var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(pos,3)); geo.setAttribute('aCol',new T.BufferAttribute(col,3)); geo.setAttribute('aP',new T.BufferAttribute(pa,4));
     var pt=new T.Points(geo,PMAT); pt.frustumCulled=false; pt.renderOrder=3; g.add(pt);
   }
-  var AMBC=[1.0,0.56,0.22], WRMC=[1.0,0.76,0.48], COOLC=[0.6,0.74,1.0], GLDC=[1.0,0.74,0.36], TLC=[0.37,0.78,0.81];
+  var AMBC=[1.0,0.56,0.22], WRMC=[1.0,0.76,0.48], COOLC=[0.6,0.74,1.0], GLDC=[1.0,0.74,0.36], TLC=[0.22,0.82,0.85], TBC=[0.35,0.65,1.0];
   var ASB=[0.27,0.65,0.99], ASP=[0.42,0.34,0.98], ASM=[0.33,0.49,0.99];
   function col(o,c,kk){ o.r=c[0]*kk; o.g=c[1]*kk; o.b=c[2]*kk; }
   function cone(o,cx,cy,cz,h,r0,r1,c,kk,s0){ var u=PR(), rad=(r0+u*r1)*Math.sqrt(PR()), a=PR()*TAU; o.x=cx+rad*Math.cos(a); o.y=cy-u*h; o.z=cz+rad*Math.sin(a);
@@ -2165,10 +2295,10 @@ function initGL(T){
     var flat=[]; for(var j2=0;j2<SKY2.length;j2++){ var s2=SKY2[j2], n2=Math.min(70,Math.floor(s2[1]*s2[2]/7)); for(var m=0;m<n2;m++) flat.push(s2); }
     cloud(G[2],flat.length,function(q,o){ var s3=flat[q]; o.x=s3[0]+0.5+PR()*(s3[1]-1); o.y=1+Math.floor(PR()*(s3[2]-2)/1.6)*1.6; o.z=107.8; col(o,PR()<0.5?ASB:ASP,0.25+0.8*PR()); o.s=0.22+0.12*PR(); o.v=0.2+0.6*PR(); }); })();
   stars(G[2],700,0,60,320);
-  /* the workshop: teal motes over the drawing, TELOS's lamp, the city through the window */
-  cloud(G[3],320,function(q,o){ var b2=onBoard(PR(),PR()), h=Math.pow(PR(),1.7)*1.4; o.x=b2[0]; o.y=b2[1]+0.04+h; o.z=b2[2]; col(o,TLC,(1.25-h*0.75)*(0.3+0.7*PR())); o.s=0.008+0.012*PR(); o.d=0.02+0.06*PR(); o.v=0.3+0.9*PR(); });
-  cloud(G[3],170,function(q,o){ cone(o,0.27,1.78,4.07,0.9,0.03,0.7,TLC,1.2,0.008); });
-  cloud(G[3],1100,function(q,o){ o.x=-30-PR()*230; o.z=-80+PR()*200; o.y=0.3+Math.pow(PR(),2.2)*28; col(o,PR()<0.6?AMBC:COOLC,0.3+0.9*PR()); o.s=0.2+0.2*PR(); o.v=0.3+1.1*PR(); });
+  /* the workshop: teal and blue motes over the drawing, a fall of them under TELOS's logo, the city through the window */
+  cloud(G[3],320,function(q,o){ var b2=onBoard(PR(),PR()), h=Math.pow(PR(),1.7)*1.4; o.x=b2[0]; o.y=b2[1]+0.04+h; o.z=b2[2]; col(o,PR()<0.62?TLC:TBC,(1.25-h*0.75)*(0.3+0.7*PR())); o.s=0.008+0.012*PR(); o.d=0.02+0.06*PR(); o.v=0.3+0.9*PR(); });
+  cloud(G[3],170,function(q,o){ cone(o,LG.x,LG.y-0.12,LG.z,0.55,0.05,0.62,PR()<0.6?TLC:TBC,1.1,0.008); });
+  cloud(G[3],1100,function(q,o){ o.x=-30-PR()*230; o.z=-80+PR()*200; o.y=0.3+Math.pow(PR(),2.2)*28; col(o,PR()<0.25?AMBC:COOLC,0.3+0.9*PR()); o.s=0.2+0.2*PR(); o.v=0.3+1.1*PR(); });
   stars(G[3],300,-60,20,260);
   /* the door: dust in the door's light, in the hall, and under the lantern */
   cloud(G[4],440,function(q,o){ var dz=Math.pow(PR(),1.4)*4.4, w=1.1+dz*0.45; o.x=(PR()-0.5)*2*w; o.z=8-dz; o.y=0.37+PR()*3.3*(1-dz/9); col(o,WRMC,1.4*Math.exp(-dz/2.1)*(0.3+0.7*PR())); o.s=0.012+0.014*PR(); o.d=0.03+0.09*PR(); o.v=0.15+0.4*PR(); });
@@ -2194,7 +2324,7 @@ function initGL(T){
   var spot=new T.SpotLight(0xffffff,0,30,0.9,0.7,2); spot.castShadow=true; spot.shadow.mapSize.set(SM,SM); spot.shadow.radius=4; spot.shadow.bias=-0.0006; spot.shadow.normalBias=0.03; scene.add(spot); scene.add(spot.target);
   var dir=new T.DirectionalLight(0x6d8fcf,0); dir.castShadow=true; dir.shadow.mapSize.set(SM,SM); dir.shadow.radius=5; dir.shadow.bias=-0.0006; dir.shadow.normalBias=0.04; scene.add(dir); scene.add(dir.target);
   var pts=[]; for(i=0;i<4;i++){ var pl=new T.PointLight(0xffffff,0,14,1.6); scene.add(pl); pts.push(pl); }
-  var CAMB=new T.Color(0xffa055), CDOOR=new T.Color(0xffb878), CGOLD=new T.Color(0xffbc66), CTEAL=new T.Color(0x5ec8cf), CWARM=new T.Color(0xffc68a), CMOON=new T.Color(0x6d8fcf);
+  var CAMB=new T.Color(0xffa055), CDOOR=new T.Color(0xffb878), CGOLD=new T.Color(0xffbc66), CTEAL=new T.Color(0x39d0d8), CTBLUE=new T.Color(0x58a6ff), CSLATE=new T.Color(0x8ea4c2), CWARM=new T.Color(0xffc68a), CMOON=new T.Color(0x6d8fcf);
   var CASB=new T.Color(0x45a6fd), CASP=new T.Color(0x6656fb);
   function sp(x,y,z,tx,ty,tz,I,dist,ang,pen,c){ spot.color.copy(c); spot.position.set(-x,y,z); spot.target.position.set(-tx,ty,tz); spot.intensity=I; spot.distance=dist; spot.angle=ang; spot.penumbra=pen; spot.shadow.camera.far=dist; spot.target.updateMatrixWorld(); }
   function dl(x,y,z,tx,ty,tz,I,ext){ dir.position.set(-x,y,z); dir.target.position.set(-tx,ty,tz); dir.intensity=I; var c=dir.shadow.camera; c.left=-ext; c.right=ext; c.top=ext; c.bottom=-ext; c.near=0.5; c.far=400; c.updateProjectionMatrix(); dir.target.updateMatrixWorld(); }
@@ -2202,7 +2332,7 @@ function initGL(T){
   var FOGS=[[34,110],[30,60],[70,230],[30,60],[30,80],[16,120]];
   /* the afternoon sun over the garden: low on the left, a little behind you */
   var GSUN={x:-34, y:22, z:-24, i:4.8, hemi:0.62};
-  var EXP=[1.5,1.25,1.5,1.5,1.35,1.12], GLOW=[[0.035,0.02,0.01],[0,0,0],[0.012,0.014,0.055],[0.03,0.022,0.015],[0.02,0.014,0.008],[0,0,0]];
+  var EXP=[1.5,1.25,1.5,1.5,1.35,1.12], GLOW=[[0.035,0.02,0.01],[0,0,0],[0.012,0.014,0.055],[0.01,0.014,0.03],[0.02,0.014,0.008],[0,0,0]];
   var ALB=[PAL.az,PAL.au,PAL.az,PAL.ws,PAL.az,PAL.az];
   function rig(s,t,ex){
     hemi.color.setHex(0x2c3c60); hemi.groundColor.setHex(0x0b0908); dir.color.copy(CMOON); SKYD.value=0;
@@ -2212,8 +2342,8 @@ function initGL(T){
       pt(0,-2.5,2.4,11.2,1.7,9,CGOLD); pt(1,3.9,2.5,11.4,1.9,7,CGOLD); pt(2,-4,2.6,3,0.6,8,CGOLD); pt(3,0,0,-50,0,1); }
     else if(s===2){ hemi.intensity=0.14; hemi.color.setHex(0x26306a); sp(0,60,-60, 0,0,50, 0,10,0.5,0.5,CAMB); dl(-90,70,-120, 0,0,55, 0.1,110); dir.color.copy(CASP);
       for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,24,q%2?CASP:CASB); } }
-    else if(s===3){ hemi.intensity=0.09; var bc=onBoard(0.6,0.55); sp(0.27,1.8,4.07, bc[0],bc[1],bc[2], 9,7,0.95,0.7,CTEAL); dl(-16,7.5,1.2, 0,0,4.6, 0.22,9);
-      pt(0,-4.4,2.5,3.0,0.8,3,CTEAL); pt(1,0,3.3,6.5,1.2,9,CTEAL); pt(2,-1,0.3,1.0,0,1); pt(3,0,0,-50,0,1); }
+    else if(s===3){ hemi.intensity=0.09; hemi.color.setHex(0x2a3446); var bc=onBoard(0.6,0.55), lb=0.85+0.3*breathAt(t); sp(LG.x,LG.y,LG.z, bc[0],bc[1],bc[2], 8*lb,7,0.66,0.6,CTEAL); dl(-16,7.5,1.2, 0,0,4.6, 0.22,9);
+      pt(0,-4.4,2.5,3.0,0.8,3,CTBLUE); pt(1,0,3.3,6.5,1.0,9,CTBLUE); pt(2,LG.x,LG.y+0.15,LG.z,1.1*lb,4.5,CSLATE); pt(3,0,0,-50,0,1); }
     else if(s===5){ SKYD.value=1; hemi.intensity=GSUN.hemi; hemi.color.setHex(0xb4d0ee); hemi.groundColor.setHex(0x56603a); dir.color.setHex(0xffe6c2);
       sp(0,30,0, 0,0,8, 0,10,0.5,0.5,CWARM); dl(GSUN.x,GSUN.y,GSUN.z, 0,0,6, GSUN.i,17);
       pt(0,0,0,-50,0,1); pt(1,0,0,-50,0,1); pt(2,0,0,-50,0,1); pt(3,0,0,-50,0,1); }
@@ -2420,12 +2550,12 @@ function initGL(T){
     ' gl_FragColor=vec4(c,1.0); }',
     {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)},
      uGA:{value:new T.Vector4()}, uGB:{value:new T.Vector4()}, uHA:{value:new T.Vector4()}, uHB:{value:new T.Vector4()}, uTA:{value:new T.Vector3(1,0.5,0.17)}, uTB:{value:new T.Vector3(1,0.5,0.17)}, tO:{value:null}, uOn:{value:0}, uOE:{value:1.0}, uOT:{value:new T.Vector3(1,0.84,0.64)}});
-  var TINT=[[1,0.5,0.17],[0.92,0.6,0.2],[0.33,0.49,0.99],[0.347,0.723,0.753],[1,0.5,0.17],[1,0.86,0.62]];
+  var TINT=[[1,0.5,0.17],[0.92,0.6,0.2],[0.33,0.49,0.99],[0.224,0.816,0.847],[1,0.5,0.17],[1,0.86,0.62]];
   /* each place grades its own light. The night places roll every highlight under a low
      ceiling into their own colour; the Windows keep blue and purple apart; Laura's garden is
      day, so it keeps its whites and greens and only warms a little. Across a cut the opening
      takes the inner place's grade and the frame around it keeps the outer one. */
-  var CAPS=[0.55,0.55,0.62,0.55,0.55,0.97], KNEE=[0.3,0.3,0.3,0.3,0.3,0.55], RMIX=[0.95,0.95,0.42,0.95,0.95,0.08];
+  var CAPS=[0.55,0.55,0.62,0.6,0.55,0.97], KNEE=[0.3,0.3,0.3,0.3,0.3,0.55], RMIX=[0.95,0.95,0.42,0.3,0.95,0.08];
   var BOOSTF=[5,5,5,5,5,0], BOOSTB=[0.6,0.6,0.6,0.6,0.6,0], THR=[0.8,0.8,0.8,0.8,0.8,1.15], VIGS=[1,1,1,1,1,0.38], FRS=[0.006,0.006,0.006,0.006,0.006,0.0012], GRS=[0.045,0.045,0.045,0.045,0.045,0.028];
   var gA=0, gB=0, gR=null;
   function gsize(){

@@ -911,3 +911,6 @@ Andre's night walk unchanged, plus the vault's two objects as real 3D product re
 
 ## gen 281 (weekly, 2026-12-02)
 Andre's night walk unchanged; Laura's garden gets an iron arch over her bench covered in roses (crimson up the left, soft pink up the right, white over the top) inside a ring of magenta and violet bougainvillea, with bougainvillea on a pergola each side and roses in every bed.
+
+## gen 282 (weekly, 2026-12-02)
+Andre's night walk unchanged, plus TELOS in its own brand: in a cool slate Workshop its living logo hangs where the lamp was and breathes slowly, letting fine lines fall onto the teal-and-blue city it draws, while agent windows glow in the logo's colours; its line, Ask TELOS and the help button carr
