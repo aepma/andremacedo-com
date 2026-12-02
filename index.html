@@ -1498,7 +1498,7 @@ var CYPP=[[0,0],[0.35,0.04],[0.6,0.2],[0.66,0.36],[0.58,0.56],[0.4,0.76],[0.18,0
 var GHOUSE=[{x0:1.2,x1:12.5,z:21,h:8.4,c:[0.92,0.76,0.52]},{x0:-15,x1:-6.5,z:24,h:6.6,c:[0.9,0.66,0.56]}];
 /* albedo, linear, shared by the lit city and the painted fallback */
 var GC={pot:[0.6,0.31,0.19], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
-  leaf:[0.12,0.3,0.08], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04]};
+  leaf:[0.12,0.3,0.08], leafIn:[0.03,0.085,0.022], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04]};
 function sRGB(c,k){ k=k||1; return 'rgb('+c.map(function(v){ return Math.round(255*Math.pow(clamp(v*k),1/2.2)); }).join(',')+')'; }
 /* leaf clumps (x,y,z, sx,sy,sz, r,g,b, kind: 0 or 1 a round clump, 2 a rose or bougainvillea leaf),
    blooms (x,y,z, size, r,g,b, kind: 1 an open rose, 0.7 a bougainvillea bract, above 1 a lemon and its length),
@@ -1622,12 +1622,17 @@ function archAt(d){ var A=GARCH; if(d<A.hs) return [-A.r,d,-1,0,Math.PI]; d-=A.h
   for(i=0;i<N(170);i++){ var fp=pick(r()<0.45?RZ.crim:(r()<0.6?RZ.soft:RZ.white)); GPET.push((r()-0.5)*3.2, 8.2+r()*1.4, r()*TAU, 0.028+r()*0.016, fp[0],fp[1],fp[2]); }
   for(sd=-1; sd<=1; sd+=2) for(i=0;i<N(110);i++){ var fb=pick(sd<0?BZ.mag:BZ.vio); GPET.push(sd*(2.6+r()*4.8), 8.35+r()*0.75, r()*TAU, 0.026+r()*0.014, fb[0],fb[1],fb[2]); }
 
-  /* the lemon trees: clipped round crowns of small glossy leaves, hung with lemons */
-  for(p=0;p<GPOTS.length;p++){ var px=GPOTS[p][0], pz=GPOTS[p][1];
-    for(i=0;i<N(230);i++){ var th=r()*TAU, ph=Math.acos(1-2*r()), rad=POT.cr*(0.84+r()*0.18), dx=Math.sin(ph)*Math.cos(th), dy=Math.cos(ph)*0.92, dz=Math.sin(ph)*Math.sin(th), ls=0.075+r()*0.045;
-      leaf(px+dx*rad, POT.cy+dy*rad, pz+dz*rad, ls, ls*0.36, ls*0.62, pick(LL), 1); }
-    for(i=0;i<N(34);i++){ var t2=r()*TAU, yy=-0.8+r()*1.35, rr=Math.sqrt(1-yy*yy);
-      bloom(px+Math.cos(t2)*rr*POT.cr*0.98, POT.cy+yy*POT.cr*0.92, pz+Math.sin(t2)*rr*POT.cr*0.98, 0.043+r()*0.008, pick(LEM), 1.38); } }
+  /* the lemon trees: clipped crowns, round but never perfect, of pointed glossy leaves laid over one
+     another in small sprays, a few fresh pale ones at the tips; hung with lemons, mostly ripe, a few
+     still green, more of them in the lower half where the fruit weighs the twigs down */
+  var LLN=[[0.1,0.27,0.05],[0.12,0.29,0.055]], LEMG=[[0.42,0.6,0.1],[0.55,0.68,0.12]];
+  for(p=0;p<GPOTS.length;p++){ var px=GPOTS[p][0], pz=GPOTS[p][1], b1=r()*TAU, b2=r()*TAU;
+    var crad=function(dx,dy,dz){ return POT.cr*(0.94+0.045*Math.sin(dx*3.1+b1)*Math.cos(dz*2.7+b2)+0.03*Math.sin(dy*4.3+b2)); };
+    for(i=0;i<N(290);i++){ var th=r()*TAU, ph=Math.acos(1-2*r()), dx=Math.sin(ph)*Math.cos(th), dy=Math.cos(ph)*0.92, dz=Math.sin(ph)*Math.sin(th), cr0=crad(dx,dy,dz), nl=3+Math.floor(r()*4);
+      for(k=0;k<nl;k++){ var rad=cr0*(0.9+r()*0.11), ls=0.1+r()*0.042, jx=(r()-0.5)*0.11, jy=(r()-0.5)*0.11, jz=(r()-0.5)*0.11;
+        leaf(px+dx*rad+jx, POT.cy+dy*rad+jy, pz+dz*rad+jz, ls*0.42, ls*0.42, ls*0.42, rad>cr0*0.98&&r()<0.3?pick(LLN):pick(LL), 3); } }
+    for(i=0;i<N(40);i++){ var t2=r()*TAU, yy=-0.85+Math.pow(r(),0.85)*1.4, rr=Math.sqrt(1-yy*yy), lr=crad(Math.cos(t2)*rr,yy,Math.sin(t2)*rr)*(0.99+r()*0.05);
+      bloom(px+Math.cos(t2)*rr*lr, POT.cy+yy*lr*0.92, pz+Math.sin(t2)*rr*lr, 0.044+r()*0.008, r()<0.12?pick(LEMG):pick(LEM), 1.32); } }
 })();
 var GS=(function(){
   var o=mk(), x;
@@ -2096,9 +2101,11 @@ function initGL(T){
   /* o: a thin double-sided surface (leaf, petal, bract) shaded by its own colour attribute, letting
      o.tr of its colour through, so it keeps its colour in the shade and glows a little against the sun */
   function mat(k,a,o){
-    a=a||''; var key=k+a+(o?'~'+o.tr:'');
+    a=a||''; var key=k+a+(o?'~'+o.tr+'~'+(o.sh||0):'');
     if(mats[key]) return mats[key];
-    var m=new T.MeshLambertMaterial(o?{color:0xffffff, side:T.DoubleSide, vertexColors:true}:{color:0xffffff}), alb=a?ACC[a]:SCP;
+    /* o.sh: a glossy surface (a citrus leaf, a lemon's peel) that catches the sun in small highlights */
+    var m=o&&o.sh?new T.MeshPhongMaterial({color:0xffffff, side:T.DoubleSide, vertexColors:true, shininess:o.sh, specular:new T.Color(o.sp,o.sp*0.98,o.sp*0.9)})
+      :new T.MeshLambertMaterial(o?{color:0xffffff, side:T.DoubleSide, vertexColors:true}:{color:0xffffff}), alb=a?ACC[a]:SCP;
     var main=o?GLSL_MAIN.replace('vec3 col=outgoingLight*uAlb*alb;','vec3 col=(outgoingLight+diffuseColor.rgb*'+o.tr.toFixed(3)+')*uAlb*alb;'):GLSL_MAIN;
     m.onBeforeCompile=function(s){
       s.uniforms.uDpr=U.uDpr; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog; s.uniforms.uAlb=alb;
@@ -2404,11 +2411,7 @@ function initGL(T){
     function size(w,h){ var rw=Math.max(2,Math.round(w*RRS)), rh=Math.max(2,Math.round(h*RRS)); rtR.setSize(rw,rh); rU.uRT.value.set(1.2/rw,1.2/rh); }
     function set(t,on){ var a8=vaultState(t).ang; leaf.rotation.y=a8; drw.position.z=13.99-0.42*clamp(a8/1.9); DR.visible=on; }
     /* where the door stands on screen, from the drawing's own projection */
-    var BBX=[[1.62,0.0,10.2],[6.12,4.32,14.95]];
-    function sbox(){ var b=null; for(var k=0;k<8;k++){ var p=proj(BBX[k&1][0],BBX[(k>>1)&1][1],BBX[(k>>2)&1][2]); if(!p) return [0,0,W,H];
-      b=b?[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])]:[p[0],p[1],p[0],p[1]]; }
-      return [b[0]-8,b[1]-8,b[2]+8,b[3]+8]; }
-    return {scene:DS, set:set, box:sbox, reflect:reflect, size:size};
+    return {scene:DS, set:set, reflect:reflect, size:size};
   }
   var G=[], i, k;
   /* the drawing's world has +x to the right while looking down +z: mirror it once here, so the camera stays a true rotation */
@@ -2487,7 +2490,7 @@ function initGL(T){
     mesh(POTG,0,'pot',px,POT.h/2,pz,1,1,1); var rim=mesh(RIMG,0,'pot',px,POT.h,pz,1,1,1); rim.rotation.x=Math.PI/2;
     var bnd=mesh(BANDG,0,'pot',px,POT.h-0.16,pz,POT.rt-0.035,POT.rt-0.035,1); bnd.rotation.x=Math.PI/2;
     mesh(CYLG,9,'soil',px,POT.h-0.02,pz,POT.rt-0.03,0.02,POT.rt-0.03,false);
-    mesh(CYLG,4,'wood',px,(POT.h+POT.ty)/2,pz,0.045,POT.ty-POT.h,0.045); mesh(SPHG,8,'leaf',px,POT.cy,pz,POT.cr*0.9,POT.cr*0.86,POT.cr*0.9); }
+    mesh(CYLG,4,'wood',px,(POT.h+POT.ty)/2,pz,0.045,POT.ty-POT.h,0.045); mesh(SPHG,8,'leafIn',px,POT.cy,pz,POT.cr*0.84,POT.cr*0.8,POT.cr*0.84); }
   /* cypresses and houses beyond the wall */
   var cp=[]; for(i=0;i<CYPP.length;i++) cp.push(new T.Vector2(Math.max(0.001,CYPP[i][0]),CYPP[i][1]));
   var CYPG=new T.LatheGeometry(cp,14);
@@ -2546,7 +2549,7 @@ function initGL(T){
   /* leaves, roses, bracts and lemons, each an instance with its own colour */
   var dmy=new T.Object3D(), cc=new T.Color(), YV=new T.Vector3(0,1,0), FV=new T.Vector3(), TQ=new T.Quaternion();
   var nL=GLEAF.length/10, nB=GBLOOM.length/8, LI=[], RL=[], RB=[], RF=[], BB=[], MB=[];
-  for(i=0;i<nL;i++) (GLEAF[i*10+9]===2?RL:LI).push(i);
+  var CL=[]; for(i=0;i<nL;i++){ var lk=GLEAF[i*10+9]; (lk===2?RL:(lk===3?CL:LI)).push(i); }
   for(i=0;i<nB;i++){ var be=GBLOOM[i*8+7]; (be>1.2?MB:(be<0.9?BB:(be<0.97?RF:RB))).push(i); }
   function inst(geo,m,list,set,cast){ if(!list.length) return; var im=new T.InstancedMesh(geo,m,list.length);
     for(var q=0;q<list.length;q++){ set(list[q],q); dmy.updateMatrix(); im.setMatrixAt(q,dmy.matrix); im.setColorAt(q,cc); }
@@ -2557,11 +2560,41 @@ function initGL(T){
     if(GLEAF[o10+9]) dmy.rotation.set(hsh(j)*0.8,hsh(j+0.5)*6.28,hsh(j+0.3)*0.8); else dmy.rotation.set(0,0,hsh(j+0.3)*3.14); cc.setRGB(GLEAF[o10+6],GLEAF[o10+7],GLEAF[o10+8]); });
   inst(leafGeo(),mat(8,'w',{tr:0.05}),RL,function(j){ var o10=j*10; dmy.position.set(GLEAF[o10],GLEAF[o10+1],GLEAF[o10+2]); dmy.scale.setScalar(GLEAF[o10+3]);
     dmy.rotation.set((hsh(j)-0.5)*2.0, Math.PI+(hsh(j+0.5)-0.5)*2.4, hsh(j+0.3)*TAU); cc.setRGB(GLEAF[o10+6],GLEAF[o10+7],GLEAF[o10+8]); });
+  /* a lemon leaf: a pointed oval blade, widest a third of the way up, keeled along a pale midrib and
+     curling back at the tip, on a short stalk; about one unit long, lying in the xy plane, facing +z */
+  function citrusLeafGeo(){
+    var P=[], Cl=[], I=[], n=7, q;
+    for(q=0;q<=n;q++){ var t=q/n, y=0.08+0.92*t, w=0.215*Math.pow(Math.sin(Math.PI*Math.pow(t,0.75)),0.85), z=0.06*t-0.17*t*t, f=0.3*w, sh=0.92+0.1*t;
+      P.push(-w,y,z+f, 0,y,z, w,y,z+f); Cl.push(0.78*sh,0.78*sh,0.78*sh, 1.08,1.14,1.0, 0.78*sh,0.78*sh,0.78*sh); }
+    for(q=0;q<n;q++){ var a0=q*3; I.push(a0,a0+1,a0+3, a0+1,a0+4,a0+3, a0+1,a0+2,a0+4, a0+2,a0+5,a0+4); }
+    var b=P.length/3; P.push(-0.014,0,0, 0.014,0,0, -0.012,0.085,0, 0.012,0.085,0); Cl.push(0.9,0.9,0.8, 0.9,0.9,0.8, 0.9,0.9,0.8, 0.9,0.9,0.8); I.push(b,b+1,b+3, b,b+3,b+2);
+    var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(P,3)); geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.setIndex(I); geo.computeVertexNormals(); return geo;
+  }
+  /* a lemon: an oval a half again as long as it is wide, drawn to a small point at the blossom end and
+     a little shoulder at the stalk, where a green star of calyx holds it; the stalk end is +y */
+  function lemonGeo(){
+    var pts=[], q, ns=16;
+    for(q=0;q<=ns;q++){ var ph=q/ns*Math.PI, c=Math.cos(ph), e=Math.pow(Math.abs(c),10)*(c>0?0.2:0.1);
+      pts.push(new T.Vector2(Math.max(0.0005,0.78*Math.sin(ph)*(1-0.06*Math.max(0,-c))), -c*(1+e))); }
+    var geo=new T.LatheGeometry(pts,14), ps=geo.attributes.position, Cl=[];
+    for(q=0;q<ps.count;q++){ var yv=ps.getY(q), gk=Math.max(0,Math.min(1,(yv-0.86)/0.2)), tk=Math.max(0,Math.min(1,(-yv-1.0)/0.2));
+      Cl.push(1-0.64*gk-0.1*tk, 1-0.36*gk-0.02*tk, 1); }
+    geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.computeVertexNormals(); return geo;
+  }
+  var CM4=new T.Matrix4(), CN=new T.Vector3(), CT=new T.Vector3(), CX=new T.Vector3();
+  inst(citrusLeafGeo(),mat(0,'w',{tr:0.06, sh:64, sp:0.07}),CL,function(j){ var o10=j*10, x=GLEAF[o10], y=GLEAF[o10+1], z=GLEAF[o10+2], q, bp=0, bd=1e9;
+    for(q=0;q<GPOTS.length;q++){ var dd=(x-GPOTS[q][0])*(x-GPOTS[q][0])+(z-GPOTS[q][1])*(z-GPOTS[q][1]); if(dd<bd){ bd=dd; bp=q; } }
+    /* each leaf faces out of the crown and a little up toward the sky, its tip turned any way along the surface */
+    CN.set(x-GPOTS[bp][0], y-POT.cy, z-GPOTS[bp][1]).normalize(); CN.y+=0.5; CN.x+=(hsh(j+0.13)-0.5)*0.9; CN.y+=(hsh(j+0.29)-0.5)*0.7; CN.z+=(hsh(j+0.41)-0.5)*0.9; CN.normalize();
+    CT.set(hsh(j+0.57)-0.5, hsh(j+0.71)-0.5-0.25, hsh(j+0.83)-0.5); CT.addScaledVector(CN,-CT.dot(CN)); if(CT.lengthSq()<1e-6) CT.set(1,0,0).addScaledVector(CN,-CN.x); CT.normalize();
+    CX.crossVectors(CT,CN); CM4.makeBasis(CX,CT,CN); dmy.quaternion.setFromRotationMatrix(CM4);
+    dmy.position.set(x,y,z); dmy.scale.setScalar(GLEAF[o10+3]/0.42); cc.setRGB(GLEAF[o10+6],GLEAF[o10+7],GLEAF[o10+8]); });
   var RMAT=mat(0,'w',{tr:0.13}); function rset(j){ var o8=j*8, bs=GBLOOM[o8+3]; face(o8,j); dmy.scale.set(bs,bs*0.9,bs); }
   inst(roseGeo(false),RMAT,RB,rset); inst(roseGeo(true),RMAT,RF,rset);
   inst(bractGeo(),mat(0,'w',{tr:0.2}),BB,function(j){ var o8=j*8, bs=GBLOOM[o8+3]; face(o8,j); dmy.scale.setScalar(bs); });
-  inst(new T.SphereGeometry(1,7,5),mat(0,'w'),MB,function(j){ var o8=j*8, bs=GBLOOM[o8+3]; dmy.position.set(GBLOOM[o8],GBLOOM[o8+1],GBLOOM[o8+2]); dmy.scale.set(bs,bs,bs*GBLOOM[o8+7]);
-    dmy.rotation.set(hsh(j+0.11)*1.2,hsh(j+0.7)*6.28,0); cc.setRGB(GBLOOM[o8+4],GBLOOM[o8+5],GBLOOM[o8+6]); });
+  /* the lemons hang from their stalks, each leaning its own way */
+  inst(lemonGeo(),mat(0,'w',{tr:0.02, sh:26, sp:0.14}),MB,function(j){ var o8=j*8, bs=GBLOOM[o8+3]; dmy.position.set(GBLOOM[o8],GBLOOM[o8+1],GBLOOM[o8+2]); dmy.scale.set(bs,bs*GBLOOM[o8+7]/1.32,bs);
+    dmy.rotation.set((hsh(j+0.11)-0.5)*1.1,hsh(j+0.7)*6.28,(hsh(j+0.37)-0.5)*1.1); cc.setRGB(GBLOOM[o8+4],GBLOOM[o8+5],GBLOOM[o8+6]); });
   var PL=[]; for(i=0;i<GPET.length/7;i++) PL.push(i);
   inst(petalGeo(),mat(0,'w',{tr:0.06}),PL,function(j){ var o7=j*7; dmy.position.set(GPET[o7],0.008+hsh(j)*0.004,GPET[o7+1]); dmy.rotation.set((hsh(j+0.2)-0.5)*0.3,GPET[o7+2],(hsh(j+0.9)-0.5)*0.3); dmy.scale.setScalar(GPET[o7+3]);
     cc.setRGB(GPET[o7+4],GPET[o7+5],GPET[o7+6]); },false);
@@ -2816,22 +2849,13 @@ function initGL(T){
       sync(LW,PW,gw0.visible); sync(LN,PN,gn0.visible);
       return gw0.visible||gn0.visible;
     }
-    /* where on screen the two objects are, with a margin, from the drawing's own projection */
-    function box(t){
-      var vs=vaultState(t), b=null;
-      function add(p3,r){ var c3=proj(p3[0],p3[1],p3[2]); if(!c3){ b=[0,0,W,H]; return; } var rr=F*r/c3[2]+10;
-        var q=[c3[0]-rr,c3[1]-rr,c3[0]+rr,c3[1]+rr]; b=b?[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]:q; }
-      if(vs.wv) add(vs.wp,0.78*WRAD*2*vs.ws);
-      if(vs.nv) add(vs.np,(Math.hypot(NHX,NHY)+0.06)*vs.ns);
-      return b;
-    }
-    return {scene:oS, set:set, box:box};
+    return {scene:oS, set:set};
   })();
 
   /* the film: render targets, the drawing as a texture, six bloom levels */
   var rtS=new T.WebGLRenderTarget(1,1,{type:RTT, samples:MOB?0:4}), LV=5, rtD=[], rtU=[];
   /* the vault's objects get their own layer, sharp at the screen's full density */
-  var ODPR=Math.min(2,Math.max(GDPR,window.devicePixelRatio||1)), rtO=new T.WebGLRenderTarget(1,1,{type:RTT, samples:MOB?2:4}), oHas=false, oBox=null;
+  var ODPR=Math.min(2,Math.max(GDPR,window.devicePixelRatio||1)), rtO=new T.WebGLRenderTarget(1,1,{type:RTT, samples:MOB?2:4}), oHas=false;
   for(i=0;i<LV;i++){ rtD.push(new T.WebGLRenderTarget(1,1,{type:RTT, depthBuffer:false})); rtU.push(new T.WebGLRenderTarget(1,1,{type:RTT, depthBuffer:false})); }
   var tex2=new T.CanvasTexture(cv); tex2.minFilter=T.LinearFilter; tex2.magFilter=T.LinearFilter; tex2.generateMipmaps=false;
   var qS=new T.Scene(), qC=new T.OrthographicCamera(-1,1,1,-1,0,1), quad=new T.Mesh(new T.PlaneGeometry(2,2)); quad.frustumCulled=false; qS.add(quad);
@@ -2913,21 +2937,16 @@ function initGL(T){
     R.render(scene,cam);
     rtS.scissorTest=false;
     if(vOn || oHas){
-      /* only the part of the screen the objects cover, now or last frame, is cleared and drawn */
-      var bb=vOn?VO.box(t):null, ub, ox0, oy0, ox1, oy1, db=(s===1)?VD.box():null;
-      if(db) bb=bb?[Math.min(bb[0],db[0]),Math.min(bb[1],db[1]),Math.max(bb[2],db[2]),Math.max(bb[3],db[3])]:db;
-      ub=bb;
-      if(oBox) ub=bb?[Math.min(bb[0],oBox[0]),Math.min(bb[1],oBox[1]),Math.max(bb[2],oBox[2]),Math.max(bb[3],oBox[3])]:oBox;
-      if(!ub) ub=[0,0,W,H];
-      ox0=Math.max(0,Math.floor(ub[0])); oy0=Math.max(0,Math.floor(ub[1])); ox1=Math.min(W,Math.ceil(ub[2])); oy1=Math.min(H,Math.ceil(ub[3]));
-      if(rect){ ox0=Math.max(ox0,Math.floor(rect[0])); oy0=Math.max(oy0,Math.floor(rect[1])); ox1=Math.min(ox1,Math.ceil(rect[2])); oy1=Math.min(oy1,Math.ceil(rect[3])); }
-      if(ox1>ox0 && oy1>oy0){
-        rtO.scissor.set(ox0*ODPR,(H-oy1)*ODPR,(ox1-ox0)*ODPR,(oy1-oy0)*ODPR); rtO.scissorTest=true;
-        R.setClearColor(0x000000,0); R.setRenderTarget(rtO);
-        if(vOn){ R.render(VD.scene,cam); R.autoClear=false; R.render(VO.scene,cam); R.autoClear=true; } else R.clear();
-        R.setClearColor(0x06070a,1); rtO.scissorTest=false;
-      }
-      if(!rect){ oHas=vOn; oBox=bb; } else if(vOn){ oHas=true; oBox=oBox&&bb?[Math.min(bb[0],oBox[0]),Math.min(bb[1],oBox[1]),Math.max(bb[2],oBox[2]),Math.max(bb[3],oBox[3])]:(bb||oBox); }
+      /* the objects' layer is wiped whole every frame. It used to wipe only the box the objects covered
+         now or last frame, and when the note moved faster than that box followed (as the walk swings in),
+         a cut-off copy of it was left behind. During a crossing only the incoming window is wiped and
+         drawn, so the place being left keeps its own objects */
+      if(rect){ var ox0=Math.max(0,Math.floor(rect[0])), oy0=Math.max(0,Math.floor(rect[1])), ox1=Math.min(W,Math.ceil(rect[2])), oy1=Math.min(H,Math.ceil(rect[3]));
+        rtO.scissor.set(ox0*ODPR,(H-oy1)*ODPR,Math.max(0,ox1-ox0)*ODPR,Math.max(0,oy1-oy0)*ODPR); rtO.scissorTest=true; }
+      R.setClearColor(0x000000,0); R.setRenderTarget(rtO);
+      if(vOn){ R.render(VD.scene,cam); R.autoClear=false; R.render(VO.scene,cam); R.autoClear=true; } else R.clear();
+      R.setClearColor(0x06070a,1); rtO.scissorTest=false;
+      if(!rect) oHas=vOn; else if(vOn) oHas=true;
     }
     R.setRenderTarget(null);
   }
