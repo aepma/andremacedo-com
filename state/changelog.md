@@ -917,3 +917,6 @@ Andre's night walk unchanged, plus TELOS in its own brand: in a cool slate Works
 
 ## gen 283 (weekly, 2026-12-02)
 Andre's night walk unchanged; the Vault in full detail with the round door in blued steel: a deep glossy blue door standing open with bright machined bolts and every engraving cut through to bright steel, numbered brushed boxes with an open drawer, a veined stone pedestal, a mirror-polished floor an
+
+## gen 284 (weekly, 2026-12-02)
+Andre's night walk unchanged; the Windows towers become brick apartment buildings with stone trim, balconies and fire escapes, a room behind every window, and the 12 lit blue and purple with someone at a screen.

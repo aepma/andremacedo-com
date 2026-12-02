@@ -346,6 +346,8 @@ function inkA(){ return LINEA*(1-GLMIX*(1-INKGL)); }
 var PTX=0, PTY=0, PSX=0, PSY=0, C0=null;
 /* where a cut zooms from, and how hard */
 var ZC=[0.5,0.5], ZOOM=0;
+/* the opening the vault is seen through while walking in: its objects show only inside it */
+var OQ=null;
 var TAU=Math.PI*2;
 function clamp(x,a,b){ if(a===undefined){a=0;b=1;} return x<a?a:(x>b?b:x); }
 function ease(x){ x=clamp(x); return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
@@ -991,21 +993,32 @@ SC[1]={
   fore:function(t,p,k){ ctx.globalAlpha=1-k; boxLeaf(1.9*ease(p/0.45)); ctx.globalAlpha=1; }
 };
 
-/* ---------- scene 2: a city of windows ---------- */
+/* ---------- scene 2: a city of windows ----------
+   Brick apartment towers trimmed in pale stone: a stone base, a sill and a lintel with a
+   keystone at every window, string courses, a deep cornice on brackets, a parapet with a
+   coping. Two columns of each tower carry balconies with iron railings; iron fire escapes
+   zig-zag down two side walls. Every window is a room behind the glass, drawn by the lit
+   city below (curtains, blinds, plants, lamps, a sofa or a desk, now and then someone at a
+   phone or a laptop); most of them are dim. The 12 ready to buy glow ActualSales blue and
+   purple. On the near roofs: a wooden water tower on iron legs, vents, an aerial, and a
+   rooftop door left open with its light on. Without the lit city, the drawing below keeps
+   all of it in ink. */
 var TOW=[
-  {x0:-66,x1:-44,z:70,h:52,c:11,r:15},
-  {x0:40,x1:62,z:64,h:56,c:12,r:16},
-  {x0:-38,x1:-17,z:52,h:66,c:10,r:20},
-  {x0:15,x1:34,z:47,h:62,c:10,r:19},
-  {x0:-12,x1:10,z:40,h:76,c:11,r:23}
+  {x0:-66,x1:-44,z:70,h:52,c:11,r:15,d:13,bal:[2,8]},
+  {x0:40,x1:62,z:64,h:56,c:12,r:16,d:13,bal:[2,9]},
+  {x0:-38,x1:-17,z:52,h:66,c:10,r:20,d:13,bal:[1,8],fe:1},
+  {x0:15,x1:34,z:47,h:62,c:10,r:19,d:28,bal:[1,8],fe:-1},
+  {x0:-12,x1:10,z:40,h:76,c:11,r:23,d:13,bal:[1,9]}
 ];
 var WIN=[];
 (function(){
   var r3=rng(41);
   for(var ti=0;ti<TOW.length;ti++){
-    var T=TOW[ti], cw=(T.x1-T.x0)/T.c, ww=cw*0.56; T.i0=WIN.length;
+    var T=TOW[ti], cw=(T.x1-T.x0)/T.c, ww=cw*0.56; T.i0=WIN.length; T.cw=cw;
     for(var r=0;r<T.r;r++){ for(var c=0;c<T.c;c++){ var x=T.x0+cw*c+(cw-ww)/2, y=3.4+r*3.1; WIN.push({t:ti,x:x,y:y,w:ww,h:1.75,cx:x+ww/2,lit:false,dark:r3()<0.11,row:r,col:c}); } }
     T.i1=WIN.length;
+    /* the cornice sits over the top row of windows; the parapet rises over it */
+    T.cb=Math.max(3.4+(T.r-1)*3.1+1.75+0.32, T.h-1.6); T.top=T.cb+2.5;
   }
   var r2=rng(29), want=11, guard=0;
   function at(ti,row,col){ var T=TOW[ti]; return T.i0+row*T.c+col; }
@@ -1015,6 +1028,14 @@ var WIN=[];
 })();
 var WA=WIN[TOW[4].i0+5*TOW[4].c+3], WB=WIN[window.__B];
 (function(){ var lit=WIN.filter(function(w){ return w.lit; }); lit.sort(function(a,b){ return a.cx-b.cx; }); lit.forEach(function(w,k){ w.k=k; }); WB.k=-1; })();
+/* the side walls with a fire escape: a column of windows behind it, more along the wall */
+var SWIN=[];
+(function(){ for(var ti=0;ti<TOW.length;ti++){ var T=TOW[ti]; if(!T.fe) continue;
+  T.fex=T.fe>0?T.x1:T.x0; T.fes=[[T.z+2.6,T.z+9.4]]; if(T.d>20) T.fes.push([T.z+14.6,T.z+21.4]);
+  var zs=[], fz=[]; for(var e=0;e<T.fes.length;e++){ zs.push(T.fes[e][0]+1.5, T.fes[e][1]-1.5); fz.push(1,1); }
+  for(var z=T.fes[T.fes.length-1][1]+2.2; z<T.z+T.d-1.2; z+=3.4){ zs.push(z); fz.push(0); }
+  for(var r=0;r<T.r;r++) for(var q=0;q<zs.length;q++) SWIN.push({t:ti, s:T.fe, x:T.fex, z:zs[q], y:3.4+r*3.1, w:1.0, h:1.75, row:r, fe:fz[q]});
+} })();
 var SKY2=[];
 var S2=(function(){
   var o=mk(), r=rng(5);
@@ -1023,15 +1044,79 @@ var S2=(function(){
   o.h(-90,0,40,90,0,40); o.m(-90,0,20,90,0,20);
   return o.done();
 })();
-/* near rooftops: a black mass along the bottom right, a few lit windows, a water tank */
+/* the trim, the balconies and the fire escapes as ink, one set per tower, for the drawing alone */
+var FAC2=(function(){
+  var out=[];
+  for(var ti=0;ti<TOW.length;ti++){
+    var T=TOW[ti], o=mk(), z=T.z, cb=T.cb, i, r, q;
+    /* the cornice: frieze, brackets, the projecting corona, the parapet's coping */
+    o.m(T.x0-0.08,cb,z-0.08, T.x1+0.08,cb,z-0.08); o.m(T.x0-0.95,cb+1.1,z-0.95, T.x1+0.95,cb+1.1,z-0.95); o.m(T.x0-0.95,cb+1.42,z-0.95, T.x1+0.95,cb+1.42,z-0.95);
+    o.m(T.x0-0.95,cb+1.1,z-0.95, T.x0-0.95,cb+1.42,z-0.95); o.m(T.x1+0.95,cb+1.1,z-0.95, T.x1+0.95,cb+1.42,z-0.95);
+    o.f(T.x0-0.05,T.top-0.15,z-0.05, T.x1+0.05,T.top-0.15,z-0.05);
+    for(var bx=T.x0+0.35; bx<T.x1-0.2; bx+=1.1){ o.f(bx,cb+0.6,z, bx,cb+1.1,z); o.f(bx+0.2,cb+0.6,z, bx+0.2,cb+1.1,z); }
+    /* the stone base and two string courses */
+    o.m(T.x0-0.14,3.0,z-0.14, T.x1+0.14,3.0,z-0.14);
+    o.m(T.x0-0.6,9.2,z-0.6, T.x1+0.6,9.2,z-0.6); o.f(T.x0-0.06,8.55,z-0.06, T.x1+0.06,8.55,z-0.06); o.f(T.x0-0.06,3.4+(T.r-1)*3.1-0.35,z-0.06, T.x1+0.06,3.4+(T.r-1)*3.1-0.35,z-0.06);
+    /* a sill under every window and a lintel over it */
+    for(i=T.i0;i<T.i1;i++){ var wv=WIN[i]; o.f(wv.x-0.1,wv.y-0.06,z-0.16, wv.x+wv.w+0.1,wv.y-0.06,z-0.16); o.f(wv.x-0.14,wv.y+wv.h+0.26,z-0.05, wv.x+wv.w+0.14,wv.y+wv.h+0.26,z-0.05); }
+    /* balconies: a slab and a railing */
+    for(q=0;q<T.bal.length;q++) for(r=2;r<T.r-1;r++){ var bw=WIN[T.i0+r*T.c+T.bal[q]], a0=bw.x-0.45, a1=bw.x+bw.w+0.45, y0=bw.y-0.02;
+      o.m(a0,y0,z-1.0, a1,y0,z-1.0); o.m(a0,y0+1.0,z-1.0, a1,y0+1.0,z-1.0); o.f(a0,y0,z-1.0, a0,y0+1.0,z-1.0); o.f(a1,y0,z-1.0, a1,y0+1.0,z-1.0);
+      for(var bb=a0+0.32; bb<a1-0.1; bb+=0.32) o.f(bb,y0,z-1.0, bb,y0+1.0,z-1.0); }
+    /* the fire escape: a landing and a rail at every floor, a steep stair between them */
+    if(T.fe) for(var fe=0;fe<T.fes.length;fe++){ var X=T.fex+T.fe*1.15, Xs=T.fex+T.fe*0.7, z0=T.fes[fe][0], z1=T.fes[fe][1], zm=(z0+z1)/2;
+      for(r=0;r<T.r;r++){ var yl=3.15+r*3.1;
+        o.m(X,yl,z0, X,yl,z1); o.m(X,yl+0.95,z0, X,yl+0.95,z1); o.f(X,yl,z0, X,yl+0.95,z0); o.f(X,yl,z1, X,yl+0.95,z1);
+        if(r<T.r-1){ var dz=(r%2?-1:1)*1.15; o.f(Xs,yl,zm-dz, Xs,yl+3.1,zm+dz); } }
+    }
+    out.push(o.done());
+  }
+  return out;
+})();
+/* near rooftops: brick blocks along the bottom right, each with a lit top-floor window or two */
 var ROOF=[{x0:4.5,x1:9,z0:-12,z1:-4,h:12.4},{x0:9,x1:14,z0:-14,z1:-6,h:13.3},{x0:14,x1:30,z0:-12,z1:-3,h:12.0},{x0:30,x1:60,z0:-14,z1:-4,h:13}];
 var ROOFLIT=[[5.6,10.2,-12],[7.2,10.2,-12],[10.4,11.2,-14],[16,9.8,-12],[19,9.8,-12],[33,10.6,-14]];
-var ROOFL=(function(){ var o=mk();
-  o.h(10.4,13.3,-11,10.4,15.6,-11); o.h(12.6,13.3,-11,12.6,15.6,-11); o.m(10.4,13.3,-11,12.6,15.6,-11); o.m(12.6,13.3,-11,10.4,15.6,-11);
+/* the water tower on the near roof: cedar staves held by iron hoops, a cone roof, iron legs, a ladder */
+var WT={x:11.5, z:-9.8, y0:13.3, leg:2.0, rb:1.43, rt:1.33, ht:2.7, rr:1.55, rh:1.15};
+WT.yb=WT.y0+WT.leg+0.24; WT.yt=WT.yb+WT.ht; WT.ap=WT.yt+WT.rh;
+WT.hoops=[0.05,0.13,0.22,0.32,0.44,0.58,0.74,0.9];
+/* the rooftop door: a stair house on the first roof, its door open, a bulb over it */
+var RD={x0:5.1,x1:7.5,z0:-9.4,z1:-6.6,y0:12.4,y1:15.0, dx0:5.85, dx1:6.75, dy1:14.45};
+var WTL=(function(){ var o=mk(), i, a, a2, f, rr;
+  /* legs and their bracing */
+  var L0=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  for(i=0;i<4;i++){ var p=L0[i], n=L0[(i+1)%4]; o.m(WT.x+p[0],WT.y0,WT.z+p[1], WT.x+p[0],WT.y0+WT.leg,WT.z+p[1]);
+    o.f(WT.x+p[0],WT.y0+0.1,WT.z+p[1], WT.x+n[0],WT.y0+WT.leg-0.1,WT.z+n[1]); o.f(WT.x+n[0],WT.y0+0.1,WT.z+n[1], WT.x+p[0],WT.y0+WT.leg-0.1,WT.z+p[1]); }
+  return o.done(); })();
+var WTH=(function(){ var o=mk(), N=14, i, j, f, r0, a, a2;
+  /* the iron hoops, front half */
+  for(j=0;j<WT.hoops.length;j++){ f=WT.hoops[j]; r0=lerp(WT.rb,WT.rt,f)+0.02; var y=WT.yb+f*WT.ht;
+    for(i=0;i<N;i++){ a=Math.PI+Math.PI*i/N; a2=Math.PI+Math.PI*(i+1)/N; o.f(WT.x+r0*Math.cos(a),y,WT.z+r0*Math.sin(a), WT.x+r0*Math.cos(a2),y,WT.z+r0*Math.sin(a2)); } }
+  return o.done(); })();
+var WTS=(function(){ var o=mk(), i, a;
+  /* staves and the ladder, for the drawing alone */
+  for(i=1;i<12;i++){ a=Math.PI+Math.PI*i/12; o.f(WT.x+WT.rb*Math.cos(a),WT.yb,WT.z+WT.rb*Math.sin(a), WT.x+WT.rt*Math.cos(a),WT.yt,WT.z+WT.rt*Math.sin(a)); }
+  var la=Math.PI*1.3, lr=WT.rb+0.2, cx=WT.x+lr*Math.cos(la), cz=WT.z+lr*Math.sin(la), tx=-Math.sin(la)*0.2, tz=Math.cos(la)*0.2;
+  o.m(cx-tx,WT.y0,cz-tz, cx-tx,WT.yt+0.2,cz-tz); o.m(cx+tx,WT.y0,cz+tz, cx+tx,WT.yt+0.2,cz+tz);
+  for(var y=WT.y0+0.3; y<WT.yt+0.1; y+=0.3) o.f(cx-tx,y,cz-tz, cx+tx,y,cz+tz);
+  return o.done(); })();
+/* the aerial on the stair house: a mast and a few rods */
+var AER=(function(){ var o=mk(), x=7.0, z=-7.2;
+  o.m(x,RD.y1+0.12,z, x,RD.y1+3.5,z); o.f(x,RD.y1+2.9,z-0.7, x,RD.y1+2.9,z+0.8);
+  var L=[1.2,1.0,0.8,0.6]; for(var i=0;i<L.length;i++) o.f(x-L[i]/2,RD.y1+2.9,z-0.55+i*0.4, x+L[i]/2,RD.y1+2.9,z-0.55+i*0.4);
+  o.f(x-0.5,RD.y1+3.4,z, x+0.5,RD.y1+3.4,z);
   return o.done(); })();
 function line2(a,x1,y1,x2,y2,seed){ a.push(x1,y1,x2,y2,seed); }
 function ink2(a,w,alpha){ if(!a.length) return; alpha*=inkA(); if(alpha<0.01){ a.length=0; return; } ctx.globalAlpha=alpha; ctx.fillStyle=LINEC; ctx.beginPath(); for(var i=0;i<a.length;i+=5) inkSeg(a[i],a[i+1],a[i+2],a[i+3],w,a[i+4],1); ctx.fill(); ctx.globalAlpha=1; a.length=0; }
 var TL=[];
+/* the water tower's outline: the front of its tank and its cone roof */
+function wtPoly(){ var N=16, tank=[], cone=[], i, a;
+  for(i=0;i<=N;i++){ a=Math.PI+Math.PI*i/N; tank.push(WT.x+WT.rb*Math.cos(a),WT.yb,WT.z+WT.rb*Math.sin(a)); }
+  for(i=N;i>=0;i--){ a=Math.PI+Math.PI*i/N; tank.push(WT.x+WT.rt*Math.cos(a),WT.yt,WT.z+WT.rt*Math.sin(a)); }
+  for(i=0;i<=N;i++){ a=Math.PI+Math.PI*i/N; cone.push(WT.x+WT.rr*Math.cos(a),WT.yt,WT.z+WT.rr*Math.sin(a)); }
+  cone.push(WT.x,WT.ap,WT.z);
+  return [tank,cone]; }
+var WTP=wtPoly();
 SC[2]={
   name:'Windows',
   idle:function(t){
@@ -1042,21 +1127,25 @@ SC[2]={
   aperture:function(){ return [WB.x,WB.y+WB.h,40, WB.x+WB.w,WB.y+WB.h,40, WB.x+WB.w,WB.y,40, WB.x,WB.y,40]; },
   draw:function(t,ex){
     setFog(30,120); segs(S2); flush();
-    var calm=(RM||ex>0)?1:0;
+    var calm=(RM||ex>0)?1:0, flat=1-GLMIX;
     for(var ti=0;ti<TOW.length;ti++){
       var T=TOW[ti], dz=T.z-C.z; if(dz<NEAR) continue;
-      var k=F/dz, al=fogA(dz), D=13, k2=F/(dz+D);
-      var fx0=PX+(T.x0-C.x)*k, fx1=PX+(T.x1-C.x)*k, fy0=PY-(T.h-C.y)*k, fy1=PY-(0-C.y)*k;
+      var k=F/dz, al=fogA(dz), D=T.d, k2=F/(dz+D);
+      var fx0=PX+(T.x0-C.x)*k, fx1=PX+(T.x1-C.x)*k, fy0=PY-(T.top-C.y)*k, fy1=PY-(0-C.y)*k;
       var sx=T.x1<C.x?T.x1:(T.x0>C.x?T.x0:null);
       if(sx!==null && GLMIX<0.5){
         var a1=PX+(sx-C.x)*k, a2=PX+(sx-C.x)*k2;
-        ctx.fillStyle=INK; ctx.beginPath(); ctx.moveTo(a1,fy0); ctx.lineTo(a2,PY-(T.h-C.y)*k2); ctx.lineTo(a2,PY+C.y*k2); ctx.lineTo(a1,fy1); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+        ctx.fillStyle=INK; ctx.beginPath(); ctx.moveTo(a1,fy0); ctx.lineTo(a2,PY-(T.top-C.y)*k2); ctx.lineTo(a2,PY+C.y*k2); ctx.lineTo(a1,fy1); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
       }
       if(GLMIX>0) knockRect(fx0,fy0,fx1-fx0,fy1-fy0); else { ctx.fillStyle=BG; ctx.fillRect(fx0,fy0,fx1-fx0,fy1-fy0); }
-      var cy0=PY-(T.h-1.2-C.y)*k;
+      var cy0=PY-(T.cb+1.1-C.y)*k;
       line2(TL,fx0,fy0,fx1,fy0,ti*13.1); line2(TL,fx0,fy0,fx0,fy1,ti*13.1+1); line2(TL,fx1,fy0,fx1,fy1,ti*13.1+2); line2(TL,fx0,cy0,fx1,cy0,ti*13.1+3);
       ink2(TL,dz<12?2.6:2.1,al);
-      ctx.fillStyle=INK; ctx.fillRect(fx0,cy0,fx1-fx0,Math.max(1,(fy0-cy0)*-0.45));
+      if(flat>0.01){
+        /* the drawing alone: the cornice as a dark band, and the trim, balconies and fire escape in ink */
+        ctx.globalAlpha=flat; ctx.fillStyle=INK; ctx.fillRect(fx0,PY-(T.cb+1.45-C.y)*k,fx1-fx0,Math.max(1,0.35*k)); ctx.globalAlpha=1;
+        segs(FAC2[ti]); flush(LINEC, inkA()*flat*al, 0.7);
+      }
       var litList=[], cool=[], hot=[];
       var scan=(t*5.5)%(T.r+14)-7;
       for(var i=T.i0;i<T.i1;i++){
@@ -1064,19 +1153,19 @@ SC[2]={
         if(x0>W+4||x0+ww<-4||y0>H+4||y0+wh<-4) continue;
         var on=wv.lit ? (calm||wv.k<0 ? 1 : clamp((t-0.7-wv.k*0.13)/0.7)) : 0;
         if(on>0.01) litList.push(x0,y0,ww,wh,on,wv.k<0?0:wv.k%2);
-        else if(!wv.dark){ var sd=Math.abs(wv.row-scan), hv=hsh(i*1.37); if(!calm && sd<1.2) hot.push(x0,y0,ww,wh,1-sd/1.2); else if(hv<0.62) cool.push(x0,y0,ww,wh,0.25+hv); }
+        else if(!wv.dark && flat>0.01){ var sd=Math.abs(wv.row-scan), hv=hsh(i*1.37); if(!calm && sd<1.2) hot.push(x0,y0,ww,wh,1-sd/1.2); else if(hv<0.62) cool.push(x0,y0,ww,wh,0.25+hv); }
       }
-      /* every window is a home: a faint pane in ActualSales's blend. TELOS's search sweeps up each tower */
-      for(var cw=0;cw<cool.length;cw+=5){ ctx.globalAlpha=al*cool[cw+4]*0.11; ctx.fillStyle=AS_BLEND; ctx.fillRect(cool[cw],cool[cw+1],cool[cw+2],cool[cw+3]); }
-      /* the search: a band of blue light climbing each tower, a purple trail under it */
-      for(var hw=0;hw<hot.length;hw+=5){ var hk=hot[hw+4]; ctx.globalAlpha=al*(0.12+0.5*hk); ctx.fillStyle=AS_BLUE; ctx.fillRect(hot[hw],hot[hw+1],hot[hw+2],hot[hw+3]);
-        ctx.globalAlpha=al*0.22*hk; ctx.fillStyle=AS_PURPLE; ctx.fillRect(hot[hw]-hot[hw+2]*0.45,hot[hw+1]+hot[hw+3]*0.4,hot[hw+2]*1.9,hot[hw+3]*0.2); }
+      /* every window is a home: a faint pane in ActualSales's blend. TELOS's search sweeps up each tower.
+         Over the lit city the rooms themselves show, and the search lights them from inside */
+      for(var cw=0;cw<cool.length;cw+=5){ ctx.globalAlpha=al*cool[cw+4]*0.11*flat; ctx.fillStyle=AS_BLEND; ctx.fillRect(cool[cw],cool[cw+1],cool[cw+2],cool[cw+3]); }
+      for(var hw=0;hw<hot.length;hw+=5){ var hk=hot[hw+4]; ctx.globalAlpha=al*(0.12+0.5*hk)*flat; ctx.fillStyle=AS_BLUE; ctx.fillRect(hot[hw],hot[hw+1],hot[hw+2],hot[hw+3]);
+        ctx.globalAlpha=al*0.22*hk*flat; ctx.fillStyle=AS_PURPLE; ctx.fillRect(hot[hw]-hot[hw+2]*0.45,hot[hw+1]+hot[hw+3]*0.4,hot[hw+2]*1.9,hot[hw+3]*0.2); }
       ctx.globalAlpha=1;
       /* the 12 ready to buy glow ActualSales blue and purple, one and the other across the city */
       for(var gl=0;gl<litList.length;gl+=6){
         var Gx=litList[gl],Gy=litList[gl+1],Gw=litList[gl+2],Gh=litList[gl+3],Go=litList[gl+4];
         LIGHTC=litList[gl+5]?AS_PURPLE_RGB:AS_BLUE_RGB;
-        glowAt(Gx+Gw/2,Gy+Gh/2,Math.sqrt(Gw*Gh)*2.6+8,0.8*Go);
+        glowAt(Gx+Gw/2,Gy+Gh/2,(Math.sqrt(Gw*Gh)*2.6+8)*(1-0.25*GLMIX),0.8*Go);
         if(GLMIX>0.5) continue;
         var sg=ctx.createLinearGradient(0,Gy+Gh,0,Gy+Gh*2.2); sg.addColorStop(0,'rgba('+LIGHTC+','+(0.45*Go).toFixed(3)+')'); sg.addColorStop(1,'rgba('+LIGHTC+',0)');
         ctx.fillStyle=sg; ctx.beginPath(); ctx.moveTo(Gx,Gy+Gh); ctx.lineTo(Gx+Gw,Gy+Gh); ctx.lineTo(Gx+Gw*1.35,Gy+Gh*2.2); ctx.lineTo(Gx-Gw*0.35,Gy+Gh*2.2); ctx.closePath(); ctx.fill();
@@ -1087,22 +1176,34 @@ SC[2]={
       var g=ctx.createLinearGradient(0,fy1,0,fy1+(fy1-ly)*1.6); g.addColorStop(0,'rgba('+LIGHTC+',0.28)'); g.addColorStop(1,'rgba('+LIGHTC+',0)');
       ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(lx0,fy1); ctx.lineTo(lx1,fy1); ctx.lineTo(lx1+(lx1-lx0)*0.7,fy1+(fy1-ly)*1.6); ctx.lineTo(lx0-(lx1-lx0)*0.7,fy1+(fy1-ly)*1.6); ctx.closePath(); ctx.fill();
       ctx.globalAlpha=0.85; ctx.fillStyle=WHITE; ctx.fillRect(lx0,ly,lx1-lx0,fy1-ly); ctx.globalAlpha=1;
-      for(var l=0;l<litList.length;l+=6){
+      if(flat>0.01) for(var l=0;l<litList.length;l+=6){
         var lg=ctx.createLinearGradient(0,litList[l+1],0,litList[l+1]+litList[l+3]), pu=litList[l+5];
         lg.addColorStop(0,pu?'#d9d2ff':'#d2ecff'); lg.addColorStop(1,pu?AS_PURPLE:AS_BLUE);
-        ctx.globalAlpha=litList[l+4]; ctx.fillStyle=lg; ctx.fillRect(litList[l],litList[l+1],litList[l+2],litList[l+3]); ctx.globalAlpha=1;
+        ctx.globalAlpha=litList[l+4]*flat; ctx.fillStyle=lg; ctx.fillRect(litList[l],litList[l+1],litList[l+2],litList[l+3]); ctx.globalAlpha=1;
       }
     }
+    /* the near roofs: over the lit city they open onto the modelled brick, roofs and their furniture */
     for(var ri=0;ri<ROOF.length;ri++){
       var R=ROOF[ri];
-      P([R.x0,R.h,R.z0, R.x1,R.h,R.z0, R.x1,R.h,R.z1, R.x0,R.h,R.z1],INK,0);
-      P([R.x0,R.h,R.z0, R.x1,R.h,R.z0, R.x1,0,R.z0, R.x0,0,R.z0],INK);
-      if(R.x0>C.x) P([R.x0,R.h,R.z0, R.x0,R.h,R.z1, R.x0,0,R.z1, R.x0,0,R.z0],INK);
+      P([R.x0,R.h,R.z0, R.x1,R.h,R.z0, R.x1,R.h,R.z1, R.x0,R.h,R.z1],'~'+INK,0);
+      P([R.x0,R.h,R.z0, R.x1,R.h,R.z0, R.x1,0,R.z0, R.x0,0,R.z0],'~'+INK);
+      if(R.x0>C.x) P([R.x0,R.h,R.z0, R.x0,R.h,R.z1, R.x0,0,R.z1, R.x0,0,R.z0],'~'+INK);
     }
-    P([10.1,15.6,-11, 12.9,15.6,-11, 12.9,17.9,-11, 10.1,17.9,-11],INK,0);
-    P([9.9,17.9,-11, 13.1,17.9,-11, 11.5,19.0,-11],INK,0);
-    segs(ROOFL); flush();
-    for(var rl=0;rl<ROOFLIT.length;rl++){ var q=ROOFLIT[rl], rq=[q[0],q[1]+0.75,q[2]-0.02, q[0]+0.55,q[1]+0.75,q[2]-0.02, q[0]+0.55,q[1],q[2]-0.02, q[0],q[1],q[2]-0.02]; glowQ(rq,1.1,0.32); lightQ(rq,1); }
+    /* the stair house, its open door lit, and its aerial */
+    P([RD.x0,RD.y0,RD.z0, RD.x1,RD.y0,RD.z0, RD.x1,RD.y1,RD.z0, RD.x0,RD.y1,RD.z0],'~'+INK,1);
+    P([RD.x0,RD.y1,RD.z0, RD.x1,RD.y1,RD.z0, RD.x1,RD.y1,RD.z1, RD.x0,RD.y1,RD.z1],'~'+INK,1);
+    if(RD.x0>C.x) P([RD.x0,RD.y0,RD.z0, RD.x0,RD.y1,RD.z0, RD.x0,RD.y1,RD.z1, RD.x0,RD.y0,RD.z1],'~'+INK,1);
+    var dq=[RD.dx0,RD.dy1,RD.z0-0.02, RD.dx1,RD.dy1,RD.z0-0.02, RD.dx1,RD.y0,RD.z0-0.02, RD.dx0,RD.y0,RD.z0-0.02];
+    glowQ(dq,0.7,0.16);
+    if(flat>0.01){ var oPA=PA; PA=flat; lightQ(dq,1); PA=oPA; bulb((RD.dx0+RD.dx1)/2,RD.dy1+0.3,RD.z0-0.18,0.07); }
+    segs(AER); flush();
+    /* the water tower: legs, then the tank and its roof over them */
+    segs(WTL); flush();
+    P(WTP[0],'~'+INK,1); P(WTP[1],'~'+INK,1);
+    segs(WTH); flush();
+    if(flat>0.01){ segs(WTS); flush(LINEC, inkA()*flat, 0.7); }
+    for(var rl=0;rl<ROOFLIT.length;rl++){ var q=ROOFLIT[rl], rq=[q[0],q[1]+0.75,q[2]-0.02, q[0]+0.55,q[1]+0.75,q[2]-0.02, q[0]+0.55,q[1],q[2]-0.02, q[0],q[1],q[2]-0.02]; glowQ(rq,1.1,0.2+0.12*flat);
+      if(flat>0.01){ var oP2=PA; PA=flat; lightQ(rq,1); PA=oP2; } }
   }
 };
 
@@ -1808,6 +1909,7 @@ function renderPortal(T, p){
   for(i=0;i<8;i++) Q.push(q? lerp(q[i],R[i],k) : R[i]);
   /* the cut zooms out of the opening with a soft radial blur */
   if(q) ZC=[(q[0]+q[2]+q[4]+q[6])/(4*W), 1-(q[1]+q[3]+q[5]+q[7])/(4*H)];
+  OQ=T.inner===1?Q.slice():null;
   ZOOM=0.34*Math.pow(Math.sin(Math.PI*clamp(p)),1.3);
   ctx.save(); ctx.beginPath(); ctx.moveTo(Q[0],Q[1]); for(i=2;i<8;i+=2) ctx.lineTo(Q[i],Q[i+1]); ctx.closePath(); ctx.clip();
   useScene(T.inner); clearBG();
@@ -1912,7 +2014,7 @@ function frame(ms){
   /* a page that stalled (a busy machine, a hidden tab) does not count the stall as time spent in a place */
   if(gap>1) holdT0+=gap;
   if(!built) buildTick(t);
-  ZOOM=0;
+  ZOOM=0; OQ=null;
   if(!RM){ var pk=1-Math.exp(-fdt*1.6); PSX+=(PTX-PSX)*pk; PSY+=(PTY-PSY)*pk; if(Math.abs(PSX)<1e-4 && Math.abs(PSY)<1e-4 && !PTX && !PTY){ PSX=0; PSY=0; } }
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(GLR && GLMIX<1) GLMIX=Math.min(1,(nowS()-GLR.t0)/0.9);
@@ -2068,6 +2170,13 @@ var GLSL_MAIN=[
 '  mo=(fbm(uv*9.0)-0.5)*1.0+(vn(uv*34.0)-0.5)*0.7; jt=smoothstep(0.62,0.82,vn(uv*21.0+3.7))*0.5;',
 '#elif MK==9',
 '  mo=(vn(uv*58.0)-0.5)*1.0+(vn(uv*17.0)-0.5)*0.5+(fbm(uv*0.8)-0.5)*0.5;',
+/* 10: facade brick in running bond, pale mortar; each brick its own shade up close, soot and weather from afar */
+'#elif MK==10',
+'  vec2 bc=vec2(0.25,0.083); vec2 bq=uv/bc; bq.x+=0.5*mod(floor(bq.y),2.0); float dn=max(fwidth(uv.x)/bc.x,fwidth(uv.y)/bc.y), bk=1.0-smoothstep(0.25,0.8,dn);',
+'  jt=-0.6*joints(uv,bc,0.5,0.008); mo=(hs(floor(bq))-0.5)*0.9*bk+(fbm(uv*vec2(0.45,0.8))-0.5)*0.8+(vn(vec2(uv.x*1.6,uv.y*0.09))-0.5)*0.6;',
+/* 11: cedar staves round a tank or a cone, read from the surface's own direction */
+'#elif MK==11',
+'  float sa=atan(nn.z,nn.x)/6.2832*56.0; jt=hline(sa,0.07)*0.8; mo=(hs(vec2(floor(sa),3.0))-0.5)*0.8+(fbm(vec2(sa*0.4,vWP.y*2.2))-0.5)*0.9+(vn(vec2(sa*3.0,vWP.y*0.5))-0.5)*0.5;',
 '#else',
 '  jt=joints(uv,vec2(3.1,3.1),0.0,0.05)*0.6; mo=(fbm(uv*0.22)-0.5)*1.2;',
 '#endif',
@@ -2413,6 +2522,338 @@ function initGL(T){
     /* where the door stands on screen, from the drawing's own projection */
     return {scene:DS, set:set, reflect:reflect, size:size};
   }
+  /* ---------- the city of windows, in detail ----------
+     Brick towers in running bond with pale stone trim, every window a room behind the glass.
+     The rooms are not modelled: each window is one flat pane whose shader looks through it into
+     a box of a room (back wall, side walls, floor and ceiling), with a figure or a piece of
+     furniture standing halfway in and curtains, blinds or a shade just behind the glass, so the
+     room moves correctly as the camera moves. The walls, people and furniture come from two
+     small painted sheets: what each thing is, and which parts give light (a lamp, a screen, a
+     lit hall). Most rooms are dim; the 12 ready to buy are lit by a screen in ActualSales blue or
+     purple. */
+  function paintRooms(cs){
+    var cA=artCanvas(cs*8,cs*2), cE=artCanvas(cs*8,cs*2), a=cA.getContext('2d'), e=cE.getContext('2d'), rr=rng(77), b;
+    e.fillStyle='#000'; e.fillRect(0,0,cs*8,cs*2);
+    function at(row,idx){ a.setTransform(cs,0,0,cs,idx*cs,row*cs); e.setTransform(cs,0,0,cs,idx*cs,row*cs); }
+    function Rc(c,x,y,w,h,col){ c.fillStyle=col; c.fillRect(x,y,w,h); }
+    function El(c,x,y,rx,ry,col,ro){ c.fillStyle=col; c.beginPath(); c.ellipse(x,y,rx,ry,ro||0,0,TAU); c.fill(); }
+    function poly(c,p,col){ c.fillStyle=col; c.beginPath(); c.moveTo(p[0],p[1]); for(var i=2;i<p.length;i+=2) c.lineTo(p[i],p[i+1]); c.closePath(); c.fill(); }
+    function glo(x,y,r,col){ var gr=e.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); e.globalCompositeOperation='lighter'; e.fillStyle=gr; e.fillRect(x-r,y-r,2*r,2*r); e.globalCompositeOperation='source-over'; }
+    /* a lamp shade: cream cloth by day, the lamp's own light at night */
+    function shade(x,y,w,h,ch,wash){ var p=[x+w*0.2,y, x+w*0.8,y, x+w,y+h, x,y+h]; poly(a,p,'#d9ccb2'); poly(e,p,ch); if(wash) glo(x+w/2,y+h*0.7,wash,ch==='#f00'?'rgba(255,0,0,0.3)':'rgba(0,0,255,0.3)'); }
+    function pic(x,y,w,h,c1,c2){ Rc(a,x,y,w,h,'#1e1d20'); Rc(a,x+0.008,y+0.01,w-0.016,h-0.02,'#d8d2c4'); Rc(a,x+0.02,y+0.025,w-0.04,h-0.05,c1); El(a,x+w*0.62,y+h*0.42,w*0.18,h*0.2,c2); }
+    function books(x,y,w,h){ var xx=x; while(xx<x+w-0.012){ var bw=0.007+rr()*0.011, bh=h*(0.62+rr()*0.36); Rc(a,xx,y+h-bh,bw,bh,['#6a4a36','#3b4f66','#7d6a44','#55405c','#8a7a62','#33463c','#7a3d34'][Math.floor(rr()*7)]); xx+=bw+0.0025; } }
+    function leaves(x,y,s,n,cols){ for(var i=0;i<n;i++){ var an=-Math.PI/2+(rr()-0.5)*2.6, d=s*(0.25+rr()*0.75); El(a,x+Math.cos(an)*d,y+Math.sin(an)*d*0.9,s*0.17,s*0.065,cols[i%cols.length],an); } }
+    /* people, in metres: a room is 2.7 m across the sheet and 3.25 m tall, the floor at the bottom */
+    function X(m){ return m/2.7; } function Y(m){ return 1-m/3.25; }
+    function body(x,ys,ye,wd,col){ a.fillStyle=col; a.beginPath(); var t=Y(ys), bt=Y(ye), hw=X(wd)/2;
+      a.moveTo(x-hw,t+0.02); a.quadraticCurveTo(x-hw,t,x-hw*0.45,t-0.004); a.lineTo(x+hw*0.45,t-0.004); a.quadraticCurveTo(x+hw,t,x+hw,t+0.02); a.lineTo(x+hw*0.88,bt); a.lineTo(x-hw*0.88,bt); a.closePath(); a.fill(); }
+    function head(x,hm,col){ El(a,x,Y(hm),X(0.105),0.105/3.25,col); El(a,x,Y(hm-0.15),X(0.05),0.06/3.25,col); }
+    function rim(x,hm,dx,dy,v){ El(e,x,Y(hm),X(0.11),0.11/3.25,'rgb(0,'+v+',0)'); El(e,x+X(dx),Y(hm)+dy/3.25,X(0.1),0.1/3.25,'#000'); }
+    var WALLS=['#8a8172','#68778a','#9a978f','#6b7a66','#4d525e','#8a7a62','#7c6b74','#5e6573'];
+    /* ---- the back walls ---- */
+    for(b=0;b<8;b++){ at(0,b); Rc(a,0,0,1,1,WALLS[b]); Rc(a,0,0,1,0.012,'#c4bfb4'); Rc(a,0,0.962,1,0.04,'#2b2723'); Rc(a,0,0.955,1,0.008,'#d0cabd');
+      if(b===0){ pic(0.34,0.27,0.13,0.15,'#6f8a8c','#c2a27c'); pic(0.5,0.3,0.1,0.11,'#9a7d62','#e0c79a');
+        Rc(a,0.66,0.2,0.21,0.76,'#3d2f24'); for(var s=0;s<5;s++){ Rc(a,0.672,0.22+s*0.15,0.186,0.012,'#271d16'); books(0.678,0.232+s*0.15,0.17,0.12); }
+        Rc(a,0.235,0.42,0.007,0.54,'#1d1d1d'); shade(0.2,0.355,0.075,0.068,'#f00',0.2); }
+      else if(b===1){ Rc(a,0.17,0.2,0.66,0.2,'#c9c2b2'); for(var cx=0.17;cx<0.83;cx+=0.132){ Rc(a,cx+0.004,0.205,0.124,0.19,'#d8d2c4'); Rc(a,cx+0.11,0.29,0.006,0.03,'#6d6a64'); }
+        for(var ty=0.4;ty<0.62;ty+=0.022) for(var tx=0.17;tx<0.83;tx+=0.036) Rc(a,tx+0.002,ty+0.002,0.032,0.018,(Math.floor(tx*50+ty*80)%3)?'#b9c3c4':'#a9b6b8');
+        Rc(a,0.15,0.62,0.7,0.025,'#2e2a26'); Rc(a,0.16,0.645,0.68,0.31,'#5d4a38'); for(cx=0.16;cx<0.84;cx+=0.136) Rc(a,cx+0.006,0.655,0.122,0.29,'#6c5643');
+        Rc(a,0.17,0.39,0.66,0.012,'#000'); Rc(e,0.17,0.392,0.66,0.012,'#f00'); glo(0.5,0.45,0.25,'rgba(255,0,0,0.18)');
+        Rc(a,0.497,0,0.006,0.17,'#222'); shade(0.46,0.165,0.08,0.05,'#f00',0.22); }
+      else if(b===2){ pic(0.38,0.3,0.24,0.15,'#7c8aa0','#c9b28e'); Rc(a,0.3,0.6,0.4,0.2,'#5a4c5e'); Rc(a,0.31,0.61,0.38,0.18,'#6a5b6e');
+        Rc(a,0.26,0.72,0.05,0.24,'#3a2e26'); Rc(a,0.69,0.72,0.05,0.24,'#3a2e26'); shade(0.255,0.63,0.06,0.05,'#f00',0.12); shade(0.685,0.63,0.06,0.05,'#f00',0.12);
+        Rc(a,0.28,0.68,0.008,0.04,'#222'); Rc(a,0.71,0.68,0.008,0.04,'#222'); Rc(a,0.29,0.8,0.42,0.16,'#ddd6ca'); El(a,0.38,0.8,0.06,0.025,'#efe9df'); El(a,0.62,0.8,0.06,0.025,'#efe9df'); }
+      else if(b===3){ Rc(a,0.12,0.1,0.76,0.86,'#3b2c21'); for(s=0;s<6;s++){ Rc(a,0.125,0.115+s*0.14,0.75,0.012,'#251a12'); books(0.13,0.127+s*0.14,0.74,0.12); }
+        Rc(a,0.3,0.7,0.4,0.02,'#2a2018'); shade(0.6,0.63,0.06,0.045,'#f00',0.15); Rc(a,0.628,0.675,0.006,0.025,'#222'); }
+      else if(b===4){ Rc(a,0.35,0.4,0.3,0.18,'#0b0c10'); Rc(a,0.356,0.408,0.288,0.164,'#151a24'); Rc(e,0.356,0.408,0.288,0.164,'#0f0'); glo(0.5,0.5,0.32,'rgba(0,255,0,0.22)');
+        Rc(a,0.3,0.74,0.4,0.08,'#3a3029'); Rc(a,0.3,0.82,0.4,0.01,'#1e1914'); pic(0.18,0.3,0.1,0.13,'#8c6c5c','#b9c4c6');
+        Rc(a,0.77,0.84,0.06,0.12,'#4a3a30'); leaves(0.8,0.78,0.16,14,['#2f3d2c','#3a4a33','#26331f']); }
+      else if(b===5){ Rc(a,0.42,0.3,0.18,0.66,'#2b241e'); Rc(a,0.432,0.31,0.156,0.65,'#c8b89c'); Rc(e,0.432,0.31,0.156,0.65,'#00f'); glo(0.51,0.95,0.2,'rgba(0,0,255,0.25)');
+        Rc(a,0.44,0.62,0.04,0.34,'#5b5046'); for(var hk=0;hk<3;hk++){ Rc(a,0.2+hk*0.06,0.4,0.012,0.02,'#222'); El(a,0.206+hk*0.06,0.52,0.026,0.11,['#3d3a44','#6a5a44','#2f3b40'][hk]); }
+        El(a,0.76,0.42,0.06,0.1,'#26282c'); El(a,0.76,0.42,0.052,0.09,'#8a929c'); }
+      else if(b===6){ Rc(a,0.28,0.22,0.44,0.32,'#1b1a1d'); Rc(a,0.29,0.235,0.42,0.29,'#b5422f'); Rc(a,0.29,0.235,0.2,0.29,'#d8b45a'); Rc(a,0.29,0.43,0.42,0.095,'#2c3e5c');
+        Rc(a,0.22,0.66,0.56,0.012,'#2a2420'); Rc(a,0.3,0.6,0.04,0.06,'#c9c0b0'); El(a,0.62,0.63,0.03,0.03,'#7a8a70');
+        Rc(a,0.497,0,0.006,0.11,'#222'); El(a,0.5,0.14,0.04,0.035,'#e8e0d0'); El(e,0.5,0.14,0.04,0.035,'#f00'); glo(0.5,0.16,0.22,'rgba(255,0,0,0.3)'); }
+      else { for(var sx=0;sx<1;sx+=0.05) Rc(a,sx,0.012,0.025,0.95,'#6f606a'); for(sx=0.025;sx<1;sx+=0.05) for(var sy=0.05;sy<0.95;sy+=0.08) El(a,sx+0.0125,sy,0.006,0.012,'#8e7d88');
+        El(a,0.5,0.4,0.07,0.11,'#2a2420'); El(a,0.5,0.4,0.06,0.1,'#9aa2ac'); Rc(a,0.32,0.66,0.36,0.3,'#4a382c'); Rc(a,0.33,0.75,0.34,0.006,'#2a2018'); Rc(a,0.33,0.85,0.34,0.006,'#2a2018');
+        Rc(a,0.6,0.6,0.008,0.06,'#222'); shade(0.575,0.565,0.06,0.04,'#f00',0.13); }
+    }
+    /* ---- the middle of the room: someone, or a piece of furniture; light where a screen or a lamp is ---- */
+    var CL=['#1a1b22','#22202a','#1c2228','#2a2224'], SK='#3a302c', HR='#141316';
+    /* 0: at a desk, seen from behind, a monitor beyond */
+    at(1,0); Rc(a,X(0.82),Y(0.76),X(1.15),0.012,'#2a2520'); Rc(a,X(0.86),Y(0.75),0.01,Y(0)-Y(0.75),'#1d1915'); Rc(a,X(1.92),Y(0.75),0.01,Y(0)-Y(0.75),'#1d1915');
+      Rc(a,X(1.3),Y(1.17),X(0.6),0.38/3.25,'#0c0d11'); Rc(e,X(1.32),Y(1.15),X(0.56),0.33/3.25,'#f00'); Rc(a,X(1.58),Y(0.79),X(0.05),0.03/3.25+0.006,'#111');
+      body(X(1.45),1.05,0.5,0.46,CL[0]); head(X(1.45),1.27,HR); rim(X(1.45),1.27,0,0.03,150); Rc(a,X(1.22),Y(0.78),X(0.46),0.26/3.25,'#15151a');
+    /* 1: on a sofa, a phone lighting the face */
+    at(1,1); Rc(a,X(0.62),Y(0.86),X(1.5),0.42/3.25,'#2d2934'); Rc(a,X(0.55),Y(0.62),X(0.2),0.62/3.25,'#27232d'); Rc(a,X(1.98),Y(0.62),X(0.2),0.62/3.25,'#27232d');
+      body(X(1.5),0.98,0.45,0.44,CL[1]); head(X(1.5),1.18,HR); glo(X(1.45),Y(1.06),0.055,'rgba(0,230,0,0.95)'); Rc(a,X(1.42),Y(1.0),X(0.06),0.11/3.25,'#0a0a0c'); Rc(e,X(1.425),Y(0.995),X(0.05),0.1/3.25,'#f00');
+    /* 2: standing, looking down at a phone */
+    at(1,2); body(X(1.25),1.42,0.85,0.42,CL[2]); Rc(a,X(1.1),Y(0.86),X(0.13),0.86/3.25,'#191a1f'); Rc(a,X(1.27),Y(0.86),X(0.13),0.86/3.25,'#191a1f');
+      head(X(1.27),1.62,HR); glo(X(1.33),Y(1.42),0.06,'rgba(0,220,0,0.95)'); Rc(a,X(1.32),Y(1.3),X(0.05),0.1/3.25,'#0a0a0c'); Rc(e,X(1.325),Y(1.295),X(0.04),0.09/3.25,'#f00');
+    /* 3: at a laptop, facing the window, lit by its screen */
+    at(1,3); body(X(1.35),1.0,0.6,0.46,CL[3]); head(X(1.35),1.22,HR); glo(X(1.35),Y(1.0),0.085,'rgba(0,240,0,1)');
+      Rc(a,X(0.85),Y(0.76),X(1.0),0.014,'#2c2620'); Rc(a,X(0.9),Y(0.75),0.01,Y(0)-Y(0.75),'#1d1915'); Rc(a,X(1.8),Y(0.75),0.01,Y(0)-Y(0.75),'#1d1915');
+      Rc(a,X(1.2),Y(0.98),X(0.32),0.22/3.25,'#2b2d31'); Rc(e,X(1.19),Y(0.985),X(0.34),0.012,'#f00'); El(a,X(1.36),Y(0.87),X(0.025),0.025/3.25,'#55585e');
+    /* 4: a tall plant and a floor lamp */
+    at(1,4); Rc(a,X(0.6),Y(0.42),X(0.32),0.42/3.25,'#4b3a30'); Rc(a,X(0.75),Y(1.2),0.006,Y(0.42)-Y(1.2),'#2a2a22'); leaves(X(0.76),Y(1.25),0.12,22,['#24331f','#2f4128','#1d2a18']);
+      Rc(a,X(1.97),Y(1.5),0.006,Y(0)-Y(1.5),'#1a1a1a'); shade(X(1.84),Y(1.72),X(0.28),0.24/3.25,'#00f',0.14);
+    /* 5: an armchair, a side table, a table lamp */
+    at(1,5); Rc(a,X(0.8),Y(0.95),X(0.75),0.5/3.25,'#3e3442'); Rc(a,X(0.72),Y(0.66),X(0.15),0.66/3.25,'#362c3a'); Rc(a,X(1.47),Y(0.66),X(0.15),0.66/3.25,'#362c3a'); Rc(a,X(0.8),Y(0.48),X(0.75),0.48/3.25,'#3a3040');
+      Rc(a,X(1.72),Y(0.6),X(0.36),0.012,'#2a2018'); Rc(a,X(1.75),Y(0.6),0.006,Y(0)-Y(0.6),'#2a2018'); Rc(a,X(2.02),Y(0.6),0.006,Y(0)-Y(0.6),'#2a2018'); Rc(a,X(1.88),Y(0.78),X(0.04),0.18/3.25,'#c6bca8');
+      shade(X(1.79),Y(0.98),X(0.22),0.2/3.25,'#00f',0.12);
+    /* 6: two on a sofa, watching a screen beyond them */
+    at(1,6); head(X(1.12),1.15,HR); head(X(1.58),1.1,HR); rim(X(1.12),1.15,0,0.035,120); rim(X(1.58),1.1,0,0.035,120); Rc(a,X(0.65),Y(0.85),X(1.45),0.85/3.25,'#26232b'); Rc(a,X(0.6),Y(0.85),X(1.55),0.03,'#2e2a33');
+    /* 7: a kitchen island, two stools, pendant lights, a trailing plant */
+    at(1,7); Rc(a,X(0.75),Y(0.92),X(1.2),0.92/3.25,'#3c332d'); Rc(a,X(0.72),Y(0.95),X(1.26),0.03,'#cfc8bb'); for(var st=0;st<2;st++){ Rc(a,X(1.0+st*0.6),Y(0.68),X(0.3),0.03,'#2a2420'); Rc(a,X(1.13+st*0.6),Y(0.66),0.006,Y(0)-Y(0.66),'#222'); }
+      for(var pd=0;pd<2;pd++){ var px=X(1.05+pd*0.6); Rc(a,px,0,0.005,Y(2.2),'#222'); shade(px-X(0.11),Y(2.25),X(0.22),0.12/3.25,'#00f',0.1); }
+      leaves(X(0.35),Y(2.6),0.1,18,['#25331f','#30422a']);
+    return {a:cA, e:cE};
+  }
+  function cityWindows(g){
+    var ANI=Math.min(8,R.capabilities.getMaxAnisotropy()), dmy=new T.Object3D(), i, j, q, r;
+    ACC.brk={value:new T.Vector3(0.52,0.2,0.125)}; ACC.lime={value:new T.Vector3(0.64,0.6,0.53)}; ACC.fe={value:new T.Vector3(0.075,0.075,0.085)};
+    ACC.cedar={value:new T.Vector3(0.44,0.33,0.24)}; ACC.door={value:new T.Vector3(0.1,0.14,0.13)}; ACC.tar={value:new T.Vector3(0.12,0.115,0.115)}; ACC.zinc={value:new T.Vector3(0.4,0.42,0.45)};
+    var mLim=mat(0,'lime'), mFe=mat(5,'fe'), mCed=mat(11,'cedar'), mZn=mat(5,'zinc');
+    mFe.side=T.DoubleSide;
+    var BN=BOXG, XV=new T.Vector3(1,0,0), e3=new T.Euler();
+    function put(parts,geo,x,y,z,sx,sy,sz,rx,ry,rz){ e3.set(rx||0,ry||0,rz||0); parts.push([geo,new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(e3),new T.Vector3(sx,sy,sz))]); }
+    function bx(parts,x0,y0,z0,x1,y1,z1){ put(parts,BN,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,Math.max(1e-3,Math.abs(x1-x0)),Math.max(1e-3,Math.abs(y1-y0)),Math.max(1e-3,Math.abs(z1-z0))); }
+    function rod(parts,ax,ay,az,bx2,by,bz,t){ var d=new T.Vector3(bx2-ax,by-ay,bz-az), L=d.length(); d.normalize(); parts.push([BN,new T.Matrix4().compose(new T.Vector3((ax+bx2)/2,(ay+by)/2,(az+bz)/2),new T.Quaternion().setFromUnitVectors(XV,d),new T.Vector3(L,t,t))]); }
+    /* many small parts merged into one indexed mesh: one draw, shared corners */
+    function merge(parts){ var P3=[], N3=[], I3=[], v=new T.Vector3(), nm=new T.Matrix3();
+      for(var a=0;a<parts.length;a++){ var gg=parts[a][0], M=parts[a][1], pa=gg.attributes.position, na=gg.attributes.normal, ix=gg.index, o0=P3.length/3; nm.getNormalMatrix(M);
+        for(var b=0;b<pa.count;b++){ v.fromBufferAttribute(pa,b).applyMatrix4(M); P3.push(v.x,v.y,v.z); v.fromBufferAttribute(na,b).applyMatrix3(nm).normalize(); N3.push(v.x,v.y,v.z); }
+        if(ix) for(b=0;b<ix.count;b++) I3.push(o0+ix.getX(b)); else for(b=0;b<pa.count;b++) I3.push(o0+b); }
+      var o=new T.BufferGeometry(); o.setAttribute('position',new T.Float32BufferAttribute(P3,3)); o.setAttribute('normal',new T.Float32BufferAttribute(N3,3)); o.setIndex(I3); o.computeBoundingSphere(); return o; }
+    function boxes(list,m,cast){ if(!list.length) return null; var im=new T.InstancedMesh(BOXG,m,list.length/6);
+      for(var q=0;q<list.length;q+=6){ dmy.position.set((list[q]+list[q+3])/2,(list[q+1]+list[q+4])/2,(list[q+2]+list[q+5])/2); dmy.rotation.set(0,0,0);
+        dmy.scale.set(Math.abs(list[q+3]-list[q]),Math.abs(list[q+4]-list[q+1]),Math.abs(list[q+5]-list[q+2])); dmy.updateMatrix(); im.setMatrixAt(q/6,dmy.matrix); }
+      im.castShadow=!!cast; im.receiveShadow=true; g.add(im); return im; }
+    function insts(geo,m,list,fn,cast){ if(!list.length) return null; var im=new T.InstancedMesh(geo,m,list.length);
+      for(var q=0;q<list.length;q++){ dmy.position.set(0,0,0); dmy.rotation.set(0,0,0); dmy.scale.set(1,1,1); fn(list[q]); dmy.updateMatrix(); im.setMatrixAt(q,dmy.matrix); }
+      im.castShadow=!!cast; im.receiveShadow=true; g.add(im); return im; }
+    function one(geo,m,x,y,z,s,ry,cast){ var me=new T.Mesh(geo,m); me.position.set(x,y,z); me.scale.setScalar(s||1); me.rotation.y=ry||0; me.castShadow=cast!==false; me.receiveShadow=true; g.add(me); return me; }
+
+    var sill=[], lint=[], keys=[], bslab=[], bbr=[], bals=[], dent=[], brac=[], stk=[];
+    /* the towers */
+    for(i=0;i<TOW.length;i++){ var tw=TOW[i], x0=tw.x0, x1=tw.x1, z=tw.z, zb=z+tw.d, cb=tw.cb, rf=cb+1.6;
+      box(g,x0,0,z,x1,rf,zb,10,true,'brk');
+      /* a stone base for the lobby floor and its capping course; two string courses */
+      box(g,x0-0.1,0,z-0.1,x1+0.1,2.75,zb,3,true,'lime'); box(g,x0-0.16,2.75,z-0.16,x1+0.16,3.0,zb,0,true,'lime');
+      var sc=3.4+(tw.r-1)*3.1-0.35; box(g,x0-0.06,sc-0.09,z-0.06,x1+0.06,sc+0.09,zb,0,false,'lime');
+      /* a cornice over the second floor: frieze, brackets, a projecting corona */
+      box(g,x0-0.07,8.55,z-0.07,x1+0.07,8.82,zb,0,false,'lime'); box(g,x0-0.62,9.2,z-0.62,x1+0.62,9.4,zb,0,true,'lime'); box(g,x0-0.5,9.4,z-0.5,x1+0.5,9.5,zb,0,false,'lime');
+      for(var bq2=x0+0.3; bq2<x1-0.2; bq2+=0.9) brac.push(bq2,8.82,z-0.55, bq2+0.16,9.2,z);
+      /* the cornice: frieze, dentils, brackets under a projecting corona, a crown */
+      box(g,x0-0.08,cb,z-0.08,x1+0.08,cb+0.5,zb,0,false,'lime'); box(g,x0-0.3,cb+0.98,z-0.3,x1+0.3,cb+1.1,zb,0,false,'lime');
+      box(g,x0-0.95,cb+1.1,z-0.95,x1+0.95,cb+1.42,zb,0,true,'lime'); box(g,x0-0.78,cb+1.42,z-0.78,x1+0.78,cb+1.6,zb,0,false,'lime');
+      for(var bq=x0+0.25; bq<x1-0.2; bq+=1.1) brac.push(bq,cb+0.55,z-0.85, bq+0.2,cb+0.98,z);
+      for(var sz=z+0.3; sz<zb-0.3; sz+=1.1){ brac.push(x0-0.85,cb+0.55,sz, x0,cb+0.98,sz+0.2); brac.push(x1,cb+0.55,sz, x1+0.85,cb+0.98,sz+0.2); }
+      for(var dq=x0+0.06; dq<x1-0.1; dq+=0.24) dent.push(dq,cb+0.5,z-0.2, dq+0.12,cb+0.68,z);
+      /* the parapet with its coping, a stair house and two chimney stacks on the roof */
+      box(g,x0,rf,z,x1,cb+2.35,z+0.35,10,true,'brk'); box(g,x0,rf,z,x0+0.35,cb+2.35,zb,10,true,'brk'); box(g,x1-0.35,rf,z,x1,cb+2.35,zb,10,true,'brk');
+      box(g,x0-0.06,cb+2.35,z-0.06,x1+0.06,tw.top,z+0.41,0,false,'lime'); box(g,x0-0.06,cb+2.35,z,x0+0.41,tw.top,zb,0,false,'lime'); box(g,x1-0.41,cb+2.35,z,x1+0.06,tw.top,zb,0,false,'lime');
+      box(g,x0+2,rf,z+3,x0+5,rf+2.8,z+6,10,true,'brk'); box(g,x0+1.9,rf+2.8,z+2.9,x0+5.1,rf+2.95,z+6.1,0,false,'lime');
+      stk.push(x1-3.2,rf,zb-2.2, x1-2.5,rf+1.9,zb-1.5); stk.push(x0+8,rf,zb-2.0, x0+8.7,rf+1.6,zb-1.3);
+      /* every window: a stone sill, a lintel with a keystone */
+      for(j=tw.i0;j<tw.i1;j++){ var wv=WIN[j];
+        sill.push(wv.x-0.1,wv.y-0.12,z-0.16, wv.x+wv.w+0.1,wv.y,z+0.02); lint.push(wv.x-0.14,wv.y+wv.h,z-0.05, wv.x+wv.w+0.14,wv.y+wv.h+0.26,z+0.02);
+        keys.push(wv.cx-0.09,wv.y+wv.h-0.05,z-0.09, wv.cx+0.09,wv.y+wv.h+0.32,z); }
+      /* balconies: a stone slab on two brackets, an iron railing */
+      for(q=0;q<tw.bal.length;q++) for(r=2;r<tw.r-1;r++){ var bw=WIN[tw.i0+r*tw.c+tw.bal[q]];
+        bslab.push(bw.x-0.45,bw.y-0.16,z-1.0, bw.x+bw.w+0.45,bw.y-0.02,z);
+        bbr.push(bw.x-0.32,bw.y-0.52,z-0.8, bw.x-0.2,bw.y-0.16,z); bbr.push(bw.x+bw.w+0.2,bw.y-0.52,z-0.8, bw.x+bw.w+0.32,bw.y-0.16,z);
+        bals.push([bw.x-0.45,bw.y-0.02,z,bw.w+0.9]); }
+    }
+    /* the side windows behind the fire escapes */
+    for(i=0;i<SWIN.length;i++){ var sw=SWIN[i], s=sw.s, xa=sw.x, xb=sw.x+s*0.16, xl=sw.x+s*0.05;
+      sill.push(Math.min(xa,xb),sw.y-0.12,sw.z-sw.w/2-0.1, Math.max(xa,xb),sw.y,sw.z+sw.w/2+0.1);
+      lint.push(Math.min(xa,xl),sw.y+sw.h,sw.z-sw.w/2-0.14, Math.max(xa,xl),sw.y+sw.h+0.26,sw.z+sw.w/2+0.14); }
+    /* the near roofs: brick blocks, a coping lip, tar on top */
+    for(i=0;i<ROOF.length;i++){ var R2=ROOF[i];
+      box(g,R2.x0,0,R2.z0,R2.x1,R2.h-0.12,R2.z1,10,true,'brk'); box(g,R2.x0+0.25,R2.h-0.12,R2.z0+0.25,R2.x1-0.25,R2.h-0.04,R2.z1-0.25,9,false,'tar');
+      box(g,R2.x0-0.05,R2.h-0.12,R2.z0-0.06,R2.x1+0.05,R2.h,R2.z0+0.25,0,true,'lime'); box(g,R2.x0-0.05,R2.h-0.12,R2.z0,R2.x0+0.25,R2.h,R2.z1,0,true,'lime'); box(g,R2.x1-0.25,R2.h-0.12,R2.z0,R2.x1+0.05,R2.h,R2.z1,0,true,'lime'); }
+    var NWIN=[];
+    for(i=0;i<ROOFLIT.length;i++){ var nl=ROOFLIT[i]; NWIN.push({x:nl[0],y:nl[1],z:nl[2],w:0.55,h:0.75,lit:1}); NWIN.push({x:nl[0],y:nl[1]-3.1,z:nl[2],w:0.55,h:0.75,lit:0}); }
+    [[12.0,11.2,-14],[22,9.8,-12],[25,9.8,-12],[28,9.8,-12],[36,10.6,-14],[39,10.6,-14]].forEach(function(n){ NWIN.push({x:n[0],y:n[1],z:n[2],w:0.55,h:0.75,lit:0}); NWIN.push({x:n[0],y:n[1]-3.1,z:n[2],w:0.55,h:0.75,lit:0}); });
+    for(i=0;i<NWIN.length;i++){ var nw=NWIN[i]; sill.push(nw.x-0.06,nw.y-0.07,nw.z-0.1, nw.x+nw.w+0.06,nw.y,nw.z+0.02); lint.push(nw.x-0.08,nw.y+nw.h,nw.z-0.04, nw.x+nw.w+0.08,nw.y+nw.h+0.14,nw.z+0.02); }
+    boxes(sill,mLim,false); boxes(lint,mLim,false); if(!MOB){ boxes(keys,mLim,false); boxes(dent,mLim,false); } boxes(bslab,mLim,!MOB); boxes(bbr,mLim,false); boxes(brac,mLim,false); boxes(stk,mat(10,'brk'),true);
+
+    /* the balcony railing: top and bottom rails, balusters at a hand's spacing */
+    var rp=[], RWd=2.0, bb, bzz;
+    bx(rp,0,0.96,-1.0,RWd,1.02,-0.94); bx(rp,0,0.08,-0.99,RWd,0.12,-0.95); bx(rp,0,0.96,-1.0,0.05,1.02,0); bx(rp,RWd-0.05,0.96,-1.0,RWd,1.02,0);
+    for(bb=0.08; bb<RWd-0.05; bb+=0.16) bx(rp,bb,0.1,-0.985,bb+0.024,0.97,-0.961);
+    for(bzz=-0.78; bzz<-0.05; bzz+=0.22){ bx(rp,0.01,0.1,bzz,0.034,0.97,bzz+0.024); bx(rp,RWd-0.034,0.1,bzz,RWd-0.01,0.97,bzz+0.024); }
+    insts(merge(rp),mFe,bals,function(b){ dmy.position.set(b[0],b[1],b[2]); dmy.scale.set(b[3]/RWd,1,1); },false);
+
+    /* the fire escapes: a grated landing with a railing at every floor, a steep stair between, a ladder down from the first, a gooseneck over the parapet */
+    function feUnit(L,s,dir,stair){ var p=[], k;
+      function fb(a0,y0,z0,a1,y1,z1){ bx(p,Math.min(a0*s,a1*s),y0,z0,Math.max(a0*s,a1*s),y1,z1); }
+      fb(0.05,-0.05,0, 1.15,0,L); fb(0.05,-0.12,0, 1.15,-0.05,0.05); fb(0.05,-0.12,L-0.05, 1.15,-0.05,L); fb(1.1,-0.12,0, 1.15,-0.05,L);
+      fb(1.11,0.93,0, 1.15,0.97,L); fb(1.115,0.47,0, 1.145,0.5,L); fb(1.115,0.06,0, 1.145,0.12,L);
+      for(k=0.3;k<L;k+=0.55) fb(1.12,0,k,1.142,0.95,k+0.022);
+      fb(0.05,0.93,0, 1.15,0.97,0.04); fb(0.05,0.93,L-0.04, 1.15,0.97,L); fb(0.05,0,0,0.09,0.97,0.04); fb(0.05,0,L-0.04,0.09,0.97,L);
+      fb(0.6,0,0,0.62,0.95,0.02); fb(0.6,0,L-0.02,0.62,0.95,L);
+      rod(p,0.06*s,-0.8,0.35, 1.1*s,-0.06,0.35,0.05); rod(p,0.06*s,-0.8,L-0.35, 1.1*s,-0.06,L-0.35,0.05);
+      if(stair){ var zm=L/2, zA=zm-dir*1.15, zB2=zm+dir*1.15;
+        rod(p,0.52*s,0,zA, 0.52*s,3.1,zB2,0.04); rod(p,1.04*s,0,zA, 1.04*s,3.1,zB2,0.04); rod(p,1.08*s,0.9,zA, 1.08*s,4.0,zB2,0.03);
+        for(k=1;k<9;k++){ var ty=k*3.1/9, tz=lerp(zA,zB2,k/9); fb(0.52,ty-0.02,tz-0.1,1.04,ty+0.01,tz+0.1); } }
+      return merge(p); }
+    function feTop(s,hgt){ var p=[]; rod(p,0.62*s,0,3.2, 0.62*s,hgt,3.2,0.045); rod(p,0.62*s,0,3.7, 0.62*s,hgt,3.7,0.045);
+      for(var k=0.3;k<hgt;k+=0.32) rod(p,0.62*s,k,3.2, 0.62*s,k,3.7,0.025);
+      rod(p,0.62*s,hgt,3.2, -0.5*s,hgt+0.5,3.2,0.045); rod(p,0.62*s,hgt,3.7, -0.5*s,hgt+0.5,3.7,0.045); return merge(p); }
+    for(i=0;i<TOW.length;i++){ var tf=TOW[i]; if(!tf.fe) continue; var L=tf.fes[0][1]-tf.fes[0][0], uA=feUnit(L,tf.fe,1,true), uB=feUnit(L,tf.fe,-1,true), uT=feUnit(L,tf.fe,1,false), lv=[], lo=[];
+      var tg=feTop(tf.fe,tf.cb+2.6-(3.15+(tf.r-1)*3.1)), dp=[]; rod(dp,0.62*tf.fe,-2.6,3.2, 0.62*tf.fe,0.3,3.2,0.045); rod(dp,0.62*tf.fe,-2.6,3.7, 0.62*tf.fe,0.3,3.7,0.045); for(var dk=-2.4; dk<0.2; dk+=0.32) rod(dp,0.62*tf.fe,dk,3.2, 0.62*tf.fe,dk,3.7,0.025);
+      var dg=merge(dp);
+      for(var fs=0;fs<tf.fes.length;fs++) for(r=0;r<tf.r-1;r++) (r%2?lo:lv).push([r,tf.fes[fs][0]]);
+      insts(uA,mFe,lv,function(v){ dmy.position.set(tf.fex,3.15+v[0]*3.1,v[1]); },!MOB);
+      insts(uB,mFe,lo,function(v){ dmy.position.set(tf.fex,3.15+v[0]*3.1,v[1]); },!MOB);
+      for(fs=0;fs<tf.fes.length;fs++){ var fz0=tf.fes[fs][0];
+        one(uT,mFe,tf.fex,3.15+(tf.r-1)*3.1,fz0,1,0,true); one(tg,mFe,tf.fex,3.15+(tf.r-1)*3.1,fz0,1,0,true); one(dg,mFe,tf.fex,3.15,fz0,1,0,true); } }
+
+    /* the water tower: cedar staves on a tank and a cone roof, iron hoops, legs, bracing, a ladder */
+    var st=[], ir=[], ro=[], k, b0=WT.leg+0.24;
+    put(st,new T.CylinderGeometry(WT.rt,WT.rb,WT.ht,56,1,true),0,b0+WT.ht/2,0,1,1,1);
+    put(st,new T.CylinderGeometry(WT.rb+0.14,WT.rb+0.14,0.12,48),0,b0-0.06,0,1,1,1);
+    put(ro,new T.ConeGeometry(WT.rr,WT.rh,56,1,true),0,b0+WT.ht+WT.rh/2,0,1,1,1);
+    for(k=0;k<WT.hoops.length;k++){ var f=WT.hoops[k]; put(ir,new T.TorusGeometry(lerp(WT.rb,WT.rt,f)+0.02,0.03,4,48),0,b0+f*WT.ht,0,1,1,1,Math.PI/2,0,0); }
+    put(ir,new T.TorusGeometry(WT.rr-0.02,0.035,4,48),0,b0+WT.ht+0.02,0,1,1,1,Math.PI/2,0,0);
+    put(ir,new T.CylinderGeometry(0.05,0.08,0.4,10),0,b0+WT.ht+WT.rh+0.15,0,1,1,1); put(ir,new T.ConeGeometry(0.16,0.14,12),0,b0+WT.ht+WT.rh+0.4,0,1,1,1);
+    var LG4=[[-1,-1],[1,-1],[1,1],[-1,1]];
+    for(k=0;k<4;k++){ var p4=LG4[k], n4=LG4[(k+1)%4]; bx(ir,p4[0]-0.08,0,p4[1]-0.08,p4[0]+0.08,WT.leg+0.06,p4[1]+0.08); bx(ir,p4[0]-0.14,0,p4[1]-0.14,p4[0]+0.14,0.08,p4[1]+0.14);
+      rod(ir,p4[0],0.12,p4[1], n4[0],WT.leg-0.12,n4[1],0.04); rod(ir,n4[0],0.12,n4[1], p4[0],WT.leg-0.12,p4[1],0.04); rod(ir,p4[0],WT.leg*0.5,p4[1], n4[0],WT.leg*0.5,n4[1],0.06); }
+    bx(ir,-1.25,WT.leg,-0.62,1.25,WT.leg+0.18,-0.48); bx(ir,-1.25,WT.leg,0.48,1.25,WT.leg+0.18,0.62); bx(ir,-0.62,WT.leg,-1.25,-0.48,WT.leg+0.18,1.25); bx(ir,0.48,WT.leg,-1.25,0.62,WT.leg+0.18,1.25);
+    var la=Math.PI*1.3, lr=WT.rb+0.22, lcx=lr*Math.cos(la), lcz=lr*Math.sin(la), ltx=-Math.sin(la)*0.21, ltz=Math.cos(la)*0.21, ltop=b0+WT.ht+0.28;
+    rod(ir,lcx-ltx,0,lcz-ltz, lcx-ltx,ltop,lcz-ltz,0.045); rod(ir,lcx+ltx,0,lcz+ltz, lcx+ltx,ltop,lcz+ltz,0.045);
+    for(var ly=0.3; ly<ltop-0.1; ly+=0.3) rod(ir,lcx-ltx,ly,lcz-ltz, lcx+ltx,ly,lcz+ltz,0.028);
+    for(ly=b0+0.4; ly<ltop; ly+=1.0){ rod(ir,lcx-ltx,ly,lcz-ltz, (lcx-ltx)*0.9,ly,(lcz-ltz)*0.9,0.03); rod(ir,lcx+ltx,ly,lcz+ltz, (lcx+ltx)*0.9,ly,(lcz+ltz)*0.9,0.03); }
+    rod(ir,lcx-ltx,ltop,lcz-ltz, (lcx-ltx)*0.72,ltop+0.3,(lcz-ltz)*0.72,0.045); rod(ir,lcx+ltx,ltop,lcz+ltz, (lcx+ltx)*0.72,ltop+0.3,(lcz+ltz)*0.72,0.045);
+    var WG={st:merge(st), ir:merge(ir), ro:merge(ro)};
+    function wtower(x,y,z,s,ry){ one(WG.st,mCed,x,y,z,s,ry); one(WG.ro,mCed,x,y,z,s,ry); one(WG.ir,mFe,x,y,z,s,ry); }
+    wtower(WT.x,WT.y0,WT.z,1,0);
+    var T0=TOW[0], T1=TOW[1], T2=TOW[2], T3=TOW[3], T4=TOW[4];
+    wtower(-51,T0.cb+1.6,T0.z+7,1.15,0.4); wtower(55,T1.cb+1.6,T1.z+7.5,1.15,-0.5); wtower(-24,T2.cb+1.6,T2.z+7,1.1,0.3); wtower(22,T3.cb+1.6,T3.z+8,1.1,-0.3);
+    /* vents and aerials */
+    var vp=[]; put(vp,new T.CylinderGeometry(0.1,0.1,0.75,12),0,0.375,0,1,1,1); put(vp,new T.CylinderGeometry(0.32,0.24,0.14,16),0,0.82,0,1,1,1); put(vp,new T.ConeGeometry(0.34,0.18,16),0,0.98,0,1,1,1);
+    var VENT=[[8.3,12.4,-10.6,1],[8.4,12.4,-5.2,0.9],[9.7,13.3,-13.1,1.1],[13.2,13.3,-7.2,0.9],[15.3,12.0,-11.0,1],[18.2,12.0,-8.5,1.2],[T4.x0+9,T4.cb+1.6,T4.z+5,2.2],[T4.x1-6,T4.cb+1.6,T4.z+8,2.2],[T2.x0+12,T2.cb+1.6,T2.z+4,2],[T3.x0+4,T3.cb+1.6,T3.z+6,2]];
+    insts(merge(vp),mZn,VENT,function(v){ dmy.position.set(v[0],v[1],v[2]); dmy.scale.setScalar(v[3]); },true);
+    var bv=[]; bx(bv,-0.35,0,-0.3,0.35,0.55,0.3); bx(bv,-0.42,0.55,-0.37,0.42,0.6,0.37); for(k=0.1;k<0.5;k+=0.09) bx(bv,-0.3,k,-0.32,0.3,k+0.03,-0.3);
+    insts(merge(bv),mZn,[[12.2,13.3,-12.6],[6.0,12.4,-5.6],[16.8,12.0,-6.0]],function(v){ dmy.position.set(v[0],v[1],v[2]); },true);
+    var ae=[], ax=7.0, az=-7.2, ay=RD.y1+0.12;
+    rod(ae,ax,ay,az, ax,ay+3.4,az,0.05); rod(ae,ax,ay+2.78,az-0.7, ax,ay+2.78,az+0.8,0.035);
+    var AL=[1.2,1.0,0.8,0.6]; for(k=0;k<AL.length;k++) rod(ae,ax-AL[k]/2,ay+2.78,az-0.55+k*0.4, ax+AL[k]/2,ay+2.78,az-0.55+k*0.4,0.022);
+    rod(ae,ax-0.5,ay+3.28,az, ax+0.5,ay+3.28,az,0.022); rod(ae,ax,ay+2.2,az, ax-1.2,RD.y1+0.1,az-1.3,0.01); rod(ae,ax,ay+2.2,az, ax+1.1,RD.y1+0.1,az+1.0,0.01);
+    rod(ae,T4.x0+4,T4.cb+1.6,T4.z+9, T4.x0+4,T4.cb+9,T4.z+9,0.12); rod(ae,T4.x0+2.6,T4.cb+7.5,T4.z+9, T4.x0+5.4,T4.cb+7.5,T4.z+9,0.06); rod(ae,T4.x0+3,T4.cb+8.4,T4.z+9, T4.x0+5,T4.cb+8.4,T4.z+9,0.06);
+    rod(ae,T4.x1-3,T4.cb+1.6,T4.z+10, T4.x1-3,T4.cb+6.5,T4.z+10,0.1);
+    one(merge(ae),mFe,0,0,0,1,0,true);
+
+    /* the rooftop door: a stair house on the first roof, its steel door swung open, the stair inside lit */
+    box(g,RD.x0,RD.y0,RD.z0,RD.x1,RD.y1,RD.z1,10,true,'brk'); box(g,RD.x0-0.08,RD.y1,RD.z0-0.08,RD.x1+0.08,RD.y1+0.12,RD.z1+0.08,0,true,'lime');
+    box(g,RD.dx0-0.08,RD.y0,RD.z0-0.07,RD.dx0,RD.dy1+0.08,RD.z0+0.01,5,true,'zinc'); box(g,RD.dx1,RD.y0,RD.z0-0.07,RD.dx1+0.08,RD.dy1+0.08,RD.z0+0.01,5,true,'zinc'); box(g,RD.dx0-0.08,RD.dy1,RD.z0-0.07,RD.dx1+0.08,RD.dy1+0.08,RD.z0+0.01,5,true,'zinc');
+    var sc2=artCanvas(64,128), sg=sc2.getContext('2d'), gr=sg.createLinearGradient(0,0,0,128); gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.55,'#c9d6ea'); gr.addColorStop(1,'#5d6c88'); sg.fillStyle=gr; sg.fillRect(0,0,64,128);
+    sg.fillStyle='rgba(30,36,52,0.55)'; for(k=0;k<6;k++) sg.fillRect(0,128-k*14-6,64-k*7,3); sg.fillRect(54,20,3,108); sg.fillStyle='rgba(30,36,52,0.4)'; sg.fillRect(6,30,26,2);
+    var stx=new T.CanvasTexture(sc2); stx.colorSpace=T.SRGBColorSpace;
+    var dl=new T.Mesh(new T.PlaneGeometry(RD.dx1-RD.dx0,RD.dy1-RD.y0), new T.MeshBasicMaterial({map:stx, color:new T.Color(0.9,1.0,1.2), side:T.DoubleSide})); dl.position.set((RD.dx0+RD.dx1)/2,(RD.y0+RD.dy1)/2,RD.z0-0.005); g.add(dl);
+    var hg=new T.Group(); hg.position.set(RD.dx0,RD.y0,RD.z0-0.04); hg.rotation.y=2.05; g.add(hg);
+    var lf=new T.Mesh(BOXG,mat(5,'door')); lf.scale.set(RD.dx1-RD.dx0,RD.dy1-RD.y0-0.02,0.05); lf.position.set((RD.dx1-RD.dx0)/2,(RD.dy1-RD.y0)/2,0); lf.castShadow=true; lf.receiveShadow=true; hg.add(lf);
+    var bl=new T.Mesh(new T.SphereGeometry(0.07,12,8), new T.MeshBasicMaterial({color:new T.Color(6,6.5,7.5)})); bl.position.set((RD.dx0+RD.dx1)/2,RD.dy1+0.3,RD.z0-0.18); g.add(bl);
+    var cg=new T.Mesh(new T.TorusGeometry(0.1,0.012,4,16), mFe); cg.position.copy(bl.position); cg.rotation.x=Math.PI/2; g.add(cg);
+    box(g,(RD.dx0+RD.dx1)/2-0.06,RD.dy1+0.38,RD.z0-0.2,(RD.dx0+RD.dx1)/2+0.06,RD.dy1+0.44,RD.z0,5,false,'zinc');
+
+    /* ---- every window is a room ---- */
+    var rooms=[], LM=[3,0,1,2];
+    function dimRoom(sd,dark,cool){ var h1=hsh(sd*1.31+0.1), h2=hsh(sd*2.73+0.3), h3=hsh(sd*3.97+0.7), h4=hsh(sd*5.11+0.9), h5=hsh(sd*6.37+0.2), s=0.35+0.65*hsh(sd*7.7+0.4);
+      var ty=dark?0:(cool?(h1<0.45?2:3):(h1<0.55?1:0));
+      var mid=h2<0.1?Math.floor(h3*4):(h2<0.55?4+Math.floor(h3*4):-1); if(ty===0 && mid>=0 && mid<4) mid=4+Math.floor(h3*4);
+      var fr=h4<0.32?1:(h4<0.55?2:(h4<0.68?3:(h4<0.78?4:0))), L=[0,0,0];
+      if(ty===1) L=[0.62*s,0.37*s,0.18*s]; else if(ty===2) L=[0.13*s,0.18*s,0.42*s]; else if(ty===3) L=[0.21*s,0.22*s,0.26*s];
+      return [Math.floor(h5*8),mid,fr,ty,L]; }
+    for(i=0;i<WIN.length;i++){ var w2=WIN[i], T5=TOW[w2.t], sd=hsh(i*3.17+0.5), K;
+      if(w2.lit){ var kk=w2.k<0?-1:w2.k; K=[Math.floor(hsh(i*9.1)*8),LM[(kk+1+4)%4],hsh(i*4.3)<0.5?0:5,4,[0,0,0]]; rooms.push([w2.cx,w2.y+w2.h/2,T5.z-0.02,w2.w,w2.h,0,3.4,sd,w2.row,T5.r,kk,kk<0?0:kk%2,K]); continue; }
+      K=dimRoom(i+0.5,w2.dark,hsh(i*1.37)<0.62);
+      if(w2===WA) K=[0,1,5,1,[0.55,0.33,0.16]];
+      rooms.push([w2.cx,w2.y+w2.h/2,T5.z-0.02,w2.w,w2.h,0,3.4,sd,w2.row,T5.r,0,0,K]); }
+    for(i=0;i<SWIN.length;i++){ var s2=SWIN[i], Ks=dimRoom(i*1.7+900.5,hsh(i*2.9)<(s2.fe?0.04:0.15),hsh(i*1.9)<0.6); if(s2.fe && Ks[3]===0){ Ks[3]=1; Ks[4]=[0.5,0.3,0.15]; } if(s2.fe) Ks[4]=Ks[4].map(function(c){ return c*1.6; });
+      rooms.push([s2.x+s2.s*0.02,s2.y+s2.h/2,s2.z,s2.w,s2.h,-s2.s*Math.PI/2,3.0,hsh(i*5.3+2.0),-100,10,0,0,Ks]); }
+    for(i=0;i<NWIN.length;i++){ var n2=NWIN[i], Kn=dimRoom(i*2.3+700.5,!n2.lit && hsh(i*3.3)<0.4,false); if(n2.lit){ Kn[3]=1; Kn[4]=[0.75,0.45,0.22]; if(Kn[2]===2) Kn[2]=1; }
+      rooms.push([n2.x+n2.w/2,n2.y+n2.h/2,n2.z-0.02,n2.w,n2.h,0,2.0,hsh(i*7.7+3.0),-100,10,0,0,Kn]); }
+    var cs=MOB?128:256, RA=paintRooms(cs);
+    function rtex(c){ var t3=new T.CanvasTexture(c); t3.colorSpace=T.NoColorSpace; t3.minFilter=T.LinearMipmapLinearFilter; t3.anisotropy=ANI; return t3; }
+    var IU={tA:{value:rtex(RA.a)}, tE:{value:rtex(RA.e)}, uT:{value:0}, uCalm:{value:0}, uFpx:{value:F*GDPR}, uCs:{value:cs},
+      uCB:{value:new T.Vector3(0.06,0.38,0.98)}, uCP:{value:new T.Vector3(0.133,0.093,0.965)}, uHaze:U.uHaze, uFog:U.uFog};
+    var n=rooms.length, qg=new T.PlaneGeometry(1,1), aS=new Float32Array(n*4), aR=new Float32Array(n*4), aV=new Float32Array(n*4), aL=new Float32Array(n*3);
+    var IM=new T.ShaderMaterial({uniforms:IU, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2,
+      vertexShader:['attribute vec4 aS;','attribute vec4 aR;','attribute vec4 aV;','attribute vec3 aL;',
+        'varying vec3 vO;','varying vec3 vC;','varying vec3 vL;','varying vec4 vS;','varying vec4 vR;','varying vec4 vV;','varying float vD;',
+        'void main(){ mat4 M=modelMatrix*instanceMatrix; vec4 wp=M*vec4(position,1.0); vec3 cl=(inverse(M)*vec4(cameraPosition,1.0)).xyz;',
+        ' vO=vec3(position.xy*aS.xy,0.0); vC=cl*vec3(aS.xy,1.0); vS=aS; vR=aR; vV=aV; vL=aL; vD=distance(wp.xyz,cameraPosition);',
+        ' gl_Position=projectionMatrix*viewMatrix*wp; }'].join('\n'),
+      fragmentShader:['uniform sampler2D tA;','uniform sampler2D tE;','uniform float uT, uCalm, uFpx, uCs;','uniform vec3 uCB, uCP, uHaze;','uniform vec2 uFog;',
+        'varying vec3 vO;','varying vec3 vC;','varying vec3 vL;','varying vec4 vS;','varying vec4 vR;','varying vec4 vV;','varying float vD;',
+        'float LOD; vec3 Lc, Lp, AMB;',
+        'vec4 tx(sampler2D s, float row, float idx, vec2 uv){ uv=clamp(uv,vec2(0.012),vec2(0.988)); return textureLod(s, vec2((idx+uv.x)*0.125, 1.0-(row+1.0-uv.y)*0.5), LOD); }',
+        'vec3 lit(vec3 p, vec3 n){ vec3 l=Lp-p; float dd=dot(l,l); float nl=dot(n,l)*inversesqrt(dd); return Lc*(0.3+0.7*max(nl,0.0))/(1.0+0.5*dd)+AMB; }',
+        'void main(){',
+        ' float w=vS.x, h=vS.y, D=vS.z, sd=vS.w, ty=vV.w;',
+        ' LOD=max(0.0, log2(uCs*vD/(2.4*w*uFpx)));',
+        ' vec3 d=normalize(vO-vC); d.z=max(d.z,0.03);',
+        ' float RW=w*2.4, yF=-h*0.5-0.95, yC=h*0.5+0.55, RV=0.14, zB=RV+D;',
+        ' Lc=vL; Lp=vec3(0.0,yC-0.35,RV+D*0.5);',
+        ' vec3 scr=vec3(0.5,0.68,1.0)*1.3, lamp=vec3(0.0), tv=vec3(0.015,0.02,0.035), hall=vec3(0.0); float on=1.0;',
+        ' if(ty<0.5){ Lc=vec3(0.0); scr*=0.0; }',
+        ' else if(ty<1.5){ Lp=vec3((fract(sd*13.1)<0.5?-1.0:1.0)*RW*0.3, yF+1.35, RV+D*0.7); lamp=vec3(1.0,0.6,0.28)*0.9; hall=vec3(0.8,0.6,0.4)*0.35; }',
+        ' else if(ty<2.5){ float fl=0.7+0.3*sin(uT*6.0+sd*40.0)*sin(uT*1.7+sd*17.0); Lp=vec3(0.0,yF+1.0,zB-0.4); Lc*=fl; tv=vec3(0.35,0.5,1.0)*0.9*fl; }',
+        ' else if(ty<3.5){ lamp=vec3(0.9,0.82,0.72)*0.55; hall=vec3(0.5,0.45,0.4)*0.25; }',
+        ' else { float k=vR.z; on=(uCalm>0.5||k<0.0)?1.0:clamp((uT-0.7-k*0.13)/0.7,0.0,1.0); vec3 ac=vR.w>0.5?uCP:uCB;',
+        '   float pk=vR.w>0.5?1.75:1.0; Lc=ac*3.8*pk*on+vec3(0.01,0.012,0.03); Lp=vec3(0.0,yF+1.2,RV+D*0.5+0.7); scr=ac*9.0*pk*on+vec3(0.02); hall=ac*0.4*pk*on; tv=ac*0.8*pk*on; }',
+        /* TELOS's search: a band of blue light climbs each tower, room by room, a purple trail under it */
+        ' float sc=mod(uT*5.5,vR.y+14.0)-7.0, sb=(1.0-uCalm)*max(0.0,1.0-abs(vR.x-sc)/1.2), st=(1.0-uCalm)*max(0.0,1.0-abs(vR.x-sc+1.7)/0.9);',
+        ' if(ty<3.5) Lc+=uCB*sb*1.5+uCP*st*0.45;',
+        ' AMB=vec3(0.003,0.004,0.009)+Lc*0.04;',
+        ' vec3 col; vec3 p=vO+d*(RV/d.z);',
+        ' if(abs(p.x)>w*0.5||abs(p.y)>h*0.5){ col=vec3(0.3,0.12,0.075)*(AMB*1.5+Lc*0.03); }',
+        ' else {',
+        '  float tX=((d.x>0.0?RW*0.5:-RW*0.5)-p.x)/d.x, tY=((d.y>0.0?yC:yF)-p.y)/d.y, tZ=(zB-p.z)/d.z;',
+        '  float t=min(tZ,min(tX,tY)); vec3 q=p+d*t, n, alb, em=vec3(0.0);',
+        '  vec2 uv=vec2((q.x+RW*0.5)/RW,(q.y-yF)/(yC-yF));',
+        '  if(tZ<=tX && tZ<=tY){ n=vec3(0.0,0.0,-1.0); alb=tx(tA,0.0,vV.x,uv).rgb; vec3 e=tx(tE,0.0,vV.x,uv).rgb; em=e.r*lamp+e.g*tv+e.b*hall; }',
+        '  else if(tX<=tY){ n=vec3(-sign(d.x),0.0,0.0); alb=tx(tA,0.0,vV.x,vec2(d.x>0.0?0.99:0.01,uv.y)).rgb*(q.y-yF<0.1?0.55:1.0); }',
+        '  else if(d.y>0.0){ n=vec3(0.0,-1.0,0.0); alb=vec3(0.62,0.6,0.58); }',
+        '  else { n=vec3(0.0,1.0,0.0); alb=vec3(0.3,0.2,0.13)*(0.8+0.4*step(0.5,fract(q.x*3.3+sd))); }',
+        '  col=alb*alb*lit(q,n)+em;',
+        /* a person stands or sits near the glass, where the street can see them; furniture stands further in */
+        '  if(vV.y>-0.5){ float ps=step(vV.y,3.5), zm=RV+D*mix(0.5,0.36,ps), tm=(zm-p.z)/d.z; if(tm<t){ vec3 m=p+d*tm; vec2 sv=clamp(-vC.xy/max(-vC.z,0.1),vec2(-1.2),vec2(1.2)); m.xy-=ps*(zm*sv+vec2(0.0,0.3));',
+        '   vec2 mu=vec2((m.x+RW*0.5)/RW,(m.y-yF)/(yC-yF)); vec4 M=tx(tA,1.0,vV.y,mu);',
+        '   if(M.a>0.01){ vec3 E=tx(tE,1.0,vV.y,mu).rgb; vec3 mc=M.rgb*M.rgb*lit(m,vec3(0.0,0.0,-1.0))*0.16+E.r*scr+E.g*scr*0.2+E.b*lamp*1.4; col=mix(col,mc,M.a); } } }',
+        /* curtains, blinds, a sheer or a shade just inside the glass, lit through from the room */
+        '  float ft=vV.z;',
+        '  if(ft>0.5){ vec3 f=p+d*(0.06/d.z); vec3 Lr=lit(f,vec3(0.0,0.0,1.0)); float cv=0.0; vec3 cc=vec3(0.0);',
+        '   vec3 fab=mix(vec3(0.58,0.5,0.4),mix(vec3(0.36,0.42,0.56),vec3(0.55,0.36,0.34),step(0.5,fract(sd*5.3))),step(0.45,fract(sd*3.1)));',
+        '   if(ft<1.5||ft>4.5){ float gp=w*(ft>4.5?0.34:0.06+0.3*fract(sd*7.3))*(1.0-0.25*(f.y/h+0.5)); cv=smoothstep(gp-0.03,gp+0.03,abs(f.x)); cc=fab*fab*(Lr*0.6+AMB)*(0.7+0.3*sin(f.x*60.0+sd*9.0)); }',
+        '   else if(ft<2.5){ float yb=h*(0.35-0.8*fract(sd*5.7)), sl=fract(f.y/0.055); cv=step(yb,f.y)*(1.0-0.7*step(sl,0.18)); cc=vec3(0.64,0.62,0.58)*(Lr*0.4+AMB)*(0.7+0.6*sl); }',
+        '   else if(ft<3.5){ cv=0.62; cc=vec3(0.8,0.78,0.74)*(Lr*0.75+AMB)*(0.85+0.15*sin(f.x*45.0+sd*7.0)); }',
+        '   else { float yr=h*(0.25-0.45*fract(sd*4.9)); cv=step(yr,f.y); cc=vec3(0.76,0.7,0.58)*(Lr*0.65+AMB); }',
+        '   col=mix(col,cc,cv); }',
+        /* the glass catches a little of the sky and the search; the sash: an outer frame and a meeting rail */
+        '  float fr=0.05+0.45*pow(1.0-d.z,4.0);',
+        '  vec3 rf=mix(vec3(0.014,0.016,0.04),vec3(0.004,0.005,0.012),clamp(0.5-d.y*2.0,0.0,1.0))+uCB*sb*0.3;',
+        '  col=col*(1.0-fr)+rf*fr;',
+        '  vec2 fw=fwidth(p.xy)+1e-4; float fo=max(smoothstep(w*0.5-0.055-fw.x,w*0.5-0.055,abs(p.x)), smoothstep(h*0.5-0.055-fw.y,h*0.5-0.055,abs(p.y)));',
+        '  float mr=1.0-smoothstep(0.024,0.024+fw.y,abs(p.y-0.04)); float sa=max(fo,mr);',
+        '  col=mix(col,vec3(0.06,0.055,0.05)*(AMB*3.0+Lc*0.06)+vec3(0.002,0.0025,0.005),sa);',
+        ' }',
+        ' col=mix(col,uHaze,smoothstep(uFog.x,uFog.y,vD));',
+        ' gl_FragColor=vec4(col,1.0);',
+        '}'].join('\n')});
+    var imr=new T.InstancedMesh(qg,IM,n);
+    for(i=0;i<n;i++){ var rm=rooms[i], KV=rm[12];
+      dmy.position.set(rm[0],rm[1],rm[2]); dmy.rotation.set(0,rm[5],0); dmy.scale.set(rm[3],rm[4],1); dmy.updateMatrix(); imr.setMatrixAt(i,dmy.matrix);
+      aS.set([rm[3],rm[4],rm[6],rm[7]],i*4); aR.set([rm[8],rm[9],rm[10],rm[11]],i*4); aV.set([KV[0],KV[1],KV[2],KV[3]],i*4); aL.set(KV[4],i*3); }
+    qg.setAttribute('aS',new T.InstancedBufferAttribute(aS,4)); qg.setAttribute('aR',new T.InstancedBufferAttribute(aR,4)); qg.setAttribute('aV',new T.InstancedBufferAttribute(aV,4)); qg.setAttribute('aL',new T.InstancedBufferAttribute(aL,3));
+    imr.castShadow=false; imr.receiveShadow=false; g.add(imr);
+    return IU;
+  }
   var G=[], i, k;
   /* the drawing's world has +x to the right while looking down +z: mirror it once here, so the camera stays a true rotation */
   var WR=new T.Group(); WR.scale.x=-1; scene.add(WR);
@@ -2437,10 +2878,10 @@ function initGL(T){
   box(g,-6,0,14,6,4.4,14.3,5,false);
   var VD=vaultRoom(g);
 
-  /* a city of windows */
+  /* a city of windows: brick towers, every window a room */
   g=G[2];
   box(g,-260,-0.5,-60,260,0,260,3,false);
-  for(i=0;i<TOW.length;i++){ var tw=TOW[i]; box(g,tw.x0,0,tw.z,tw.x1,tw.h,tw.z+13,6); box(g,tw.x0+2,tw.h,tw.z+3,tw.x0+5,tw.h+2.5,tw.z+6,6); }
+  var CWU=cityWindows(g);
   for(i=0;i<SKY2.length;i++){ var sk=SKY2[i]; box(g,sk[0],0,108,sk[0]+sk[1],sk[2],118,6,false); }
 
   /* the workshop */
@@ -2646,6 +3087,8 @@ function initGL(T){
   (function(){ var tot=0; for(var j=0;j<SKY2.length;j++){ var sk=SKY2[j], nn=Math.min(70,Math.floor(sk[1]*sk[2]/7)); tot+=nn; }
     var flat=[]; for(var j2=0;j2<SKY2.length;j2++){ var s2=SKY2[j2], n2=Math.min(70,Math.floor(s2[1]*s2[2]/7)); for(var m=0;m<n2;m++) flat.push(s2); }
     cloud(G[2],flat.length,function(q,o){ var s3=flat[q]; o.x=s3[0]+0.5+PR()*(s3[1]-1); o.y=1+Math.floor(PR()*(s3[2]-2)/1.6)*1.6; o.z=107.8; col(o,PR()<0.5?ASB:ASP,0.25+0.8*PR()); o.s=0.22+0.12*PR(); o.v=0.2+0.6*PR(); }); })();
+  /* far city lights beyond the skyline, each twinkling at its own pace */
+  cloud(G[2],MOB?900:1800,function(q,o){ var z=125+Math.pow(PR(),0.7)*210; o.x=(PR()-0.5)*(300+z*2.4); o.z=z; o.y=0.2+Math.pow(PR(),3)*7; var pc=PR(); col(o,pc<0.4?ASB:(pc<0.72?ASP:[0.82,0.86,1.0]),0.35+1.1*PR()); o.s=0.3+0.32*PR(); o.v=1.0+2.4*PR(); });
   stars(G[2],700,0,60,320);
   /* the workshop: teal and blue motes over the drawing, a fall of them under TELOS's logo, the city through the window */
   cloud(G[3],320,function(q,o){ var b2=onBoard(PR(),PR()), h=Math.pow(PR(),1.7)*1.4; o.x=b2[0]; o.y=b2[1]+0.04+h; o.z=b2[2]; col(o,PR()<0.62?TLC:TBC,(1.25-h*0.75)*(0.3+0.7*PR())); o.s=0.008+0.012*PR(); o.d=0.02+0.06*PR(); o.v=0.3+0.9*PR(); });
@@ -2675,9 +3118,9 @@ function initGL(T){
   var hemi=new T.HemisphereLight(0x2c3c60,0x0b0908,0.3); scene.add(hemi);
   var spot=new T.SpotLight(0xffffff,0,30,0.9,0.7,2); spot.castShadow=true; spot.shadow.mapSize.set(SM,SM); spot.shadow.radius=4; spot.shadow.bias=-0.0006; spot.shadow.normalBias=0.03; scene.add(spot); scene.add(spot.target);
   var dir=new T.DirectionalLight(0x6d8fcf,0); dir.castShadow=true; dir.shadow.mapSize.set(SM,SM); dir.shadow.radius=5; dir.shadow.bias=-0.0006; dir.shadow.normalBias=0.04; scene.add(dir); scene.add(dir.target);
-  var pts=[]; for(i=0;i<4;i++){ var pl=new T.PointLight(0xffffff,0,14,1.6); scene.add(pl); pts.push(pl); }
+  var pts=[]; for(i=0;i<5;i++){ var pl=new T.PointLight(0xffffff,0,14,1.6); scene.add(pl); pts.push(pl); }
   var CAMB=new T.Color(0xffa055), CDOOR=new T.Color(0xffb878), CGOLD=new T.Color(0xffbc66), CTEAL=new T.Color(0x39d0d8), CTBLUE=new T.Color(0x58a6ff), CSLATE=new T.Color(0x8ea4c2), CWARM=new T.Color(0xffc68a), CMOON=new T.Color(0x6d8fcf);
-  var CASB=new T.Color(0x45a6fd), CASP=new T.Color(0x6656fb);
+  var CASB=new T.Color(0x45a6fd), CASP=new T.Color(0x6656fb), CROOF=new T.Color(0xcfdcff), CMOONV=new T.Color(0x8e98ff);
   function sp(x,y,z,tx,ty,tz,I,dist,ang,pen,c){ spot.color.copy(c); spot.position.set(-x,y,z); spot.target.position.set(-tx,ty,tz); spot.intensity=I; spot.distance=dist; spot.angle=ang; spot.penumbra=pen; spot.shadow.camera.far=dist; spot.target.updateMatrixWorld(); }
   function dl(x,y,z,tx,ty,tz,I,ext){ dir.position.set(-x,y,z); dir.target.position.set(-tx,ty,tz); dir.intensity=I; var c=dir.shadow.camera; c.left=-ext; c.right=ext; c.top=ext; c.bottom=-ext; c.near=0.5; c.far=400; c.updateProjectionMatrix(); dir.target.updateMatrixWorld(); }
   function pt(n,x,y,z,I,dist,c){ pts[n].position.set(-x,y,z); pts[n].intensity=I; pts[n].distance=dist; pts[n].color.copy(c||CAMB); }
@@ -2687,13 +3130,19 @@ function initGL(T){
   var EXP=[1.5,1.25,1.5,1.5,1.35,1.12], GLOW=[[0.035,0.02,0.01],[0,0,0],[0.012,0.014,0.055],[0.01,0.014,0.03],[0.02,0.014,0.008],[0,0,0]];
   var ALB=[PAL.az,PAL.au,PAL.az,PAL.ws,PAL.az,PAL.az];
   function rig(s,t,ex){
-    hemi.color.setHex(0x2c3c60); hemi.groundColor.setHex(0x0b0908); dir.color.copy(CMOON); SKYD.value=0;
+    hemi.color.setHex(0x2c3c60); hemi.groundColor.setHex(0x0b0908); dir.color.copy(CMOON); SKYD.value=0; pt(4,0,0,-50,0,1);
     if(s===0){ hemi.intensity=0.16; sp(5,2.6,39.4, 5,0,25, 160,44,0.9,0.6,CDOOR); dl(-40,46,70, 0,0,18, 0.06,40);
       pt(0,-5,5.4,3,14,9); pt(1,5,5.4,3,14,9); pt(2,-5,5.4,13,14,9); pt(3,5,5.4,13,14,9); }
     else if(s===1){ hemi.intensity=0.1; sp(1.0,2.92,7.22, 1.2,0,8.1, 34,12,0.85,0.75,CGOLD); dl(0,40,0, 0,0,7, 0,12);
       pt(0,-2.5,2.4,11.2,1.7,9,CGOLD); pt(1,3.9,2.5,11.4,1.9,7,CGOLD); pt(2,-4,2.6,3,0.6,8,CGOLD); pt(3,0,0,-50,0,1); }
-    else if(s===2){ hemi.intensity=0.14; hemi.color.setHex(0x26306a); sp(0,60,-60, 0,0,50, 0,10,0.5,0.5,CAMB); dl(-90,70,-120, 0,0,55, 0.1,110); dir.color.copy(CASP);
-      for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,24,q%2?CASP:CASB); } }
+    else if(s===2){ hemi.intensity=0.14; hemi.color.setHex(0x26306a);
+      /* the bulb over the open rooftop door lights the roof, the vents and the water tower's legs;
+         a low moon rakes the brick from the left, so cornices, sills and balconies stand out */
+      sp((RD.dx0+RD.dx1)/2,RD.dy1+0.3,RD.z0-0.3, 10.4,13.2,-11.4, 26,16,1.2,0.85,CROOF); dl(-140,90,10, 0,0,55, 1.0,115); dir.color.copy(CMOONV);
+      for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,24,q%2?CASP:CASB); }
+      /* the alleys: a lamp low between the towers lights each fire escape from below */
+      pt(0,TOW[3].x0-2.4,8.0,TOW[3].z+11,240,58,CASB); pt(4,TOW[2].x1+2.2,8.0,TOW[2].z+6,200,52,CASP);
+      CWU.uT.value=t; CWU.uCalm.value=(RM||ex>0)?1:0; CWU.uFpx.value=F*GDPR; }
     else if(s===3){ hemi.intensity=0.09; hemi.color.setHex(0x2a3446); var bc=onBoard(0.6,0.55), lb=0.85+0.3*breathAt(t); sp(LG.x,LG.y,LG.z, bc[0],bc[1],bc[2], 8*lb,7,0.66,0.6,CTEAL); dl(-16,7.5,1.2, 0,0,4.6, 0.22,9);
       pt(0,-4.4,2.5,3.0,0.8,3,CTBLUE); pt(1,0,3.3,6.5,1.0,9,CTBLUE); pt(2,LG.x,LG.y+0.15,LG.z,1.1*lb,4.5,CSLATE); pt(3,0,0,-50,0,1); }
     else if(s===5){ SKYD.value=1; hemi.intensity=GSUN.hemi; hemi.color.setHex(0xb4d0ee); hemi.groundColor.setHex(0x56603a); dir.color.setHex(0xffe6c2);
@@ -2862,12 +3311,14 @@ function initGL(T){
   var QV='varying vec2 vU;\nvoid main(){ vU=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
   var SCN='uniform sampler2D tS;\nuniform sampler2D t2;\nuniform vec4 uRect;\nvarying vec2 vU;\n'+
     'float inR(vec2 p){ return step(uRect.x,p.x)*step(p.x,uRect.z)*step(uRect.y,p.y)*step(p.y,uRect.w); }\n'+
+    'uniform vec4 uQa, uQb;\nuniform float uQon;\nfloat qe(vec2 a, vec2 b, vec2 p){ return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x); }\n'+
+    'float inQ(vec2 p){ if(uQon<0.5) return 1.0; float e0=qe(uQa.xy,uQa.zw,p), e1=qe(uQa.zw,uQb.xy,p), e2=qe(uQb.xy,uQb.zw,p), e3=qe(uQb.zw,uQa.xy,p); return (min(min(e0,e1),min(e2,e3))>=0.0||max(max(e0,e1),max(e2,e3))<=0.0)?1.0:0.0; }\n'+
     'vec3 scn(vec2 uv, float bo){ vec3 s=texture2D(tS,uv).rgb; vec4 c=texture2D(t2,uv); vec3 l=pow(max(c.rgb,vec3(0.0)),vec3(2.2)); float y=dot(l,vec3(0.2126,0.7152,0.0722));'+
     ' l*=1.0+bo*smoothstep(0.28,0.85,y)*smoothstep(0.86,1.0,c.a); return mix(s,l,c.a); }\n';
   function sm(fs,un){ return new T.ShaderMaterial({uniforms:un, vertexShader:QV, fragmentShader:fs, depthTest:false, depthWrite:false}); }
-  var mB=sm(SCN+'uniform vec2 uTx;\nuniform vec2 uBA, uBB;\nuniform sampler2D tO;\nuniform float uOn, uOB;\nvoid main(){ vec2 g=mix(uBA,uBB,inR(vU)); float uTh=g.y; vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y),g.x)+scn(vU+vec2(uTx.x,-uTx.y),g.x)+scn(vU+vec2(-uTx.x,uTx.y),g.x)+scn(vU+vec2(uTx.x,uTx.y),g.x))*0.25; vec4 ob=texture2D(tO,vU)*uOn; c=c*(1.0-ob.a)+ob.rgb*uOB;'+
+  var mB=sm(SCN+'uniform vec2 uTx;\nuniform vec2 uBA, uBB;\nuniform sampler2D tO;\nuniform float uOn, uOB;\nvoid main(){ vec2 g=mix(uBA,uBB,inR(vU)); float uTh=g.y; vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y),g.x)+scn(vU+vec2(uTx.x,-uTx.y),g.x)+scn(vU+vec2(-uTx.x,uTx.y),g.x)+scn(vU+vec2(uTx.x,uTx.y),g.x))*0.25; vec4 ob=texture2D(tO,vU)*uOn*inQ(vU); c=c*(1.0-ob.a)+ob.rgb*uOB;'+
     ' float br=max(c.r,max(c.g,c.b)); float kn=uTh*0.6; float so=clamp(br-uTh+kn,0.0,2.0*kn); so=so*so/(4.0*kn+1e-4); float w=max(so,br-uTh)/max(br,1e-4); gl_FragColor=vec4(min(c*w,vec3(30.0)),1.0); }',
-    {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, uTx:{value:new T.Vector2()}, uBA:{value:new T.Vector2(0.6,0.8)}, uBB:{value:new T.Vector2(0.6,0.8)}, tO:{value:null}, uOn:{value:0}, uOB:{value:0.55}});
+    {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, uTx:{value:new T.Vector2()}, uBA:{value:new T.Vector2(0.6,0.8)}, uBB:{value:new T.Vector2(0.6,0.8)}, tO:{value:null}, uOn:{value:0}, uOB:{value:0.55}, uQa:{value:new T.Vector4()}, uQb:{value:new T.Vector4()}, uQon:{value:0}});
   var mD=sm('uniform sampler2D tI;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec3 c=texture2D(tI,vU).rgb*4.0; c+=texture2D(tI,vU+vec2(-uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(-uTx.x,uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,uTx.y)).rgb; gl_FragColor=vec4(c*0.125,1.0); }',
     {tI:{value:null}, uTx:{value:new T.Vector2()}});
   var mU=sm('uniform sampler2D tI;\nuniform sampler2D tA;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec2 o=uTx; vec3 c=texture2D(tI,vU+vec2(-2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(0.0,-2.0*o.y)).rgb+texture2D(tI,vU+vec2(0.0,2.0*o.y)).rgb;'+
@@ -2883,8 +3334,8 @@ function initGL(T){
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }\n'+
     'float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n'+
     'void main(){ vec2 uv=vU, d=uv-0.5; float w=inR(uv); vec4 G=mix(uGA,uGB,w), H=mix(uHA,uHB,w); vec3 tint=mix(uTA,uTB,w); float bo=mix(uGA.w,uGB.w,w); vec3 c; vec4 ob=vec4(0.0);\n'+
-    ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, wt=1.0-0.6*f; vec2 zu=uZC+(uv-uZC)*(1.0-uZoom*f); acc+=full(zu,bo)*wt; ob+=texture2D(tO,zu)*wt; ws+=wt; } c=acc/ws; ob/=ws; }\n'+
-    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*H.y*uPost; c=vec3(full(uv+off,bo).r, full(uv,bo).g, full(uv-off,bo).b); ob=texture2D(tO,uv); }\n'+
+    ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, wt=1.0-0.6*f; vec2 zu=uZC+(uv-uZC)*(1.0-uZoom*f); acc+=full(zu,bo)*wt; ob+=texture2D(tO,zu)*(wt*inQ(zu)); ws+=wt; } c=acc/ws; ob/=ws; }\n'+
+    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*H.y*uPost; c=vec3(full(uv+off,bo).r, full(uv,bo).g, full(uv-off,bo).b); ob=texture2D(tO,uv)*inQ(uv); }\n'+
     ' c=mix(pow(clamp(c,0.0,1.0),vec3(1.0/2.2)), pow(roll(aces(c*G.x),G.y,H.w,G.z,tint),vec3(1.0/2.2)), uPost);\n'+
     /* the objects: a clean filmic grade of their own, highlights easing to a warm white */
     ' ob*=uOn; if(ob.a>0.002){ vec3 oc=ob.rgb/ob.a; oc=roll(aces(oc*uOE),0.95,0.62,0.12,uOT); c=mix(c,pow(oc,vec3(1.0/2.2)),clamp(ob.a,0.0,1.0)); }\n'+
@@ -2892,7 +3343,7 @@ function initGL(T){
     ' float gr=h21(gl_FragCoord.xy+floor(uT*24.0)*vec2(17.0,29.0))-0.5; c+=gr*H.z*uPost*(0.4+0.6*(1.0-c.g))*(1.0-0.75*ob.a);\n'+
     ' gl_FragColor=vec4(c,1.0); }',
     {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)},
-     uGA:{value:new T.Vector4()}, uGB:{value:new T.Vector4()}, uHA:{value:new T.Vector4()}, uHB:{value:new T.Vector4()}, uTA:{value:new T.Vector3(1,0.5,0.17)}, uTB:{value:new T.Vector3(1,0.5,0.17)}, tO:{value:null}, uOn:{value:0}, uOE:{value:1.0}, uOT:{value:new T.Vector3(1,0.84,0.64)}});
+     uGA:{value:new T.Vector4()}, uGB:{value:new T.Vector4()}, uHA:{value:new T.Vector4()}, uHB:{value:new T.Vector4()}, uTA:{value:new T.Vector3(1,0.5,0.17)}, uTB:{value:new T.Vector3(1,0.5,0.17)}, tO:{value:null}, uOn:{value:0}, uOE:{value:1.0}, uOT:{value:new T.Vector3(1,0.84,0.64)}, uQa:{value:new T.Vector4()}, uQb:{value:new T.Vector4()}, uQon:{value:0}});
   var TINT=[[1,0.5,0.17],[0.92,0.6,0.2],[0.33,0.49,0.99],[0.224,0.816,0.847],[1,0.5,0.17],[1,0.86,0.62]];
   /* each place grades its own light. The night places roll every highlight under a low
      ceiling into their own colour; the Windows keep blue and purple apart; Laura's garden is
@@ -2957,6 +3408,8 @@ function initGL(T){
     var RC=gR?[gR[0]/W, 1-gR[3]/H, gR[2]/W, 1-gR[1]/H]:[0,0,1,1];
     mB.uniforms.uRect.value.fromArray(RC); mB.uniforms.uBA.value.set(BOOSTB[gA],THR[gA]); mB.uniforms.uBB.value.set(BOOSTB[gB],THR[gB]);
     mB.uniforms.tO.value=rtO.texture; mB.uniforms.uOn.value=oHas?GLMIX:0;
+    [mB,mF].forEach(function(m){ var U2=m.uniforms; U2.uQon.value=OQ?1:0;
+      if(OQ){ U2.uQa.value.set(OQ[0]/W,1-OQ[1]/H,OQ[2]/W,1-OQ[3]/H); U2.uQb.value.set(OQ[4]/W,1-OQ[5]/H,OQ[6]/W,1-OQ[7]/H); } });
     quad.material=mB; mB.uniforms.tS.value=rtS.texture; mB.uniforms.uTx.value.set(1/rtS.width,1/rtS.height);
     R.setRenderTarget(rtD[0]); R.render(qS,qC);
     quad.material=mD;
@@ -2977,7 +3430,8 @@ function initGL(T){
   rig(cur,0,0);
   for(i=0;i<G.length;i++) G[i].visible=true;
   /* warm the vault's objects once now, so their first appearance costs nothing */
-  function warm(){ try{ var keep=C0; setCam(SC[1].idle(4.6)); pass(1,4.6,0,null); setCam(keep); }catch(e){} }
+  /* the city of windows too: its rooms' sheets upload and its shadows compile here, not on the way in */
+  function warm(){ try{ var keep=C0; setCam(SC[1].idle(4.6)); pass(1,4.6,0,null); setCam(SC[2].idle(4.6)); pass(2,4.6,0,null); setCam(keep); }catch(e){} }
   function go(){ warm(); api.t0=nowS(); GLR=api; }
   if(R.compileAsync){ Promise.all([R.compileAsync(scene,cam), R.compileAsync(VO.scene,cam), R.compileAsync(VD.scene,cam)]).then(go, go); } else go();
 }
