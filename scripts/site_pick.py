@@ -48,9 +48,18 @@ that run (a gate revert, a crash) calls `settle --outcome reverted --reason R`
 from its exit trap. A revert puts the pick's files back, returns the offer to
 picked with the failure recorded so the next run retries it, and sends Andre one
 Telegram line. After MAX_INSTALL_ATTEMPTS failed attempts the offer reads failed
-and the line says the page stays as it is. Exit codes: 0 ok; 3 nothing to install; 64 usage; 70 a
-failed invariant. Python 3.9+. Loads no secrets: Telegram sends go through
-telegram-send.sh, which resolves its own token.
+A pick survives later live edits (proposal site-pick-install-keeps-later-edits,
+2026-12-02). When a candidate is built, its baseline copies of installable files
+are kept alongside the baseline hashes. At install, any changed file whose live
+copy still equals its baseline is copied as before; if the live copy differs, a
+three-way merge (base = baseline, ours = candidate, theirs = live) runs via
+`git merge-file`. A clean merge installs the merged file; a conflict installs
+nothing, keeps the pick waiting (`picked`), records the reason, and sends Andre
+one plain line through `telegram_line`. Rollback via `install-backup` is unchanged.
+
+Exit codes: 0 ok; 3 nothing to install; 4 merge conflict with later live edit;
+64 usage; 70 a failed invariant. Python 3.9+. Loads no secrets: Telegram sends
+go through telegram-send.sh, which resolves its own token.
 """
 import argparse, fcntl, hashlib, json, os, shutil, subprocess, sys, time
 from datetime import datetime, timezone
@@ -67,7 +76,10 @@ REQUEST_REF = "andre-2026-11-27-site-picks"
 TG_SEND = os.environ.get("ANDREMACEDO_TG_SEND") or os.path.join(TELOS, "scripts", "lib", "telegram-send.sh")
 SHEET_RENDER = os.path.join(SITE, "scripts", "screenshot-file.sh")
 REQUIRED = ("index.html", os.path.join("state", "generation-meta.json"))
+METADATA_FILES = (os.path.join("state", "generation-meta.json"),)
 NO_INSTALL = 3
+CONFLICT = 4
+CONFLICT_LINE = "Your picked version clashes with a later edit; nothing changed."
 IDLE_WAIT_S = 3 * 3600
 IDLE_POLL_S = 30
 MAX_INSTALL_ATTEMPTS = 3
@@ -148,16 +160,40 @@ def open_offer(now=None):
 
 
 # ── 1. offer ─────────────────────────────────────────────────────────
+def file_hash(path):
+    """Hash one file or symlink the same way epoch_fanout.tree_hashes does."""
+    if os.path.islink(path):
+        return "link:" + os.readlink(path)
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def keep_candidate(site, run_id, c):
-    """Copy what one passing candidate changed (inside the install scope) into the
-    offer, so its scratch tree can be deleted. Returns its offer entry."""
+    """Copy what one passing candidate changed (inside the install scope) and its
+    build-time baseline copies into the offer, so its scratch tree can be deleted.
+    Returns its offer entry."""
     cdir = os.path.join(offer_dir(run_id), f"cand{c['slot']}")
     files = os.path.join(cdir, "files")
+    bdir = os.path.join(cdir, "baseline")
     os.makedirs(files)
-    changes, deleted = [], []
+    os.makedirs(bdir)
+    changes, deleted, baseline_kept = [], [], {}
+    base_src_root = c.get("baseline_dir")
     for rel in sorted(set(c["baseline"]) | set(c["now"])):
         if c["baseline"].get(rel) == c["now"].get(rel):
             continue
+        if rel in c["baseline"]:
+            src = os.path.join(base_src_root, rel) if base_src_root else os.path.join(site, rel)
+            check(os.path.lexists(src), f"candidate {c['slot']} baseline file missing: {rel}")
+            check(file_hash(src) == c["baseline"][rel],
+                  f"candidate {c['slot']} baseline hash mismatch for {rel}")
+            bdst = os.path.join(bdir, rel)
+            os.makedirs(os.path.dirname(bdst), exist_ok=True)
+            shutil.copy2(src, bdst, follow_symlinks=False)
+            baseline_kept[rel] = c["baseline"][rel]
         if rel in c["now"]:
             dst = os.path.join(files, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -179,6 +215,7 @@ def keep_candidate(site, run_id, c):
     scores = c.get("scores") or {}
     return {"slot": c["slot"], "topic": c.get("topic"), "visual_strategy": c.get("visual_strategy"),
             "summary": c.get("summary"), "changes": changes, "deleted": deleted,
+            "baseline": baseline_kept,
             "craft_min": scores.get("craft_min"), "scenes": sorted(os.path.basename(p) for p in scenes)}
 
 
@@ -414,20 +451,120 @@ def pending_pick():
     return None
 
 
-def install(site, output):
-    """Copy the picked candidate into the site and write its result event for the
-    runner. 0 installed, NO_INSTALL when no pick waits. Rolls back on failure."""
+def _git_bin():
+    return shutil.which("git") or "/usr/bin/git"
+
+
+def merge_file(cand_path, base_path, live_path):
+    """Three-way merge (ours=candidate, base=baseline, theirs=live) with git merge-file.
+    Returns (True, merged_bytes) on a clean merge, else (False, None)."""
+    if any(os.path.islink(p) for p in (cand_path, base_path, live_path)):
+        return False, None
+    cp = subprocess.run([_git_bin(), "merge-file", "-p", cand_path, base_path, live_path],
+                        capture_output=True, timeout=60)
+    if cp.returncode == 0:
+        return True, cp.stdout
+    return False, None
+
+
+def prepare_install(site, cdir, entry):
+    """Plan every file write or delete before touching the site.
+    When baseline copies exist, unchanged live files are plain-copied, drifted
+    live files are three-way merged (base=baseline, ours=candidate, theirs=live),
+    and any conflict leaves the site untouched."""
+    base_hashes = entry.get("baseline")
+    if base_hashes is None:
+        plans = ([("copy", rel, os.path.join(cdir, "files", rel)) for rel in entry["changes"]]
+                 + [("delete", rel, None) for rel in entry["deleted"]])
+        return plans, [], {}
+    check(isinstance(base_hashes, dict), "offer baseline must be a dict")
+    bdir = os.path.join(cdir, "baseline")
+    plans, conflicts, live_hashes = [], [], {}
+    for rel in entry["changes"]:
+        cand_path = os.path.join(cdir, "files", rel)
+        check(os.path.lexists(cand_path), f"candidate file missing: {rel}")
+        live_path = os.path.join(site, rel)
+        live_exists = os.path.lexists(live_path)
+        if rel in METADATA_FILES:
+            plans.append(("copy", rel, cand_path))
+            continue
+        if rel in base_hashes:
+            base_path = os.path.join(bdir, rel)
+            check(os.path.lexists(base_path), f"baseline copy missing for {rel}")
+            check(file_hash(base_path) == base_hashes[rel], f"baseline hash mismatch for {rel}")
+            if not live_exists:
+                conflicts.append(rel)
+                live_hashes[rel] = "absent"
+                continue
+            live_h = file_hash(live_path)
+            if live_h == base_hashes[rel] or live_h == file_hash(cand_path):
+                plans.append(("copy", rel, cand_path))
+                continue
+            ok, merged = merge_file(cand_path, base_path, live_path)
+            if ok:
+                plans.append(("write", rel, merged, cand_path))
+            else:
+                conflicts.append(rel)
+                live_hashes[rel] = live_h
+        else:
+            if not live_exists or file_hash(live_path) == file_hash(cand_path):
+                plans.append(("copy", rel, cand_path))
+            else:
+                conflicts.append(rel)
+                live_hashes[rel] = file_hash(live_path)
+    for rel in entry["deleted"]:
+        live_path = os.path.join(site, rel)
+        if not os.path.lexists(live_path):
+            plans.append(("delete", rel, None))
+            continue
+        if rel in base_hashes:
+            base_path = os.path.join(bdir, rel)
+            check(os.path.lexists(base_path), f"baseline copy missing for {rel}")
+            check(file_hash(base_path) == base_hashes[rel], f"baseline hash mismatch for {rel}")
+            live_h = file_hash(live_path)
+            if live_h == base_hashes[rel]:
+                plans.append(("delete", rel, None))
+            else:
+                conflicts.append(rel)
+                live_hashes[rel] = live_h
+        else:
+            conflicts.append(rel)
+            live_hashes[rel] = file_hash(live_path)
+    return plans, conflicts, live_hashes
+
+
+def install(site, output, send=None):
+    """Install the picked candidate into the site (three-way merging any file edited
+    on live since build time) and write its result event for the runner.
+    0 installed, NO_INSTALL when no pick waits, CONFLICT when a later live edit
+    clashes (nothing installed, pick stays waiting). Rolls back on I/O failure."""
     with locked():
         o = pending_pick()
         if o is None:
             return NO_INSTALL
         entry = o["candidates"][o["choice"] - 1]
         cdir = os.path.join(offer_dir(o["run_id"]), f"cand{entry['slot']}")
+        plans, conflicts, live_hashes = prepare_install(site, cdir, entry)
+        if conflicts:
+            reason = f"merge conflict with later live edit on {', '.join(conflicts)}"
+            prev = o.get("install_conflict") or {}
+            already = (prev.get("notified") is True and prev.get("files") == conflicts
+                       and prev.get("live_hashes") == live_hashes)
+            sent = True if already else bool((send or telegram_line)(CONFLICT_LINE))
+            o["conflict_reason"] = reason
+            o["install_conflict"] = {"at": iso(), "files": conflicts, "reason": reason,
+                                     "live_hashes": live_hashes, "notified": sent}
+            write_offer(o)
+            log(f"pick {o['run_id']} version {o['choice']} conflict on {', '.join(conflicts)}; "
+                "nothing installed, pick stays waiting")
+            return CONFLICT
         backup = os.path.join(cdir, "install-backup")
         shutil.rmtree(backup, ignore_errors=True)
         done = []
+        merged_files = []
         try:
-            for rel in entry["changes"] + entry["deleted"]:
+            for item in plans:
+                kind, rel = item[0], item[1]
                 dst = os.path.join(site, rel)
                 existed = os.path.lexists(dst)
                 if existed:
@@ -436,9 +573,15 @@ def install(site, output):
                 done.append((rel, existed))
                 if os.path.lexists(dst):
                     os.remove(dst)
-                if rel in entry["changes"]:
+                if kind == "copy":
                     os.makedirs(os.path.dirname(dst), exist_ok=True)
-                    shutil.copy2(os.path.join(cdir, "files", rel), dst, follow_symlinks=False)
+                    shutil.copy2(item[2], dst, follow_symlinks=False)
+                elif kind == "write":
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    with open(dst, "wb") as f:
+                        f.write(item[2])
+                    shutil.copymode(item[3], dst)
+                    merged_files.append(rel)
         except Exception:
             restore(site, backup, done)
             raise
@@ -449,12 +592,16 @@ def install(site, output):
                           "cache_read_input_tokens": 0, "output_tokens": 0}
         with open(output, "w", encoding="utf-8") as f:
             f.write(json.dumps(event) + "\n")
+        o.pop("conflict_reason", None)
+        o.pop("install_conflict", None)
         o.update(status="installing", installing_at=iso(), installing_at_s=time.time(),
                  install_record=[[rel, existed] for rel, existed in done],
+                 merged_files=merged_files,
                  attempts=int(o.get("attempts") or 0) + 1)
         write_offer(o)
     log(f"installed pick {o['run_id']} version {o['choice']} (candidate {entry['slot']}): "
-        f"{len(entry['changes'])} file(s) written, {len(entry['deleted'])} removed")
+        f"{len(entry['changes'])} file(s) written ({len(merged_files)} merged), "
+        f"{len(entry['deleted'])} removed")
     return 0
 
 

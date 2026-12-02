@@ -272,7 +272,7 @@ def copy_ignore(site):
     return ignore
 
 
-def make_candidate_tree(site, dest):
+def make_candidate_tree(site, dest, baseline_dir=None):
     assert not os.path.exists(dest), f"candidate tree already exists: {dest}"
     shutil.copytree(site, dest, symlinks=True, ignore=copy_ignore(site))
     # validate-build (INV-18) checks the experiment pages that differ from git HEAD
@@ -288,7 +288,15 @@ def make_candidate_tree(site, dest):
     gm = os.path.join(dest, "state", "generation-meta.json")
     if os.path.exists(gm):
         os.remove(gm)       # a stale record must never satisfy a candidate's gate
-    return tree_hashes(dest, INSTALL_DIRS, INSTALL_FILES)
+    baseline = tree_hashes(dest, INSTALL_DIRS, INSTALL_FILES)
+    if baseline_dir is not None:
+        assert not os.path.exists(baseline_dir), f"baseline dir already exists: {baseline_dir}"
+        os.makedirs(baseline_dir)
+        for rel in sorted(baseline):
+            dst = os.path.join(baseline_dir, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(os.path.join(dest, rel), dst, follow_symlinks=False)
+    return baseline
 
 
 def fanout_brief(slot, total, prior, tree, fresh=False, direction=None):
@@ -673,12 +681,16 @@ def cmd_run(args):
 
 
 def build_or_install(site, args, pulse, run_id, direction):
-    if site_pick.install(site, args.output) == 0:
+    rc = site_pick.install(site, args.output)
+    if rc == 0:
         if direction:
             append_ledger(site, {"run_id": run_id, "event": "direction_unused", "at": utcnow(),
                                  "direction": direction["text"], "direction_request": direction["request"],
                                  "reason": "this run installed Andre's pick"})
         return 0
+    if rc == site_pick.CONFLICT:
+        log("picked candidate clashes with a later live edit; nothing installed, nothing built")
+        return NOTHING_TO_INSTALL
     if os.environ.get("ANDREMACEDO_FANOUT_DISABLE") == "1":
         log("disabled by ANDREMACEDO_FANOUT_DISABLE=1")
         return NOT_A_PICK_PULSE
@@ -710,6 +722,8 @@ def build_or_install(site, args, pulse, run_id, direction):
                              "candidates": [candidate_record(c) for c in cands], **extra})
         for c in cands:
             shutil.rmtree(c["tree"], ignore_errors=True)
+            if c.get("baseline_dir"):
+                shutil.rmtree(c["baseline_dir"], ignore_errors=True)
         log(f"weekly candidates {outcome}: " + " ".join(f"{k}={v}" for k, v in extra.items()))
 
     pre = subprocess.run(["bash", os.path.join(site, "scripts", "verify-frozen-substrate.sh")],
@@ -731,8 +745,9 @@ def build_or_install(site, args, pulse, run_id, direction):
         ct = time.time()
         cdir = os.path.join(rundir, f"cand{slot}")
         tree = os.path.join(cdir, "tree")
+        baseline_dir = os.path.join(cdir, "baseline")
         os.makedirs(cdir)
-        baseline = make_candidate_tree(site, tree)
+        baseline = make_candidate_tree(site, tree, baseline_dir=baseline_dir)
         jsonl = os.path.join(cdir, "input.jsonl")
         out = os.path.join(cdir, "helper-output.jsonl")
         candidate_input(args.input_jsonl, jsonl, site, tree, fanout_brief(slot, CANDIDATES, prior, tree, fresh, direction),
@@ -749,7 +764,7 @@ def build_or_install(site, args, pulse, run_id, direction):
             os.path.join(cdir, "gates.log"), rundir, slot, args.judge,
             fresh, [p.get("idea") for p in prior])
         meta = meta or {}
-        c = {"slot": slot, "tree": tree, "baseline": baseline,
+        c = {"slot": slot, "tree": tree, "baseline": baseline, "baseline_dir": baseline_dir,
              "now": tree_hashes(tree, INSTALL_DIRS, INSTALL_FILES),
              "helper_exit": hexit, "verdict": verdict, "gates": gates, "shots": shots,
              "scores": scores, "result_event": event,

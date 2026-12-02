@@ -5,7 +5,7 @@
   "threshold": 7.0,
   "margin": 7.3,
   "overall_min": 5.0,
-  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 7.8 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
+  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 7.6 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
   "critics": {
     "A": {
       "model": "claude-opus-4-8-oauth",
@@ -14,66 +14,66 @@
         "type_scale": 7.0,
         "spacing_system": 7.0,
         "focal_hierarchy": 7.0,
-        "restraint": 8.0,
+        "restraint": 7.0,
         "hero": 8.0,
         "composition": 8.0,
         "type_craft": 7.0,
         "color": 8.0,
         "stranger_test": 8.0
       },
-      "overall": 7.8,
+      "overall": 7.6,
       "is_slop": false,
       "findings": [
-        "The top progress rail (Street · Vault · Windows · Workshop · Door with connected dots) flirts with a stock dot-pager/carousel shape; it only escapes slop because the nodes are named rooms of a walk rather than numbered slides — a lazier generator would have shipped the same component as pure dots.",
-        "The 'T E L O S' wordmark is a letter-spaced caps run, adjacent to the rubric's letter-spaced-metadata smell; it reads as a brand lockup here but is the weakest typographic micro-decision on screen.",
-        "Amber dominance runs warm enough to graze the 'burnt-orange accent' warning; it survives only because every warm pixel is motivated by lamplight/windows rather than applied as a flat accent swatch.",
-        "Focal hierarchy is slightly split three ways — the cream street-sign card top-left, the 'lights' headline bottom-left, and the glowing window grid — so the eye arrives without a single uncontested first landing."
+        "The cream/off-white identity card top-left is very high-value and competes with the hero line and the glowing doorway for first fixation — three bright anchors in one frame slightly dilutes the single-focal rule.",
+        "'T E L O S' is set as a letter-spaced wordmark, which flirts with the letter-spaced-metadata slop pattern; it survives only because it reads as the AI's name/logo, not a kicker or date line.",
+        "The blue wireframe overlay on the buildings risks reading as garnish; it earns its place only via the 'rebuilt every week' concept, which isn't self-evident from the pixels alone.",
+        "This render is near-identical to the chosen reference pick — it holds the target's craft but shows little evolution beyond it, so it inherits rather than advances the signature move."
       ],
       "what_works": [
-        "The code-drawn 3D night street with receding diagonal perspective is a genuinely decisive move no template generator reaches for — vanishing-point street, wireframe-blue architecture against warm amber interiors, a silhouetted figure in a lit window.",
-        "Disciplined named palette: near-black ink, cool blue/cyan structure, warm amber as the only emissive color — light is the color, matching the target's craft rather than a purple-blue gradient.",
-        "The name presented as a physical lit street-sign (pinned cream card with corner screws) is an inventive diegetic way to deliver name/role/email inside the scene instead of floating centered text.",
-        "Film-grade atmospherics — bloom, faint chromatic fringe at the edges, dust points in the lamplight, vignette — read as a directed frame of a sequence, not a static landing page.",
-        "Plain, confident copy ('Come in. The lights are on.' / 'Loans against your valuables.' / 'Finds you new customers.') carries the stranger test with zero jargon, and mobile preserves the composition and legibility."
+        "Disciplined film-light palette: near-black ink, warm amber lamplight, cool cyan wireframe — light is the only color, directly matching the-longest-second's color notes without copying it.",
+        "Decisively asymmetric composition: pinned business-card anchor top-left, hero line bottom-left, nav top-right, and a literal lit doorway as the compositional destination for 'Come in. The lights are on.' — the layout argues its own metaphor.",
+        "Type pairing has a point of view: a heavy grotesk for the name against a light airy sans headline with a single amber-weighted keyword ('lights'), over a mono utility voice for nav and controls.",
+        "Reads as a directed, playable frame of a sequence (scene markers Street/Vault/Windows/Workshop/Door, Pause, 'walk on' cue), not a static centered landing page.",
+        "Stranger test fully satisfied in plain language: name, one-line role, live email, and two businesses each explained in everyday words ('Loans against your valuables', 'Finds you new customers')."
       ],
-      "reasoning": "This is a code-drawn cinematic street scene with a walkable directed-passage framing, not a SaaS landing shape — it exhibits none of the cardinal slop states: no centered-hero/gradient/three-card template, no serif or cream-page default-AI tells (the cream is a diegetic sign object, not the background), and a clear decisive aesthetic move in the 3D environment and warm/cool light discipline that mirrors the target references. Hero and composition — the heaviest weighted axes — are strong, asymmetric, and atmospheric, and the stranger test clears its floor with name, role, and a visible plain-text email in the first viewport. It loses points for a mildly split focal hierarchy and a top progress rail that borders on a stock pager, keeping it good rather than exceptional, but it is clearly above threshold and not slop."
+      "reasoning": "This is a cinematic, code-drawn night-street scene with genuine color discipline and an asymmetric composition that earns its 'come in, the door is lit' metaphor rather than defaulting to a centered hero — none of the cardinal slop states (template grid, serif/cream page, SaaS shape, stuck default, slide deck) are present. The type system is intentional (heavy grotesk / light sans / mono) and the stranger test passes cleanly in plain language with a visible email. It lands above threshold but not higher because the bright identity card competes with the scene's focal pull and the render essentially matches the reference pick without clearly advancing it."
     },
     "B": {
       "model": "grok-4.20-fast",
       "fell_back_from": null,
       "passed": false,
       "axes": {
-        "type_scale": 4.0,
-        "spacing_system": 5.0,
-        "focal_hierarchy": 6.0,
+        "type_scale": 3.0,
+        "spacing_system": 4.0,
+        "focal_hierarchy": 5.0,
         "restraint": 3.0,
         "hero": 4.0,
         "composition": 4.0,
         "type_craft": 4.0,
-        "color": 7.0,
+        "color": 6.0,
         "stranger_test": 8.0
       },
       "overall": 5.0,
       "is_slop": true,
       "findings": [
         "default AI design: safe system sans used everywhere with no typographic point of view",
-        "decoration without hierarchy: heavy glows, particle sparkles, bloom on every light source, and blue wireframe outlines applied as generic cinematic garnish",
-        "no single decisive move: the 3D night-street scene with lit windows, silhouette, and streetlights is a direct derivative of the-longest-second reference without a signature twist",
-        "hero is generic centered overlay text floating over a pretty background render rather than a resolved deliberate system",
-        "symmetry as substitute for composition: the street perspective is clichéd one-point vanishing point with balanced building masses",
-        "SaaS-landing shape bleeding in: top nav dots, product blurbs (RealWorld.fi, ActualSales), AI assistant promo, and call-to-action elements arranged in default marketing layout over the cinematic scene"
+        "decoration without hierarchy: pervasive blue wireframe grid, glowing neon lines, volumetric fog, and particle dust applied uniformly as cinematic garnish rather than to establish focus",
+        "no single decisive move: the 3D rainy street scene, silhouette in window, and 'lights are on' copy feel like a direct derivative of the-longest-second reference without a signature evolution",
+        "symmetry as substitute for composition: centered bio card top-left, centered hero text, centered navigation dots, and perspective leading lines create balanced but generic game-menu framing",
+        "generic SaaS-landing shape lurking underneath the cinematic skin: bio + nav tabs (Street/Vault/Windows...) + feature blurbs (RealWorld.fi, ActualSales) + AI assistant CTA",
+        "hero is a generic centered headline floating over a background: the wet cobblestone street with blue overlays is atmospheric but not resolved as a deliberate system with intentional type/space relationship"
       ],
       "what_works": [
-        "strong color harmony of warm amber streetlights against deep blue-black with glowing windows",
-        "stranger_test passes cleanly with name, title, email, and plain-language product lines all visible in first viewport"
+        "strong ambient cinematic mood with warm lamplight, wet reflections, and floating particles that successfully channels the-longest-second reference's filmic lighting and dust motes",
+        "stranger_test passes cleanly: name, title, email, and two product lines are immediately legible in the first viewport"
       ],
-      "reasoning": "The desktop render is a competent but template-grade cinematic night scene that copies the amber/blue lighting, particles, and window-glow aesthetic from the-longest-second references without adding a decisive personal move. It fails restraint through overused bloom/glow/particle effects and mixes in generic SaaS product cards and nav. Type is safe default sans with no modular scale or expressive pairing. The 'AI that rebuilds this page' twist is present but treated as just another marketing bullet rather than the central organism. Mobile version holds the same assets but doesn't rescue the derivative hero or decorative excess. Overall a polished slop that would not clear the references."
+      "reasoning": "This is a polished but template-grade cinematic wrapper. The 3D rainy alley with blue wireframe overlays and 'TELOS' AI rebuild gimmick is a competent execution of the reference look (warm lights + cool cyan lines + particles), but it is exactly the safe move a templated generator would produce when told to be cinematic. Type is ad-hoc with no modular scale, spacing lacks visible rhythm, and the hero is not a decisive compositional system — it's a pretty background with overlaid marketing copy. Multiple cardinal slop states are present (safe default sans, decoration-without-hierarchy, no single decisive move). The directed passage attempt is visible but undermined by the SaaS-shaped content underneath. Overall a mediocre evolution that doesn't clear the ratchet."
     }
   },
   "margin_override": {
     "critic": "A",
     "model": "claude-opus-4-8-oauth",
-    "overall": 7.8,
+    "overall": 7.6,
     "margin": 7.3
   }
 }
