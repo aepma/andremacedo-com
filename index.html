@@ -1498,7 +1498,7 @@ var CYPP=[[0,0],[0.35,0.04],[0.6,0.2],[0.66,0.36],[0.58,0.56],[0.4,0.76],[0.18,0
 var GHOUSE=[{x0:1.2,x1:12.5,z:21,h:8.4,c:[0.92,0.76,0.52]},{x0:-15,x1:-6.5,z:24,h:6.6,c:[0.9,0.66,0.56]}];
 /* albedo, linear, shared by the lit city and the painted fallback */
 var GC={pot:[0.6,0.31,0.19], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
-  leaf:[0.12,0.3,0.08], leafIn:[0.03,0.085,0.022], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04]};
+  leaf:[0.12,0.3,0.08], leafIn:[0.04,0.1,0.026], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04]};
 function sRGB(c,k){ k=k||1; return 'rgb('+c.map(function(v){ return Math.round(255*Math.pow(clamp(v*k),1/2.2)); }).join(',')+')'; }
 /* leaf clumps (x,y,z, sx,sy,sz, r,g,b, kind: 0 or 1 a round clump, 2 a rose or bougainvillea leaf),
    blooms (x,y,z, size, r,g,b, kind: 1 an open rose, 0.7 a bougainvillea bract, above 1 a lemon and its length),
@@ -2565,7 +2565,7 @@ function initGL(T){
   function citrusLeafGeo(){
     var P=[], Cl=[], I=[], n=7, q;
     for(q=0;q<=n;q++){ var t=q/n, y=0.08+0.92*t, w=0.215*Math.pow(Math.sin(Math.PI*Math.pow(t,0.75)),0.85), z=0.06*t-0.17*t*t, f=0.3*w, sh=0.92+0.1*t;
-      P.push(-w,y,z+f, 0,y,z, w,y,z+f); Cl.push(0.78*sh,0.78*sh,0.78*sh, 1.08,1.14,1.0, 0.78*sh,0.78*sh,0.78*sh); }
+      P.push(-w,y,z+f, 0,y,z, w,y,z+f); Cl.push(0.86*sh,0.86*sh,0.86*sh, 1.1,1.16,1.02, 0.86*sh,0.86*sh,0.86*sh); }
     for(q=0;q<n;q++){ var a0=q*3; I.push(a0,a0+1,a0+3, a0+1,a0+4,a0+3, a0+1,a0+2,a0+4, a0+2,a0+5,a0+4); }
     var b=P.length/3; P.push(-0.014,0,0, 0.014,0,0, -0.012,0.085,0, 0.012,0.085,0); Cl.push(0.9,0.9,0.8, 0.9,0.9,0.8, 0.9,0.9,0.8, 0.9,0.9,0.8); I.push(b,b+1,b+3, b,b+3,b+2);
     var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(P,3)); geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.setIndex(I); geo.computeVertexNormals(); return geo;
@@ -2582,7 +2582,7 @@ function initGL(T){
     geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.computeVertexNormals(); return geo;
   }
   var CM4=new T.Matrix4(), CN=new T.Vector3(), CT=new T.Vector3(), CX=new T.Vector3();
-  inst(citrusLeafGeo(),mat(0,'w',{tr:0.06, sh:64, sp:0.07}),CL,function(j){ var o10=j*10, x=GLEAF[o10], y=GLEAF[o10+1], z=GLEAF[o10+2], q, bp=0, bd=1e9;
+  inst(citrusLeafGeo(),mat(0,'w',{tr:0.1, sh:64, sp:0.07}),CL,function(j){ var o10=j*10, x=GLEAF[o10], y=GLEAF[o10+1], z=GLEAF[o10+2], q, bp=0, bd=1e9;
     for(q=0;q<GPOTS.length;q++){ var dd=(x-GPOTS[q][0])*(x-GPOTS[q][0])+(z-GPOTS[q][1])*(z-GPOTS[q][1]); if(dd<bd){ bd=dd; bp=q; } }
     /* each leaf faces out of the crown and a little up toward the sky, its tip turned any way along the surface */
     CN.set(x-GPOTS[bp][0], y-POT.cy, z-GPOTS[bp][1]).normalize(); CN.y+=0.5; CN.x+=(hsh(j+0.13)-0.5)*0.9; CN.y+=(hsh(j+0.29)-0.5)*0.7; CN.z+=(hsh(j+0.41)-0.5)*0.9; CN.normalize();
