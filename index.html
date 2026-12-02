@@ -470,7 +470,7 @@ function P(pts, fill, cls, fog){
     ctx.closePath();
     if(surf){ if(GLMIX>0) knockFill(fill.slice(1)); else { ctx.fillStyle=fill.slice(1); ctx.fill(); } }
     else if(fill===BG && GLMIX>0) knockFill();
-    else { if(fog) ctx.globalAlpha=fogA(minz); ctx.fillStyle=fill; ctx.fill(); ctx.globalAlpha=1; }
+    else { if(fog) ctx.globalAlpha=fogA(minz); if(PA<1) ctx.globalAlpha*=PA; ctx.fillStyle=fill; ctx.fill(); ctx.globalAlpha=1; }
   }
   if(cls!=null){
     for(i=0;i<n;i++){ var k=(i+1)%n; L(pts[i*3],pts[i*3+1],pts[i*3+2],pts[k*3],pts[k*3+1],pts[k*3+2],cls,500+i*7.3+pts[0]*3.1+pts[2]*1.7); }
@@ -701,6 +701,14 @@ SC[0]={
 };
 
 /* ---------- scene 1: the vault ---------- */
+/* the round vault door: machined steel, standing open on a heavy hinge at the left of its
+   doorway. Door space: x right, y up, the outer face toward the room (-z); vdPt turns it out */
+var VDR={cx:3.9, cy:2.15, hx:2.0, hz:13.58, off:1.9, open:1.12, r:1.66, dy:0.8, nb:20};
+function vdPt(lx,ly,lz){ var c=Math.cos(VDR.open), s=Math.sin(VDR.open), x=lx+VDR.off; return [VDR.hx+x*c+lz*s, VDR.cy+ly, VDR.hz-x*s+lz*c]; }
+/* locking bolts all round its edge, except on the hinge side */
+function vdBolt(i){ var a=i/VDR.nb*TAU+0.05; return Math.abs(a-Math.PI)<0.42 ? null : a; }
+/* PA: how strongly the drawing's flat masses show; the lit city's models replace them */
+var PA=1;
 var MS1=[];
 var S1=(function(){
   var o=mk(), x,z,y,i;
@@ -722,12 +730,20 @@ var S1=(function(){
   MS1.push([-6,0.5,14, 1.8,0.5,14, 1.8,0,14, -6,0,14]);
   var cx=3.9, cy=2.15, cz=13.98;
   function ring(r,n,c){ for(var k=0;k<n;k++){ var a0=k/n*TAU, a1=(k+1)/n*TAU; o[c](cx+r*Math.cos(a0),cy+r*Math.sin(a0),cz, cx+r*Math.cos(a1),cy+r*Math.sin(a1),cz); } }
-  ring(1.75,48,'h'); ring(1.5,48,'h'); ring(1.22,40,'f'); ring(0.24,16,'h');
-  for(i=0;i<6;i++){ var a=i/6*TAU+0.3; o.h(cx+0.24*Math.cos(a),cy+0.24*Math.sin(a),cz, cx+1.0*Math.cos(a),cy+1.0*Math.sin(a),cz); o.m(cx+1.0*Math.cos(a)-0.07*Math.sin(a),cy+1.0*Math.sin(a)+0.07*Math.cos(a),cz, cx+1.0*Math.cos(a)+0.07*Math.sin(a),cy+1.0*Math.sin(a)-0.07*Math.cos(a),cz); }
-  MS1.push([2.0,1.2,cz, 2.25,1.2,cz, 2.25,1.6,cz, 2.0,1.6,cz]); MS1.push([2.0,2.7,cz, 2.25,2.7,cz, 2.25,3.1,cz, 2.0,3.1,cz]);
+  /* the doorway's frame on the wall; the door itself stands open on its hinge */
+  ring(2.04,56,'h'); ring(1.69,56,'h');
+  function dring(x0,y0,r,n,lz,c){ for(var k=0;k<n;k++){ var a0=k/n*TAU, a1=(k+1)/n*TAU, p=vdPt(x0+r*Math.cos(a0),y0+r*Math.sin(a0),lz), q=vdPt(x0+r*Math.cos(a1),y0+r*Math.sin(a1),lz); o[c](p[0],p[1],p[2],q[0],q[1],q[2]); } }
+  dring(0,0,VDR.r,56,-0.12,'h'); dring(0,0,VDR.r,56,0.12,'m'); dring(0,0,1.36,44,-0.25,'f'); dring(0,0,1.22,44,-0.25,'f');
+  dring(0,0,0.5,28,-0.44,'m'); dring(0,VDR.dy,0.2,18,-0.31,'f');
+  for(i=0;i<4;i++){ var a=Math.PI/4+i*Math.PI/2, p0=vdPt(0.1*Math.cos(a),0.1*Math.sin(a),-0.44), p1=vdPt(0.69*Math.cos(a),0.69*Math.sin(a),-0.44); o.m(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2]); }
+  for(i=0;i<VDR.nb;i++){ var ab=vdBolt(i); if(ab==null) continue; var b0=vdPt(VDR.r*Math.cos(ab),VDR.r*Math.sin(ab),0), b1=vdPt(1.86*Math.cos(ab),1.86*Math.sin(ab),0); o.m(b0[0],b0[1],b0[2],b1[0],b1[1],b1[2]); }
+  o.h(VDR.hx-0.13,0.85,VDR.hz,VDR.hx-0.13,3.45,VDR.hz); o.h(VDR.hx+0.13,0.85,VDR.hz,VDR.hx+0.13,3.45,VDR.hz);
+  MS1.push([VDR.hx-0.13,3.45,VDR.hz, VDR.hx+0.13,3.45,VDR.hz, VDR.hx+0.13,0.85,VDR.hz, VDR.hx-0.13,0.85,VDR.hz]);
   o.m(1.0,4.4,7.4,1.0,3.3,7.4);
   return o.done();
 })();
+/* the open door's face, as the drawing stands it in before the lit city loads */
+var VDFACE=(function(){ var a=[], k; for(k=0;k<40;k++){ var p=vdPt(VDR.r*Math.cos(k/40*TAU),VDR.r*Math.sin(k/40*TAU),-0.2); a.push(p[0],p[1],p[2]); } return a; })();
 var PEDH=(function(){ var o=mk(); hatch(o,[0.6,0,7],[0,0,0.8],[0,1.05,0],0.11,1); return o.done(); })();
 var BOX={x0:-0.9,x1:0,y0:2.0,y1:2.5,z:14};
 var BOXQ=[BOX.x0,BOX.y1,BOX.z, BOX.x1,BOX.y1,BOX.z, BOX.x1,BOX.y0,BOX.z, BOX.x0,BOX.y0,BOX.z];
@@ -938,21 +954,30 @@ SC[1]={
   draw:function(t,ex){
     setFog(4,30);
     pool(1.0,0.005,7.4,2.6,0.6); bulbGlow(1.0,2.97,7.4,0.07);
-    masses(MS1);
+    /* once the lit city is up, its models carry the masses: keyholes, the door, the shade */
+    var gk=1-GLMIX;
+    PA=gk; if(gk>0.01) masses(MS1);
     var vc=proj(3.9,2.15,13.98);
-    if(vc){ var R1=F*1.75/vc[2], R2=F*1.5/vc[2], R3=F*0.24/vc[2]; ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(vc[0],vc[1],R1,0,TAU); ctx.arc(vc[0],vc[1],R2,0,TAU,true); ctx.fill(); ctx.beginPath(); ctx.arc(vc[0],vc[1],R3,0,TAU); ctx.fill(); }
+    if(vc && gk>0.01){ var R1=F*2.04/vc[2], R2=F*1.69/vc[2]; ctx.globalAlpha=gk; ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(vc[0],vc[1],R1,0,TAU); ctx.arc(vc[0],vc[1],R2,0,TAU,true); ctx.fill();
+      ctx.fillStyle='#020101'; ctx.beginPath(); ctx.arc(vc[0],vc[1],R2,0,TAU); ctx.fill(); ctx.globalAlpha=1;
+      P(VDFACE,'#1e2c56'); }
+    PA=1;
     segs(S1); flush();
-    if(vc){ ctx.strokeStyle='rgba(255,214,150,0.55)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(vc[0],vc[1],F*1.62/vc[2],Math.PI*1.05,Math.PI*1.6); ctx.stroke(); }
+    if(vc){ ctx.strokeStyle='rgba(255,214,150,0.55)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(vc[0],vc[1],F*1.86/vc[2],Math.PI*1.55,Math.PI*1.95); ctx.stroke(); }
     var vs=vaultState(t), ang=vs.ang;
-    if(ex>0 || ang>0.01) P(BOXQ,INK);
+    if(ex>0) P(BOXQ,INK); else if(ang>0.01){ PA=gk; P(BOXQ,INK); PA=1; }
     if(!ex && ang>0.01) boxLeaf(ang);
     P([PED.x0,0,PED.z0, PED.x0,0,PED.z1, PED.x0,PED.y,PED.z1, PED.x0,PED.y,PED.z0],BG,0);
     P([PED.x0,0,PED.z0, PED.x1,0,PED.z0, PED.x1,PED.y,PED.z0, PED.x0,PED.y,PED.z0],BG,0);
     P([PED.x0,PED.y,PED.z0, PED.x1,PED.y,PED.z0, PED.x1,PED.y,PED.z1, PED.x0,PED.y,PED.z1],BG,0);
     segs(PEDH); flush();
+    PA=gk;
     P([PED.x0,0.12,PED.z0, PED.x1,0.12,PED.z0, PED.x1,0,PED.z0, PED.x0,0,PED.z0],INK);
+    PA=1;
     spill([0.74,3.0,7.4, 1.26,3.0,7.4, 2.5,0,7.4, -0.5,0,7.4],[1.0,3.0,7.4],[1.0,0,7.4],0.16);
-    P([0.7,3.0,7.4, 1.3,3.0,7.4, 1.1,3.34,7.4, 0.9,3.34,7.4],INK);
+    PA=gk;
+    P([0.64,3.0,7.4, 1.36,3.0,7.4, 1.08,3.34,7.4, 0.92,3.34,7.4],INK);
+    PA=1;
     bulb(1.0,2.97,7.4,0.07);
     /* the watch and the note: once the lit city is up they are modelled there, so the drawing lets go */
     var oa=1-GLMIX;
@@ -1878,7 +1903,9 @@ function headBand(){
 
 var frLast=0;
 function frame(ms){
-  var t=ms/1000, fdt=Math.min(0.1,Math.max(0,t-frLast)); frLast=t;
+  var t=ms/1000, gap=frLast>0?t-frLast:0, fdt=Math.min(0.1,Math.max(0,gap)); frLast=t;
+  /* a page that stalled (a busy machine, a hidden tab) does not count the stall as time spent in a place */
+  if(gap>1) holdT0+=gap;
   if(!built) buildTick(t);
   ZOOM=0;
   if(!RM){ var pk=1-Math.exp(-fdt*1.6); PSX+=(PTX-PSX)*pk; PSY+=(PTY-PSY)*pk; if(Math.abs(PSX)<1e-4 && Math.abs(PSY)<1e-4 && !PTX && !PTY){ PSX=0; PSY=0; } }
@@ -2088,6 +2115,301 @@ function initGL(T){
     m.castShadow=cast!==false; m.receiveShadow=true; g.add(m); return m;
   }
   function cyl(g,x,z,r,y0,y1,k){ var m=new T.Mesh(CYLG,mat(k)); m.scale.set(r,y1-y0,r); m.position.set(x,(y0+y1)/2,z); m.castShadow=true; m.receiveShadow=true; g.add(m); return m; }
+  /* ---------- the vault, in detail ----------
+     RealWorld.fi's room: gold light on stone, brass and steel, and navy. The round door is
+     machined blued steel standing open on a heavy hinge: polished, then heated until a thin film
+     of oxide turns it deep blue, shifting toward violet at a glancing angle. Its thick edge is
+     ringed with bright machined locking bolts; a blued spoked wheel, an engraved dial and blued
+     rivets catch the lamp, and every engraved line is cut through the blue to bright steel. It is
+     drawn in the objects' own layer, so the blue stays blue under the gold lamp. The wall of deposit boxes, the veined stone
+     pedestal, the polished floor and the ribbed lamp stand in the room's gold light. The floor
+     is a real mirror under its polish: the room, the lamp, the door, the watch and the note are
+     drawn once more upside down, smaller, and laid into the tiles. */
+  function vaultRoom(g){
+    var MS=T.MeshStandardMaterial, ANI=Math.min(8,R.capabilities.getMaxAnisotropy()), i, j, a, q;
+    function ctex(c3,srgb,rx,ry){ var t3=new T.CanvasTexture(c3); if(srgb) t3.colorSpace=T.SRGBColorSpace; t3.anisotropy=ANI; if(rx){ t3.wrapS=t3.wrapT=T.RepeatWrapping; t3.repeat.set(rx,ry||rx); } return t3; }
+    /* the room as its metal sees it: warm dark walls, the hot lamp overhead, its pool on the floor,
+       rows of box doors catching light, a cool navy side, one warm strip */
+    var eS=new T.Scene();
+    eS.add(new T.Mesh(new T.SphereGeometry(40,32,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false,
+      vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:'varying vec3 vP; void main(){ vec3 d=normalize(vP); float y=d.y; vec3 c=mix(vec3(0.018,0.013,0.008), vec3(0.1,0.068,0.036), smoothstep(-0.5,0.02,y)); c=mix(c, vec3(0.014,0.012,0.011), smoothstep(0.1,0.6,y));'+
+        ' float rw=smoothstep(0.36,0.48,abs(fract(y*7.0)-0.5))*smoothstep(0.55,0.05,abs(y-0.12)); float cl=smoothstep(0.4,0.48,abs(fract(atan(d.z,d.x)*2.6)-0.5)); c+=vec3(0.1,0.068,0.034)*rw*(1.0-cl); gl_FragColor=vec4(c,1.0); }'})));
+    function ep(w,h,x,y,z,c){ var m=new T.Mesh(new T.PlaneGeometry(w,h), new T.MeshBasicMaterial({color:c, side:T.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); eS.add(m); }
+    ep(3.4,3.4,0,18,1,new T.Color(18,12.5,6.5));
+    ep(18,18,0,-15,0,new T.Color(0.7,0.46,0.22));
+    ep(26,5,0,5,-19,new T.Color(0.42,0.3,0.17));
+    ep(9,20,-19,3,5,new T.Color(0.05,0.085,0.2));
+    ep(3,15,18,4,-7,new T.Color(1.6,1.12,0.62));
+    ep(3,15,-7,4,18,new T.Color(0.9,0.62,0.34));
+    var pmg=new T.PMREMGenerator(R), vEnv=pmg.fromScene(eS,0.02).texture;
+    /* the same room as polished steel mirrors it: near-black, the lamp a hot warm white, the lit
+       wall of boxes a long pale band, the floor's pool dim gold, one navy side */
+    var dS=new T.Scene();
+    dS.add(new T.Mesh(new T.SphereGeometry(40,32,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false,
+      vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:'varying vec3 vP; void main(){ vec3 d=normalize(vP); float y=d.y; vec3 c=mix(vec3(0.02,0.018,0.016), vec3(0.16,0.145,0.125), smoothstep(-0.6,0.0,y)); c=mix(c, vec3(0.02,0.02,0.022), smoothstep(0.08,0.55,y)); gl_FragColor=vec4(c,1.0); }'})));
+    function dp(w,h,x,y,z,c){ var m=new T.Mesh(new T.PlaneGeometry(w,h), new T.MeshBasicMaterial({color:c, side:T.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); dS.add(m); }
+    dp(3,3,0,18,2,new T.Color(22,19,15));
+    dp(30,3.2,0,3,-18,new T.Color(1.5,1.38,1.22));
+    dp(30,1.2,0,8,-17,new T.Color(3.2,3.0,2.7));
+    dp(16,16,0,-15,0,new T.Color(0.5,0.36,0.18));
+    dp(8,22,-18,4,4,new T.Color(0.07,0.12,0.3));
+    dp(2.4,16,18,4,-5,new T.Color(2.6,2.45,2.2));
+    dp(10,4,6,6,18,new T.Color(0.6,0.55,0.5));
+    /* a softbox with a falloff where the door's face looks: blued steel shows its depth as a bright
+       upper band falling to near-black navy below a soft horizon */
+    var sbc=artCanvas(4,256), sbg=sbc.getContext('2d'), sgr=sbg.createLinearGradient(0,0,0,256);
+    sgr.addColorStop(0,'#ffffff'); sgr.addColorStop(0.38,'#b4b4b4'); sgr.addColorStop(0.56,'#3a3a3a'); sgr.addColorStop(0.7,'#141414'); sgr.addColorStop(1,'#060606'); sbg.fillStyle=sgr; sbg.fillRect(0,0,4,256);
+    var sbm=new T.Mesh(new T.PlaneGeometry(16,7), new T.MeshBasicMaterial({map:new T.CanvasTexture(sbc), color:new T.Color(1.6,1.48,1.28), side:T.DoubleSide})); sbm.position.set(15.5,1.5,8.5); sbm.lookAt(0,0,0); dS.add(sbm);
+    dp(14,0.9,15.4,3.6,8.4,new T.Color(4.2,3.9,3.4));
+    dp(14,0.6,15.4,-0.6,8.4,new T.Color(2.0,1.8,1.5));
+    var dEnv=pmg.fromScene(dS,0.012).texture; pmg.dispose();
+
+    /* a chamfered slab: front face at z=0 facing the room, d deep */
+    function slab(w,h,d,c){ var s=new T.Shape(); s.moveTo(-w/2+c,-h/2+c); s.lineTo(w/2-c,-h/2+c); s.lineTo(w/2-c,h/2-c); s.lineTo(-w/2+c,h/2-c); s.closePath();
+      var geo=new T.ExtrudeGeometry(s,{depth:Math.max(0.0005,d-2*c), bevelEnabled:true, bevelThickness:c, bevelSize:c, bevelSegments:2, curveSegments:1}); geo.translate(0,0,c); return geo; }
+    /* a block with a chamfer round its top and bottom edges */
+    function bblock(x0,y0,z0,x1,y1,z1,c,m,cast){ var geo=slab(x1-x0,z1-z0,y1-y0,c); geo.rotateX(-Math.PI/2); var me=new T.Mesh(geo,m); me.position.set((x0+x1)/2,y0,(z0+z1)/2); me.castShadow=cast!==false; me.receiveShadow=true; g.add(me); return me; }
+    function blk(x0,y0,z0,x1,y1,z1,m,cast,par){ var me=new T.Mesh(BOXG,m); me.scale.set(x1-x0,y1-y0,z1-z0); me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); me.castShadow=!!cast; me.receiveShadow=true; (par||g).add(me); return me; }
+    var dmy=new T.Object3D(), cc=new T.Color();
+    function inst(geo,m,n,set,par,cast){ var im=new T.InstancedMesh(geo,m,n); for(var k=0;k<n;k++){ dmy.position.set(0,0,0); dmy.rotation.set(0,0,0); dmy.scale.set(1,1,1); set(k); dmy.updateMatrix(); im.setMatrixAt(k,dmy.matrix); }
+      im.castShadow=!!cast; im.receiveShadow=true; (par||g).add(im); return im; }
+    var SANS='"Avenir Next","Segoe UI","Roboto","Arial",sans-serif';
+
+    var brass=new MS({color:new T.Color(1.0,0.72,0.36), metalness:1, roughness:0.22, envMap:vEnv});
+    var steelS=new MS({color:new T.Color(0.86,0.87,0.89), metalness:1, roughness:0.16, envMap:vEnv});
+
+    /* ---- the floor: polished dark stone tiles, fine grout, a faint vein in each tile ---- */
+    var fc=artCanvas(1024,1024), fg=fc.getContext('2d'), frc=artCanvas(512,512), frg=frc.getContext('2d'), fr=rng(311), T4=256;
+    frg.fillStyle='rgb(0,26,0)'; frg.fillRect(0,0,512,512);
+    for(j=0;j<4;j++) for(i=0;i<4;i++){ var tx=i*T4, ty=j*T4, tone=12+Math.floor(fr()*7);
+      fg.fillStyle='rgb('+(tone+5)+','+(tone+2)+','+tone+')'; fg.fillRect(tx,ty,T4,T4);
+      var cg=fg.createRadialGradient(tx+T4*fr(),ty+T4*fr(),10,tx+T4/2,ty+T4/2,T4*0.8); cg.addColorStop(0,'rgba(60,46,30,0.18)'); cg.addColorStop(1,'rgba(0,0,0,0)'); fg.fillStyle=cg; fg.fillRect(tx,ty,T4,T4);
+      fg.save(); fg.beginPath(); fg.rect(tx,ty,T4,T4); fg.clip();
+      for(var vn=0; vn<3; vn++){ var vx=tx-20, vy=ty+fr()*T4, sl=(fr()-0.5)*1.4; fg.strokeStyle=vn?'rgba(150,120,80,0.16)':'rgba(200,164,104,0.26)'; fg.lineWidth=vn?0.8:1.3; fg.beginPath(); fg.moveTo(vx,vy);
+        for(var st=0; st<22; st++){ vx+=14; vy+=sl*14+(fr()-0.5)*9; fg.lineTo(vx,vy); } fg.stroke(); }
+      fg.restore();
+      frg.fillStyle='rgb(0,'+(16+Math.floor(fr()*16))+',0)'; frg.fillRect(i*128+1,j*128+1,126,126); }
+    fg.fillStyle='#040302'; frg.fillStyle='rgb(0,235,0)';
+    for(i=0;i<=4;i++){ fg.fillRect(i*T4-2,0,4,1024); fg.fillRect(0,i*T4-2,1024,4); frg.fillRect(i*128-1.5,0,3,512); frg.fillRect(0,i*128-1.5,512,3); }
+    var rU={tR:{value:null}, uRM:{value:new T.Matrix4()}, uRT:{value:new T.Vector2(0.002,0.002)}};
+    var floorMat=new MS({map:ctex(fc,true,2,2.75), roughnessMap:ctex(frc,false,2,2.75), roughness:1, metalness:0, envMap:vEnv, envMapIntensity:0.22});
+    floorMat.onBeforeCompile=function(s){
+      s.uniforms.tR=rU.tR; s.uniforms.uRM=rU.uRM; s.uniforms.uRT=rU.uRT;
+      s.vertexShader='uniform mat4 uRM;\nvarying vec4 vRP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvRP=uRM*(modelMatrix*vec4(transformed,1.0));');
+      s.fragmentShader='uniform sampler2D tR;\nuniform vec2 uRT;\nvarying vec4 vRP;\n'+s.fragmentShader.replace('#include <opaque_fragment>',
+        'vec2 rq=vRP.xy/vRP.w; float pol=clamp(1.0-roughnessFactor*1.9,0.0,1.0); vec2 bo=uRT*(1.0+roughnessFactor*12.0);\n'+
+        'vec3 rc=texture2D(tR,rq).rgb*0.4+(texture2D(tR,rq+vec2(bo.x,0.0)).rgb+texture2D(tR,rq-vec2(bo.x,0.0)).rgb+texture2D(tR,rq+vec2(0.0,bo.y)).rgb+texture2D(tR,rq-vec2(0.0,bo.y)).rgb)*0.15;\n'+
+        'float cv=clamp(dot(normalize(vViewPosition),normal),0.0,1.0); float fz=0.05+0.95*pow(1.0-cv,5.0);\n'+
+        'outgoingLight+=rc*fz*pol;\n#include <opaque_fragment>');
+    };
+    floorMat.customProgramCacheKey=function(){ return 'vaultfloor'; };
+    var fgeo=new T.PlaneGeometry(12,16.5); fgeo.rotateX(-Math.PI/2);
+    var floor=new T.Mesh(fgeo,floorMat); floor.position.set(0,0,6.75); floor.receiveShadow=true; g.add(floor);
+
+    /* ---- dark veined stone, navy-black with gold and grey veins ---- */
+    var mc=artCanvas(512,512), mg=mc.getContext('2d'), mrc=artCanvas(256,256), mrg=mrc.getContext('2d'), mr=rng(77);
+    mg.fillStyle='#121826'; mg.fillRect(0,0,512,512);
+    for(i=0;i<70;i++){ var bx2=mr()*512, by2=mr()*512, rr2=20+mr()*90, gg=mg.createRadialGradient(bx2,by2,0,bx2,by2,rr2); gg.addColorStop(0,mr()<0.5?'rgba(28,36,54,0.35)':'rgba(4,6,10,0.4)'); gg.addColorStop(1,'rgba(0,0,0,0)'); mg.fillStyle=gg; mg.fillRect(bx2-rr2,by2-rr2,2*rr2,2*rr2); }
+    for(var vv=0; vv<14; vv++){ var px=-30, py=mr()*512, ang2=(mr()-0.5)*1.2, gold=vv<5;
+      mg.strokeStyle=gold?'rgba(236,204,140,'+(0.7+mr()*0.3)+')':'rgba(150,162,188,'+(0.3+mr()*0.25)+')'; mg.lineWidth=gold?(1.2+mr()*2.2):(0.7+mr()*1.1); mg.beginPath(); mg.moveTo(px,py);
+      for(var sg=0; sg<140 && px<540; sg++){ ang2+=(mr()-0.5)*0.5; px+=Math.cos(ang2)*9; py+=Math.sin(ang2)*9; mg.lineTo(px,py); if(gold && mr()<0.05){ mg.moveTo(px,py); } } mg.stroke(); }
+    mrg.fillStyle='rgb(0,40,0)'; mrg.fillRect(0,0,256,256); for(i=0;i<400;i++){ mrg.fillStyle='rgba(0,'+(30+Math.floor(mr()*40))+',0,0.5)'; mrg.fillRect(mr()*256,mr()*256,2+mr()*6,2+mr()*6); }
+    var stone=new MS({map:ctex(mc,true,1.1,1.1), roughnessMap:ctex(mrc,false,1.1,1.1), roughness:1, metalness:0, envMap:vEnv, envMapIntensity:1.6});
+
+    /* ---- the pedestal: a plinth, a dark veined stone body, a brass inlay, a bevelled top ---- */
+    bblock(0.52,0,6.92,1.48,0.12,7.88,0.02,stone);
+    blk(0.625,0.12,7.025,1.375,0.925,7.775,stone,true);
+    blk(0.618,0.84,7.018,1.382,0.852,7.782,brass);
+    blk(0.62,0.12,7.02,1.38,0.128,7.78,brass);
+    bblock(0.55,0.925,6.95,1.45,1.05,7.85,0.032,stone);
+    var ti=0.075; blk(0.55+ti,1.05,6.95+ti,1.45-ti,1.0515,6.95+ti+0.008,brass); blk(0.55+ti,1.05,7.85-ti-0.008,1.45-ti,1.0515,7.85-ti,brass);
+    blk(0.55+ti,1.05,6.95+ti,0.55+ti+0.008,1.0515,7.85-ti,brass); blk(1.45-ti-0.008,1.05,6.95+ti,1.45-ti,1.0515,7.85-ti,brass);
+
+    /* ---- the industrial lamp: a ribbed navy enamel shade, cream inside, brass fittings ---- */
+    var lpp=[]; for(i=0;i<=44;i++){ var sh=i/44; lpp.push(new T.Vector2(0.07+0.29*Math.pow(sh,1.35)+0.014*Math.max(0,Math.sin(sh*Math.PI*10)), 0.34*(1-sh))); }
+    lpp.push(new T.Vector2(0.374,-0.004),new T.Vector2(0.376,-0.016)); lpp.reverse();
+    var lsg=new T.LatheGeometry(lpp,56);
+    var enamel=new MS({color:new T.Color('#162642'), metalness:0.2, roughness:0.3, envMap:vEnv});
+    var inner=new MS({color:new T.Color(0.95,0.9,0.8), emissive:new T.Color(1.0,0.7,0.38), emissiveIntensity:0.55, roughness:0.55, metalness:0, side:T.BackSide});
+    var sh1=new T.Mesh(lsg,enamel), sh2=new T.Mesh(lsg,inner); sh1.position.set(1.0,3.0,7.4); sh2.position.copy(sh1.position); g.add(sh1); g.add(sh2);
+    var rimG=new T.TorusGeometry(0.372,0.011,8,56); rimG.rotateX(Math.PI/2); var rim=new T.Mesh(rimG,brass); rim.position.set(1.0,2.992,7.4); g.add(rim);
+    var fit=new T.Mesh(new T.CylinderGeometry(0.06,0.07,0.13,24),brass); fit.position.set(1.0,3.395,7.4); g.add(fit);
+    var pip=new T.Mesh(new T.CylinderGeometry(0.014,0.014,0.95,10),enamel); pip.position.set(1.0,3.92,7.4); g.add(pip);
+    var cnp=new T.Mesh(new T.CylinderGeometry(0.1,0.1,0.05,24),brass); cnp.position.set(1.0,4.375,7.4); g.add(cnp);
+    var blb=new T.Mesh(new T.SphereGeometry(0.075,20,12), new T.MeshBasicMaterial({color:new T.Color(7,4.9,2.6)})); blb.position.set(1.0,3.05,7.4); g.add(blb);
+
+    /* ---- the wall of deposit boxes: brushed doors with bevelled edges, brass number plates
+       engraved and filled navy, keyholes in brass escutcheons, two small hinges each ---- */
+    var NXB=8, NYB=7, BW=0.9, BH=0.5, X0=-5.4, Y0=0.5, ZF=13.955, OI=5, OJ=3;
+    var bcv=artCanvas(512,256), bg=bcv.getContext('2d'), brc=artCanvas(512,256), brg=brc.getContext('2d'), br=rng(613);
+    bg.fillStyle='#c9c6c0'; bg.fillRect(0,0,512,256); brg.fillStyle='rgb(0,120,0)'; brg.fillRect(0,0,512,256);
+    for(i=0;i<1600;i++){ var yy=br()*256, ll=30+br()*260, xx=br()*512, lt=br()<0.5; bg.strokeStyle=lt?'rgba(255,255,255,0.18)':'rgba(60,56,50,0.16)'; bg.lineWidth=0.5+br(); bg.beginPath(); bg.moveTo(xx,yy); bg.lineTo(xx+ll,yy+(br()-0.5)); bg.stroke();
+      brg.strokeStyle='rgba(0,'+(lt?70:170)+',0,0.45)'; brg.lineWidth=0.6+br(); brg.beginPath(); brg.moveTo(xx,yy); brg.lineTo(xx+ll,yy+(br()-0.5)); brg.stroke(); }
+    var brushed=new MS({color:new T.Color(0.62,0.6,0.57), map:ctex(bcv,true,1.6,2.6), roughnessMap:ctex(brc,false,1.6,2.6), roughness:0.6, metalness:1, envMap:vEnv, envMapIntensity:0.7});
+    var dark=new MS({color:new T.Color(0.012,0.01,0.009), roughness:0.85, metalness:0});
+    blk(X0,Y0,13.992,X0+NXB*BW,Y0+NYB*BH,14.0,dark);
+    blk(X0-0.05,Y0+NYB*BH,13.94,X0+NXB*BW+0.05,Y0+NYB*BH+0.07,14.0,brushed);
+    bblock(-6,0,13.9,X0+NXB*BW+0.05,Y0,14.0,0.015,stone,false);
+    blk(-6,Y0-0.012,13.888,X0+NXB*BW+0.05,Y0,13.9,brass);
+    var cells=[]; for(j=NYB-1;j>=0;j--) for(i=0;i<NXB;i++) cells.push([i,j,101+(NYB-1-j)*NXB+i]);
+    var shut=cells.filter(function(c3){ return !(c3[0]===OI&&c3[1]===OJ); }), openC=cells.filter(function(c3){ return c3[0]===OI&&c3[1]===OJ; })[0];
+    var doorG=slab(BW-0.024,BH-0.024,0.035,0.011);
+    var drs=inst(doorG,brushed,shut.length,function(k){ var c3=shut[k]; dmy.position.set(X0+BW*(c3[0]+0.5),Y0+BH*(c3[1]+0.5),ZF); });
+    for(q=0;q<shut.length;q++) drs.setColorAt(q,cc.setScalar(0.86+0.24*hsh(q*1.7+0.3)));
+    /* the number plates: one atlas of every number, each plate reads its own cell */
+    var PW=0.2, PH=0.07, AC=8, AR=8, CWp=160, CHp=56, atl=artCanvas(AC*CWp,AR*CHp), ag=atl.getContext('2d'), atb=artCanvas(AC*CWp,AR*CHp), ab=atb.getContext('2d');
+    ab.fillStyle='#808080'; ab.fillRect(0,0,atb.width,atb.height);
+    for(q=0;q<cells.length;q++){ var cx3=(q%AC)*CWp, cy3=Math.floor(q/AC)*CHp, lg2=ag.createLinearGradient(0,cy3,0,cy3+CHp);
+      lg2.addColorStop(0,'#f3d9a0'); lg2.addColorStop(0.5,'#d9b673'); lg2.addColorStop(1,'#b8924e'); ag.fillStyle=lg2; ag.fillRect(cx3,cy3,CWp,CHp);
+      ag.strokeStyle='#162642'; ag.lineWidth=2.5; ag.strokeRect(cx3+7,cy3+7,CWp-14,CHp-14); ab.strokeStyle='#202020'; ab.lineWidth=2.5; ab.strokeRect(cx3+7,cy3+7,CWp-14,CHp-14);
+      ag.font='700 30px '+SANS; ag.textAlign='center'; ag.textBaseline='middle'; ag.fillStyle='#162642'; ag.fillText(String(cells[q][2]),cx3+CWp/2,cy3+CHp/2+1);
+      ab.font='700 30px '+SANS; ab.textAlign='center'; ab.textBaseline='middle'; ab.fillStyle='#1a1a1a'; ab.fillText(String(cells[q][2]),cx3+CWp/2,cy3+CHp/2+1); }
+    var plateMat=new MS({map:ctex(atl,true), bumpMap:ctex(atb,false), bumpScale:0.8, metalness:1, roughness:0.26, envMap:vEnv});
+    var CS='vec2('+(1/AC).toFixed(6)+','+(1/AR).toFixed(6)+')';
+    plateMat.onBeforeCompile=function(s){ s.vertexShader='attribute vec2 aCell;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv=vMapUv*'+CS+'+aCell;\n#endif\n#ifdef USE_BUMPMAP\nvBumpMapUv=vBumpMapUv*'+CS+'+aCell;\n#endif'); };
+    plateMat.customProgramCacheKey=function(){ return 'vaultplate'; };
+    var plateG=slab(PW,PH,0.012,0.0035), pu=plateG.attributes.uv, pp=plateG.attributes.position;
+    for(q=0;q<pp.count;q++) pu.setXY(q,Math.min(1,Math.max(0,(pp.getX(q)+PW/2)/PW)),Math.min(1,Math.max(0,(pp.getY(q)+PH/2)/PH)));
+    function cellOf(num){ var ix=cells.findIndex(function(c3){ return c3[2]===num; }); return [(ix%AC)/AC, 1-(Math.floor(ix/AC)+1)/AR]; }
+    var aCell=new Float32Array(shut.length*2); for(q=0;q<shut.length;q++){ var co=cellOf(shut[q][2]); aCell[q*2]=co[0]; aCell[q*2+1]=co[1]; }
+    var plG=plateG.clone(); plG.setAttribute('aCell',new T.InstancedBufferAttribute(aCell,2));
+    inst(plG,plateMat,shut.length,function(k){ var c3=shut[k]; dmy.position.set(X0+BW*(c3[0]+0.5),Y0+BH*c3[1]+0.355,ZF-0.012); });
+    var esc=new T.Shape(); esc.absellipse(0,0,0.024,0.036,0,TAU,false,0);
+    var escG=new T.ExtrudeGeometry(esc,{depth:0.002,bevelEnabled:true,bevelThickness:0.003,bevelSize:0.004,bevelSegments:2,curveSegments:18}); escG.translate(0,0,0.003);
+    var kh=new T.Shape(); kh.moveTo(0.004,0.0035); kh.lineTo(0.0068,-0.021); kh.lineTo(-0.0068,-0.021); kh.lineTo(-0.004,0.0035); kh.absarc(0,0.009,0.0068,Math.PI+0.94,-0.94,true);
+    var khG=new T.ShapeGeometry(kh,10), khM=new T.MeshBasicMaterial({color:0x040302, side:T.DoubleSide});
+    inst(escG,brass,shut.length,function(k){ var c3=shut[k]; dmy.position.set(X0+BW*(c3[0]+0.5),Y0+BH*c3[1]+0.165,ZF-0.008); });
+    inst(khG,khM,shut.length,function(k){ var c3=shut[k]; dmy.position.set(X0+BW*(c3[0]+0.5),Y0+BH*c3[1]+0.165,ZF-0.0085); });
+    var hgG=new T.CylinderGeometry(0.011,0.011,0.07,12);
+    inst(hgG,steelS,cells.length*2,function(k){ var c3=cells[k>>1]; dmy.position.set(X0+BW*c3[0]+0.016,Y0+BH*c3[1]+(k&1?0.385:0.115),ZF+0.004); });
+    /* the open box: its door swung out on those hinges, its drawer pulled out, lined in navy */
+    var ox=X0+BW*OI, oy=Y0+BH*OJ, leaf=new T.Group(); leaf.position.set(ox+0.012,oy+BH/2,ZF); g.add(leaf);
+    var lf=new T.Mesh(doorG,brushed); lf.position.set((BW-0.024)/2,0,0); lf.castShadow=true; lf.receiveShadow=true; leaf.add(lf);
+    var lpG=plateG.clone(), oc=cellOf(openC[2]), la=new Float32Array(lpG.attributes.position.count*2); for(q=0;q<la.length;q+=2){ la[q]=oc[0]; la[q+1]=oc[1]; }
+    lpG.setAttribute('aCell',new T.BufferAttribute(la,2)); var lpm=new T.Mesh(lpG,plateMat); lpm.position.set((BW-0.024)/2,0.105,-0.012); leaf.add(lpm);
+    var lem=new T.Mesh(escG,brass); lem.position.set((BW-0.024)/2,-0.085,-0.008); leaf.add(lem);
+    var lkm=new T.Mesh(khG,khM); lkm.position.set((BW-0.024)/2,-0.085,-0.0085); leaf.add(lkm);
+    var velvet=new MS({color:new T.Color('#1b2d55'), roughness:0.95, metalness:0});
+    /* inside the open box a faint warm light, so the drawer stands out of the dark */
+    var glw=artCanvas(64,64), gw2=glw.getContext('2d'), gg2=gw2.createRadialGradient(32,40,2,32,36,40); gg2.addColorStop(0,'#a8783e'); gg2.addColorStop(1,'#1a1006'); gw2.fillStyle=gg2; gw2.fillRect(0,0,64,64);
+    var bin=new T.Mesh(new T.PlaneGeometry(BW-0.03,BH-0.03), new T.MeshBasicMaterial({map:ctex(glw,true)})); bin.rotation.y=Math.PI; bin.position.set(ox+BW/2,oy+BH/2,13.991); g.add(bin);
+    var drw=new T.Group(); drw.position.set(ox+BW/2,oy,13.99); g.add(drw);
+    blk(-0.4,0.035,0,0.4,0.235,0.03,brushed,true,drw);
+    blk(-0.4,0.035,0.03,-0.385,0.215,0.95,brushed,true,drw); blk(0.385,0.035,0.03,0.4,0.215,0.95,brushed,true,drw);
+    blk(-0.4,0.03,0.03,0.4,0.045,0.95,brushed,true,drw); blk(-0.385,0.045,0.03,0.385,0.06,0.95,velvet,false,drw);
+    var pull=new T.Mesh(new T.CylinderGeometry(0.009,0.009,0.2,12),brass); pull.rotation.z=Math.PI/2; pull.position.set(0,0.135,-0.035); drw.add(pull);
+    blk(-0.105,0.128,-0.035,-0.093,0.142,0,brass,false,drw); blk(0.093,0.128,-0.035,0.105,0.142,0,brass,false,drw);
+    var dpm=new T.Mesh(lpG,plateMat); dpm.scale.setScalar(0.7); dpm.position.set(0,0.19,-0.004); drw.add(dpm);
+
+    /* ---- the round vault door, in its own layer ---- */
+    var DS=new T.Scene(); DS.environment=dEnv;
+    var DR=new T.Group(); DR.scale.x=-1; DS.add(DR);
+    /* blued steel: the door, its frame, hinge and wheel. DSW is the wheel and rivets, a shade more
+       polished; DSB is bright machined steel, left unblued: the bolts and the hinge knuckles */
+    var MP=T.MeshPhysicalMaterial, BIR={iridescence:0.35, iridescenceIOR:1.6, iridescenceThicknessRange:[100,180]};
+    var DST=new MP(Object.assign({color:new T.Color(0.075,0.1,0.38), metalness:1, roughness:0.09, side:T.DoubleSide},BIR));
+    var DSW=new MP(Object.assign({color:new T.Color(0.085,0.11,0.42), metalness:1, roughness:0.06, side:T.DoubleSide},BIR));
+    var DSB=new MS({color:new T.Color(0.95,0.955,0.97), metalness:1, roughness:0.035, side:T.DoubleSide});
+    var DTN=new MS({color:new T.Color(0.1,0.14,0.32), metalness:1, roughness:0.45, side:T.BackSide});
+    var OCC=new T.MeshBasicMaterial({colorWrite:false});
+    var oc1=new T.Mesh(BOXG,OCC); oc1.scale.set(0.96,1.05,0.96); oc1.position.set(1.0,0.525,7.4); oc1.renderOrder=-1; DR.add(oc1);
+    var oc2=new T.Mesh(new T.CylinderGeometry(0.09,0.37,0.36,20),OCC); oc2.position.set(1.0,3.17,7.4); oc2.renderOrder=-1; DR.add(oc2);
+    var oc3=new T.Mesh(BOXG,OCC); oc3.scale.set(0.03,1.1,0.03); oc3.position.set(1.0,3.9,7.4); oc3.renderOrder=-1; DR.add(oc3);
+    var dl1=new T.PointLight(0xffd29a,30,0,2); dl1.position.set(1.0,2.95,7.4); DR.add(dl1);
+    var dl2=new T.PointLight(0xffd6a8,3,0,2); dl2.position.set(3.8,2.9,9.6); DR.add(dl2);
+    var dl3=new T.PointLight(0x8ea8e2,4,0,2); dl3.position.set(-1.2,3.4,5.4); DR.add(dl3);
+    DS.add(new T.HemisphereLight(0x6b5a44,0x0d0907,0.3));
+    function lathe(pts,seg){ var v=[]; for(var k=0;k<pts.length;k+=2) v.push(new T.Vector2(pts[k],pts[k+1])); var g3=new T.LatheGeometry(v,seg||96); g3.rotateX(Math.PI/2); return g3; }
+    function put(geo,m,x,y,z,par){ var me=new T.Mesh(geo,m); me.position.set(x||0,y||0,z||0); par.add(me); return me; }
+    var dinst=function(geo,m,n,set,par){ var im=new T.InstancedMesh(geo,m,n); for(var k=0;k<n;k++){ dmy.position.set(0,0,0); dmy.rotation.set(0,0,0); dmy.scale.set(1,1,1); set(k); dmy.updateMatrix(); im.setMatrixAt(k,dmy.matrix); } par.add(im); return im; };
+    var rivG=new T.SphereGeometry(1,12,6,0,TAU,0,Math.PI/2); rivG.rotateX(-Math.PI/2);
+    /* the doorway: a thick machined frame, a dark bore, the inner vault beyond */
+    var FR=new T.Group(); FR.position.set(VDR.cx,VDR.cy,14); DR.add(FR);
+    put(lathe([2.07,0.0, 2.05,-0.03, 2.03,-0.24, 1.99,-0.3, 1.92,-0.335, 1.79,-0.335, 1.73,-0.31, 1.7,-0.27, 1.69,-0.2],112),DST,0,0,0,FR);
+    var bore=new T.CylinderGeometry(1.695,1.695,1.1,72,1,true); bore.rotateX(Math.PI/2); put(bore,DTN,0,0,0.35,FR);
+    var ec=artCanvas(256,256), eg=ec.getContext('2d'), eg2=eg.createLinearGradient(0,0,0,256); eg2.addColorStop(0,'#030201'); eg2.addColorStop(0.55,'#0e0904'); eg2.addColorStop(1,'#5a3a16'); eg.fillStyle=eg2; eg.fillRect(0,0,256,256);
+    var endG=new T.CircleGeometry(1.7,48); endG.rotateY(Math.PI); put(endG,new T.MeshBasicMaterial({map:ctex(ec,true)}),0,0,0.9,FR);
+    dinst(rivG,DSW,44,function(k){ var a2=k/44*TAU; dmy.position.set(1.86*Math.cos(a2),1.86*Math.sin(a2),-0.335); dmy.scale.setScalar(0.021); },FR);
+    /* the heavy hinge: a wall plate, a tall barrel with knuckles; its arms turn with the door */
+    blk(VDR.hx-0.2,0.72,13.86,VDR.hx+0.16,3.58,14.0,DST,false,DR);
+    put(new T.CylinderGeometry(0.13,0.13,2.62,40),DST,VDR.hx,VDR.cy,VDR.hz,DR);
+    blk(VDR.hx-0.1,0.95,VDR.hz,VDR.hx+0.1,1.13,13.87,DST,false,DR); blk(VDR.hx-0.1,3.17,VDR.hz,VDR.hx+0.1,3.35,13.87,DST,false,DR);
+    for(i=0;i<3;i++) put(new T.CylinderGeometry(0.155,0.155,i===1?0.12:0.07,40),DSB,VDR.hx,[0.86,VDR.cy,3.44][i],VDR.hz,DR);
+    dinst(rivG,DSW,8,function(k){ dmy.position.set(VDR.hx-0.12+(k&1)*0.21,0.82+Math.floor(k/2)*0.88,13.86); dmy.scale.setScalar(0.022); },DR);
+    var PV=new T.Group(); PV.position.set(VDR.hx,VDR.cy,VDR.hz); PV.rotation.y=VDR.open; DR.add(PV);
+    for(i=0;i<2;i++){ var arm=new T.Mesh(BOXG,DST); arm.scale.set(0.62,0.2,0.2); arm.position.set(0.33,i?0.72:-0.72,0.2); PV.add(arm); }
+    var DD=new T.Group(); DD.position.set(VDR.off,0,0); PV.add(DD);
+    /* the door: a stepped, polished edge round a machined face */
+    put(lathe([0.001,0.28, 1.5,0.28, 1.58,0.23, 1.62,0.17, 1.66,0.12, 1.66,-0.12, 1.645,-0.16, 1.6,-0.195, 1.5,-0.225, 1.46,-0.236, 1.37,-0.236, 1.36,-0.252, 1.22,-0.252, 1.2,-0.24, 1.18,-0.24],120),DST,0,0,0,DD);
+    /* the face: lathe-turned rings, two engraved circles, RealWorld.fi engraved along the bottom */
+    var FS=1024, fcv=artCanvas(FS,FS), fx=fcv.getContext('2d'), frv=artCanvas(FS,FS), fy=frv.getContext('2d'), fbv=artCanvas(FS,FS), fb=fbv.getContext('2d'), K=FS/2/1.18, C2=FS/2;
+    fx.fillStyle='#4656a4'; fx.fillRect(0,0,FS,FS); var hb=fx.createRadialGradient(C2,C2,0,C2,C2,C2); hb.addColorStop(0,'rgba(104,78,170,0.32)'); hb.addColorStop(0.55,'rgba(80,70,160,0.12)'); hb.addColorStop(1,'rgba(20,30,80,0.18)'); fx.fillStyle=hb; fx.fillRect(0,0,FS,FS); fy.fillStyle='rgb(0,20,0)'; fy.fillRect(0,0,FS,FS); fb.fillStyle='#808080'; fb.fillRect(0,0,FS,FS);
+    for(var rr3=4; rr3<C2; rr3+=2.2){ var v3=hsh(rr3*0.37); fx.strokeStyle=v3<0.5?'rgba(190,206,255,0.2)':'rgba(14,24,70,0.2)'; fx.lineWidth=1.2; fx.beginPath(); fx.arc(C2,C2,rr3,0,TAU); fx.stroke();
+      fy.strokeStyle='rgba(0,'+(18+Math.floor(v3*40))+',0,0.6)'; fy.lineWidth=1.6; fy.beginPath(); fy.arc(C2,C2,rr3,0,TAU); fy.stroke(); }
+    function eng(r,lw){ [fx,fb].forEach(function(c4,n4){ c4.strokeStyle=n4?'#202020':'#dfe4ee'; c4.lineWidth=lw; c4.beginPath(); c4.arc(C2,C2,r*K,0,TAU); c4.stroke(); }); fy.strokeStyle='rgb(0,80,0)'; fy.lineWidth=lw; fy.beginPath(); fy.arc(C2,C2,r*K,0,TAU); fy.stroke(); }
+    eng(1.12,4); eng(0.93,3); eng(0.9,1.5);
+    for(i=0;i<72;i++){ var a3=i/72*TAU, l3=i%6?0.035:0.06; [fx,fb].forEach(function(c4,n4){ c4.strokeStyle=n4?'#303030':'#d4dae6'; c4.lineWidth=2; c4.beginPath(); c4.moveTo(C2+Math.cos(a3)*1.12*K,C2+Math.sin(a3)*1.12*K); c4.lineTo(C2+Math.cos(a3)*(1.12-l3)*K,C2+Math.sin(a3)*(1.12-l3)*K); c4.stroke(); }); }
+    var word='REALWORLD.FI   VAULT', span=1.15;
+    [fx,fb].forEach(function(c4,n4){ c4.save(); c4.translate(C2,C2); c4.fillStyle=n4?'#1c1c1c':'#e4e8f0'; c4.font='600 '+Math.round(0.1*K)+'px '+SANS; c4.textAlign='center'; c4.textBaseline='middle';
+      for(var w4=0; w4<word.length; w4++){ var aw=Math.PI/2+span/2-span*(w4+0.5)/word.length; c4.save(); c4.rotate(aw); c4.translate(1.015*K,0); c4.rotate(-Math.PI/2); c4.fillText(word.charAt(w4),0,0); c4.restore(); } c4.restore(); });
+    var faceG=new T.CircleGeometry(1.18,120); faceG.rotateY(Math.PI); var fu=faceG.attributes.uv, fpp=faceG.attributes.position;
+    for(q=0;q<fpp.count;q++) fu.setXY(q,0.5+fpp.getX(q)/2.36,0.5+fpp.getY(q)/2.36);
+    var fbT=ctex(fbv,false), faceM=new MP({color:new T.Color(1,1,1), map:ctex(fcv,true), roughnessMap:ctex(frv,false), bumpMap:fbT, bumpScale:1.2, metalness:1, roughness:1, iridescence:0.7, iridescenceMap:fbT, iridescenceIOR:BIR.iridescenceIOR, iridescenceThicknessRange:BIR.iridescenceThicknessRange});
+    put(faceG,faceM,0,0,-0.24,DD);
+    /* locking bolts round the edge, rivets on the step and round the hub */
+    var boltG=new T.CapsuleGeometry(0.056,0.2,6,16), BA2=[]; for(i=0;i<VDR.nb;i++){ var bb2=vdBolt(i); if(bb2!=null) BA2.push(bb2); }
+    dinst(boltG,DSB,BA2.length,function(k){ var a4=BA2[k]; dmy.position.set(1.75*Math.cos(a4),1.75*Math.sin(a4),0); dmy.rotation.z=a4-Math.PI/2; },DD);
+    dinst(rivG,DSW,40,function(k){ var a4=k/40*TAU; dmy.position.set(1.29*Math.cos(a4),1.29*Math.sin(a4),-0.252); dmy.scale.setScalar(0.022); },DD);
+    dinst(rivG,DSW,10,function(k){ var a4=k/10*TAU+0.31; dmy.position.set(0.3*Math.cos(a4),0.3*Math.sin(a4),-0.24); dmy.scale.setScalar(0.017); },DD);
+    /* the spoked wheel */
+    var hub=new T.CylinderGeometry(0.13,0.105,0.2,40); hub.rotateX(Math.PI/2); put(hub,DST,0,0,-0.34,DD);
+    put(new T.TorusGeometry(0.5,0.034,16,72),DSW,0,0,-0.44,DD);
+    var spG=new T.CylinderGeometry(0.023,0.03,0.6,14), knG=new T.SphereGeometry(0.058,22,14);
+    for(i=0;i<4;i++){ var a5=Math.PI/4+i*Math.PI/2, sp2=put(spG,DSW,0.37*Math.cos(a5),0.37*Math.sin(a5),-0.44,DD); sp2.rotation.z=a5-Math.PI/2; put(knG,DSW,0.69*Math.cos(a5),0.69*Math.sin(a5),-0.44,DD); }
+    var cap=new T.SphereGeometry(0.075,24,12,0,TAU,0,Math.PI/2); cap.rotateX(-Math.PI/2); put(cap,DSW,0,0,-0.44,DD);
+    /* the combination dial: knurled, engraved 0 to 90, with a brass index above it */
+    var dcv=artCanvas(512,512), dx=dcv.getContext('2d'), dbv=artCanvas(512,512), db=dbv.getContext('2d'), DK=256/0.2;
+    dx.fillStyle='#4a5aa6'; dx.fillRect(0,0,512,512); db.fillStyle='#808080'; db.fillRect(0,0,512,512);
+    for(i=0;i<60;i++){ dx.strokeStyle=i%2?'rgba(190,206,255,0.2)':'rgba(14,24,70,0.18)'; dx.lineWidth=1.4; dx.beginPath(); dx.arc(256,256,4+i*3.2,0,TAU); dx.stroke(); }
+    [dx,db].forEach(function(c4,n4){ c4.strokeStyle=c4.fillStyle=n4?'#1a1a1a':'#e4e8f0'; c4.textAlign='center'; c4.textBaseline='middle'; c4.font='700 '+Math.round(0.034*DK)+'px '+SANS;
+      for(var t4=0;t4<100;t4++){ var a6=t4/100*TAU, r0=t4%10?(t4%5?0.172:0.164):0.156; c4.lineWidth=t4%5?2:3.4; c4.beginPath(); c4.moveTo(256+Math.sin(a6)*0.186*DK,256-Math.cos(a6)*0.186*DK); c4.lineTo(256+Math.sin(a6)*r0*DK,256-Math.cos(a6)*r0*DK); c4.stroke();
+        if(t4%10===0){ c4.save(); c4.translate(256+Math.sin(a6)*0.13*DK,256-Math.cos(a6)*0.13*DK); c4.rotate(a6); c4.fillText(String(t4),0,0); c4.restore(); } }
+      c4.lineWidth=3; c4.beginPath(); c4.arc(256,256,0.09*DK,0,TAU); c4.stroke(); });
+    var fl=new T.Shape(); for(i=0;i<=180;i++){ var a7=i/180*TAU, rk=0.19*(1-0.03*(0.5+0.5*Math.cos(60*a7))); if(i) fl.lineTo(rk*Math.cos(a7),rk*Math.sin(a7)); else fl.moveTo(rk*Math.cos(a7),rk*Math.sin(a7)); }
+    var dlG=new T.ExtrudeGeometry(fl,{depth:0.04,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.008,bevelSegments:2,curveSegments:4}); dlG.translate(0,0,0.01);
+    var dT=ctex(dcv,true), dB=ctex(dbv,false); dT.repeat.set(2.5,2.5); dT.offset.set(0.5,0.5); dB.repeat.set(2.5,2.5); dB.offset.set(0.5,0.5);
+    put(dlG,new MP(Object.assign({map:dT, bumpMap:dB, bumpScale:1.0, color:new T.Color(1,1,1), metalness:1, roughness:0.12},BIR)),0,VDR.dy,-0.3,DD);
+    put(new T.TorusGeometry(0.215,0.016,12,56),DSB,0,VDR.dy,-0.25,DD);
+    var kb=new T.CylinderGeometry(0.058,0.064,0.06,28); kb.rotateX(Math.PI/2); put(kb,DST,0,VDR.dy,-0.33,DD);
+    var idx=new T.Shape(); idx.moveTo(-0.022,0.03); idx.lineTo(0.022,0.03); idx.lineTo(0,-0.008); idx.closePath();
+    var idG=new T.ExtrudeGeometry(idx,{depth:0.008,bevelEnabled:true,bevelThickness:0.003,bevelSize:0.003,bevelSegments:1}); idG.translate(0,0,0.003);
+    put(idG,brass,0,VDR.dy+0.245,-0.255,DD);
+
+    /* ---- the mirror in the floor ---- */
+    var rtR=new T.WebGLRenderTarget(1,1,{type:RTT}), RRS=MOB?0.4:0.55; rU.tR.value=rtR.texture;
+    var vcam=new T.PerspectiveCamera(), BIAS=new T.Matrix4().set(0.5,0,0,0.5, 0,0.5,0,0.5, 0,0,0.5,0.5, 0,0,0,1);
+    function reflect(cam,scene,os){
+      var e=cam.matrixWorld.elements;
+      vcam.position.set(e[12],-e[13],e[14]); vcam.up.set(e[4],-e[5],e[6]);
+      vcam.lookAt(e[12]-e[8],-(e[13]-e[9]),e[14]-e[10]); vcam.updateMatrixWorld(true);
+      vcam.projectionMatrix.copy(cam.projectionMatrix); vcam.projectionMatrix.elements[8]*=-1; vcam.projectionMatrixInverse.copy(vcam.projectionMatrix).invert();
+      rU.uRM.value.multiplyMatrices(BIAS,vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
+      floor.visible=false; var au=R.shadowMap.autoUpdate; R.shadowMap.autoUpdate=false;
+      R.setRenderTarget(rtR); R.setClearColor(0x050403,1); R.clear();
+      R.autoClear=false; R.render(scene,vcam); R.render(DS,vcam); R.render(os,vcam); R.autoClear=true;
+      R.setClearColor(0x06070a,1); R.shadowMap.autoUpdate=au; floor.visible=true;
+    }
+    function size(w,h){ var rw=Math.max(2,Math.round(w*RRS)), rh=Math.max(2,Math.round(h*RRS)); rtR.setSize(rw,rh); rU.uRT.value.set(1.2/rw,1.2/rh); }
+    function set(t,on){ var a8=vaultState(t).ang; leaf.rotation.y=a8; drw.position.z=13.99-0.42*clamp(a8/1.9); DR.visible=on; }
+    /* where the door stands on screen, from the drawing's own projection */
+    var BBX=[[1.62,0.0,10.2],[6.12,4.32,14.95]];
+    function sbox(){ var b=null; for(var k=0;k<8;k++){ var p=proj(BBX[k&1][0],BBX[(k>>1)&1][1],BBX[(k>>2)&1][2]); if(!p) return [0,0,W,H];
+      b=b?[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])]:[p[0],p[1],p[0],p[1]]; }
+      return [b[0]-8,b[1]-8,b[2]+8,b[3]+8]; }
+    return {scene:DS, set:set, box:sbox, reflect:reflect, size:size};
+  }
   var G=[], i, k;
   /* the drawing's world has +x to the right while looking down +z: mirror it once here, so the camera stays a true rotation */
   var WR=new T.Group(); WR.scale.x=-1; scene.add(WR);
@@ -2105,15 +2427,12 @@ function initGL(T){
     box(g,awx1-0.02,AWV,AWN.f0-0.2,awx1+0.02,AWY1,AWN.f1+0.2,0,true,'g'); }
   for(i=0;i<BOL0.length;i++) cyl(g,BOL0[i][0],BOL0[i][1],0.12,0,1.0,5);
 
-  /* the vault */
+  /* the vault: its walls and ceiling take the room's gold; everything in it is modelled below */
   g=G[1];
-  box(g,-6,-0.3,-2,6,0,14,3,false); box(g,-6,4.4,-2,6,4.7,14,0,false);
+  box(g,-6,4.4,-2,6,4.7,14,0,false);
   box(g,-6.3,0,-2,-6,4.4,14,0,false); box(g,6,0,-2,6.3,4.4,14,0,false);
   box(g,-6,0,14,6,4.4,14.3,5,false);
-  var vd=new T.Mesh(CYLG,mat(5)); vd.scale.set(1.75,0.3,1.75); vd.rotation.x=Math.PI/2; vd.position.set(3.9,2.15,13.95); vd.receiveShadow=true; g.add(vd);
-  box(g,0.6,0,7,1.4,1.05,7.8,3);
-  box(g,0.72,3.0,7.28,1.28,3.3,7.52,5);
-  box(g,0.98,3.3,7.38,1.02,4.4,7.42,5);
+  var VD=vaultRoom(g);
 
   /* a city of windows */
   g=G[2];
@@ -2284,10 +2603,10 @@ function initGL(T){
   cloud(G[0],420,function(q,o){ var dz=Math.pow(PR(),1.5)*10, w=1.2+dz*0.25; o.x=5+(PR()-0.5)*2*w; o.z=END-0.2-dz; o.y=PR()*3.5*(1-dz/16); col(o,WRMC,1.5*Math.exp(-dz/3.2)*(0.35+0.65*PR())); o.s=0.018+0.02*PR(); o.d=0.05+0.12*PR(); o.v=0.15+0.4*PR(); });
   for(i=0;i<SHOP0.length;i++){ (function(sh){ if(sh.end) return; cloud(G[0],60,function(q,o){ var u=PR(); o.x=sh.x-sh.side*u*2.6; o.z=sh.f0+PR()*(sh.f1-sh.f0); o.y=0.2+PR()*2.5; col(o,WRMC,(1.1-u*0.8)*(0.3+0.7*PR())); o.s=0.02+0.02*PR(); o.d=0.05+0.1*PR(); }); })(SHOP0[i]); }
   stars(G[0],900,0,20,300);
-  /* the vault: gold dust falling through the lamp's cone, glints on the vault door */
+  /* the vault: gold dust falling through the lamp's cone, glints on the brass number plates */
   cloud(G[1],360,function(q,o){ cone(o,1.0,2.9,7.4,2.9,0.05,1.6,GLDC,0.8,0.015); });
   cloud(G[1],260,function(q,o){ o.x=-5.5+PR()*11; o.y=0.2+PR()*4; o.z=PR()*13.5; col(o,GLDC,0.05+0.16*PR()); o.s=0.014+0.01*PR(); o.d=0.06+0.1*PR(); });
-  cloud(G[1],46,function(q,o){ var a=q/46*TAU+PR()*0.1, rr=q%2?1.62:1.36; o.x=3.9+rr*Math.cos(a); o.y=2.15+rr*Math.sin(a); o.z=13.88; col(o,GLDC,0.25+0.9*PR()); o.s=0.03+0.03*PR(); o.v=1.2+2.4*PR(); });
+  cloud(G[1],46,function(q,o){ var bc2=Math.floor(PR()*8), br2=Math.floor(PR()*7); o.x=-5.4+0.9*(bc2+0.5)+(PR()-0.5)*0.16; o.y=0.5+0.5*br2+0.36+(PR()-0.5)*0.04; o.z=13.93; col(o,GLDC,0.25+0.9*PR()); o.s=0.022+0.022*PR(); o.v=1.2+2.4*PR(); });
   /* the city of windows: streets of lamps between the towers, windows on the far skyline, stars */
   cloud(G[2],2600,function(q,o){ var x=-260+PR()*520, z=46+PR()*60; if(PR()<0.62) x=Math.round(x/14)*14+(PR()-0.5)*0.8; else z=Math.round(z/9)*9+(PR()-0.5)*0.8;
     o.x=x; o.z=z; o.y=0.25+PR()*0.9; var pc=PR(); col(o,pc<0.45?ASB:(pc<0.85?ASP:ASM),(0.35+1.1*PR())); o.s=0.16+0.18*PR(); o.v=0.3+1.2*PR(); });
@@ -2563,6 +2882,7 @@ function initGL(T){
     var w=Math.max(2,Math.round(W*GDPR)), h=Math.max(2,Math.round(H*GDPR)); rtS.setSize(w,h);
     var bw=Math.max(1,w>>1), bh=Math.max(1,h>>1);
     rtO.setSize(Math.max(2,Math.round(W*ODPR)),Math.max(2,Math.round(H*ODPR)));
+    VD.size(w,h);
     for(var j=0;j<LV;j++){ var lw=Math.max(1,bw>>j), lh=Math.max(1,bh>>j); rtD[j].setSize(lw,lh); rtU[j].setSize(lw,lh); }
   }
   gsize(); window.addEventListener('resize', gsize);
@@ -2586,13 +2906,17 @@ function initGL(T){
     rtS.scissorTest=false;
     if(rect){ var x0=Math.max(0,Math.floor(rect[0])), y0=Math.max(0,Math.floor(rect[1])), x1=Math.min(W,Math.ceil(rect[2])), y1=Math.min(H,Math.ceil(rect[3]));
       if(x1<=x0||y1<=y0) return; rtS.scissor.set(x0*GDPR,(H-y1)*GDPR,(x1-x0)*GDPR,(y1-y0)*GDPR); rtS.scissorTest=true; }
-    var vOn=VO.set(t,s===1);
+    var vOn=VO.set(t,s===1)||s===1;
+    VD.set(t,s===1);
+    if(s===1) VD.reflect(cam,scene,VO.scene);
     R.setRenderTarget(rtS);
     R.render(scene,cam);
     rtS.scissorTest=false;
     if(vOn || oHas){
       /* only the part of the screen the objects cover, now or last frame, is cleared and drawn */
-      var bb=vOn?VO.box(t):null, ub=bb, ox0, oy0, ox1, oy1;
+      var bb=vOn?VO.box(t):null, ub, ox0, oy0, ox1, oy1, db=(s===1)?VD.box():null;
+      if(db) bb=bb?[Math.min(bb[0],db[0]),Math.min(bb[1],db[1]),Math.max(bb[2],db[2]),Math.max(bb[3],db[3])]:db;
+      ub=bb;
       if(oBox) ub=bb?[Math.min(bb[0],oBox[0]),Math.min(bb[1],oBox[1]),Math.max(bb[2],oBox[2]),Math.max(bb[3],oBox[3])]:oBox;
       if(!ub) ub=[0,0,W,H];
       ox0=Math.max(0,Math.floor(ub[0])); oy0=Math.max(0,Math.floor(ub[1])); ox1=Math.min(W,Math.ceil(ub[2])); oy1=Math.min(H,Math.ceil(ub[3]));
@@ -2600,7 +2924,7 @@ function initGL(T){
       if(ox1>ox0 && oy1>oy0){
         rtO.scissor.set(ox0*ODPR,(H-oy1)*ODPR,(ox1-ox0)*ODPR,(oy1-oy0)*ODPR); rtO.scissorTest=true;
         R.setClearColor(0x000000,0); R.setRenderTarget(rtO);
-        if(vOn) R.render(VO.scene,cam); else R.clear();
+        if(vOn){ R.render(VD.scene,cam); R.autoClear=false; R.render(VO.scene,cam); R.autoClear=true; } else R.clear();
         R.setClearColor(0x06070a,1); rtO.scissorTest=false;
       }
       if(!rect){ oHas=vOn; oBox=bb; } else if(vOn){ oHas=true; oBox=oBox&&bb?[Math.min(bb[0],oBox[0]),Math.min(bb[1],oBox[1]),Math.max(bb[2],oBox[2]),Math.max(bb[3],oBox[3])]:(bb||oBox); }
@@ -2636,7 +2960,7 @@ function initGL(T){
   /* warm the vault's objects once now, so their first appearance costs nothing */
   function warm(){ try{ var keep=C0; setCam(SC[1].idle(4.6)); pass(1,4.6,0,null); setCam(keep); }catch(e){} }
   function go(){ warm(); api.t0=nowS(); GLR=api; }
-  if(R.compileAsync){ Promise.all([R.compileAsync(scene,cam), R.compileAsync(VO.scene,cam)]).then(go, go); } else go();
+  if(R.compileAsync){ Promise.all([R.compileAsync(scene,cam), R.compileAsync(VO.scene,cam), R.compileAsync(VD.scene,cam)]).then(go, go); } else go();
 }
 var glWanted=true;
 function loadGL(){

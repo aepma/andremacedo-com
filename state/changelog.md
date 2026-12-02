@@ -914,3 +914,6 @@ Andre's night walk unchanged; Laura's garden gets an iron arch over her bench co
 
 ## gen 282 (weekly, 2026-12-02)
 Andre's night walk unchanged, plus TELOS in its own brand: in a cool slate Workshop its living logo hangs where the lamp was and breathes slowly, letting fine lines fall onto the teal-and-blue city it draws, while agent windows glow in the logo's colours; its line, Ask TELOS and the help button carr
+
+## gen 283 (weekly, 2026-12-02)
+Andre's night walk unchanged; the Vault in full detail with the round door in blued steel: a deep glossy blue door standing open with bright machined bolts and every engraving cut through to bright steel, numbered brushed boxes with an open drawer, a veined stone pedestal, a mirror-polished floor an
