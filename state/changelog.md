@@ -926,3 +926,6 @@ Candidate 2, light mist: the live street rebuilt as real stone facades, deep lit
 
 ## gen 286 (weekly, 2026-12-03)
 Andre's night walk unchanged; the Door rebuilt in oxblood: a brick townhouse in Flemish bond with a carved stone doorcase, fanlight and keystone, stone steps between spear-topped iron railings, a deep-panelled oxblood door open on a tiled hall, and a lit oxblood post box with letters in its slot.
+
+## gen 287 (weekly, 2026-12-03)
+Andre's night walk, every place kept, with one new moment: at his door his address flies off the plate as a letter into the oxblood post box, and Post a letter sends yours and opens your email; his name is set larger in the opening.

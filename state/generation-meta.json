@@ -1,23 +1,65 @@
 {
-  "generation": 286,
-  "candidate": 1,
-  "summary": "Andre's night walk unchanged; the Door rebuilt in oxblood: a brick townhouse in Flemish bond with a carved stone doorcase, fanlight and keystone, stone steps between spear-topped iron railings, a deep-panelled oxblood door open on a tiled hall, and a lit oxblood post box with letters in its slot.",
-  "visual_strategy": "Option 1 of 3 of Andre's direction: oxblood. Every part of the picked night walk stays as it was: the street in mist, the vault, the Windows, TELOS's workshop, Laura's garden, the name plate, the words and the motion. Only the Door scene changes, and only by adding detail. The house front is real brick in Flemish bond: stretchers and darker burnt headers by turns, every brick its own shade, worn arrises, pitted faces, a few spalled bricks, lime mortar joints, soot from above and salt near the ground, on a stone plinth with a stone band at the first floor. The doorcase is carved stone: reeded pilasters on moulded bases, capitals with a carved rosette, an elliptical arch with a bead and a tapered keystone with a raised panel and a rosette. Over the door a fanlight of lit glass with a hub, nine spokes and an inner ring. Three stone steps with rounded nosings rise between iron railings on stone kerbs: bars through two rails, each bar ending in a spear finial, an urn-topped newel at the foot, and the railings run on along the front of the house. The door is painted oxblood and stands open: six fielded panels in deep mouldings, three black iron hinges with straps and studs, a brass ring knocker, a brass letter plate with its slot, a brass knob and keyhole, and the number 12 in brass. The hall keeps its warm light and gains a floor of black and cream tiles set on the diagonal inside a border, a runner rug, panelled walls with a dado rail, a harbour at dusk in a gilt frame, brass coat hooks with a camel coat, a hat and a scarf, and a hanging glass lantern on a chain. The post box is oxblood enamel, lit by a street lamp behind the visitor and clearly in view: a half drum with a domed top and a knob, banded top and base, a corbel under it, beaded collection door lines, a slot with a brass lip, a raised invented crest picked out in brass (a shield with a chevron and a star, laurel either side, a ribbon below), a keyhole, and two letters with a stamp peeking from the slot, set on a stone tablet. The wall lamp is an iron lantern with four glass panes, a hipped roof with a finial, a drop below and a candle bulb, on a scrolled bracket; the name plate hangs under it. Each window has a stone sill, a lintel with a keystone and a six-over-six sash, lit rooms behind or dark glass. Without WebGL the drawing keeps the doorcase, fanlight, steps, railings with finials, the oxblood door and post box, the lantern and the hall. Sans-serif type, no network, phone camera framed so the post box and lantern stay in view.",
-  "accent_palette": {"base": "#ffb45e", "dawn": "#ffd59c", "morning": "#ffc27a", "afternoon": "#ffb45e", "evening": "#f09a48", "night": "#d98436"},
-  "palette_rationale": "Analogous warm harmony: the oxblood door and post box sit one step darker and redder than the walk's amber lamplight on warm brick, so the new colour deepens the night's identity instead of adding a second accent.",
-  "mood": "Late and warm: the door of No. 12 stands open, the hall lamp is lit, and there are letters waiting in the oxblood post box.",
+  "visual_strategy": "Candidate 2, the letter: Andre's night walk keeps every place, light and colour he picked, and gains one moment a visitor will tell someone about. At the oxblood door his address leaves the name plate as a cream letter with an oxblood stamp, arcs over the street and drops into the oxblood post box, and the brass slot flashes as it goes in. An oxblood Post a letter button with a brass lip, like the box's own slot, sends the visitor's letter the same way and opens their email when it lands. The opening is braver: on wide screens his name is the street's sign, set at the largest step of the scale on a bigger enamel plate. The walk now takes exactly one step per input even when frames are slow, so every place, the door included, is seen.",
+  "weekly_reflection": "The live walk is rich, but its last scene, the one that matters most for the job, ended on a sentence pointing at the plate. Andre's newest pick rebuilt that door and post box in detail, yet the scene captures never reached it: one capture step spans three slow frames in headless Chrome, so the walk skipped from Workshop straight past the door. Two fixes follow from that. The door has to make contact happen, not describe it, and the walk has to count one input as one step however slowly it renders.",
+  "accent_palette": {
+    "base": "#ffb45e",
+    "dawn": "#ffd59c",
+    "morning": "#ffc27a",
+    "afternoon": "#ffb45e",
+    "evening": "#e89a4a",
+    "night": "#a8343a"
+  },
+  "palette_rationale": "Analogous warm harmony: amber lamplight #ffb45e leads, oxblood #6a1a1f and brass #c9a25a sit beside it on the same warm side of the wheel for the door, the box and the letter's stamp, over the near-black night #06070a with a cream paper neutral.",
+  "mood": "Late and warm: the door of No. 12 stands open, and a letter is going into the oxblood post box.",
+  "summary": "Andre's night walk, every place kept, with one new moment: at his door his address flies off the plate as a letter into the oxblood post box, and Post a letter sends yours and opens your email; his name is set larger in the opening.",
   "kills": [
-    {"type": "css_rule", "target": "the vermilion post box with a flat ink plate", "epitaph": "Now an oxblood enamel post box with a domed top, a brass-lipped slot, a raised crest and letters in it."},
-    {"type": "css_rule", "target": "the flat boxes of the door scene's wall and doorway", "epitaph": "Now brick in Flemish bond with a carved stone doorcase, an arch, a keystone and a fanlight."},
-    {"type": "css_rule", "target": "the wireframe railings beside the steps", "epitaph": "Now iron railings with spear finials and urn-topped newels on stone kerbs."},
-    {"type": "css_rule", "target": "the plain dark door slab", "epitaph": "Now a deep-panelled oxblood door with iron hinges, a knocker, a letter plate and the number 12."},
-    {"type": "css_rule", "target": "favicon: the khipu strings", "epitaph": "The tab now shows the lit fanlight and the open oxblood door of No. 12."}
+    {
+      "type": "css_rule",
+      "target": "door caption 'His address is on the plate by the door.'",
+      "epitaph": "The door now makes contact happen: Post a letter sends the visitor's letter into the box and opens their email."
+    },
+    {
+      "type": "css_rule",
+      "target": "the wall-clock-only step lock",
+      "epitaph": "It let one slow capture step count as two, so the door scene was never seen. Inputs queued during a cut, or landing just after it, now belong to that cut."
+    },
+    {
+      "type": "interaction",
+      "target": "type-'seed'/'facet'/'slip'/'anneal' crystal words",
+      "epitaph": "Dead since the crystal epoch; the walk has no such words. Removed from the record."
+    },
+    {
+      "type": "css_rule",
+      "target": "fonts record Playfair Display / Source Serif 4",
+      "epitaph": "Serif faces are banned; the page sets DIN Condensed, Avenir Next and system mono. Record corrected."
+    },
+    {
+      "type": "css_rule",
+      "target": "favicon: the oxblood door fanlight",
+      "epitaph": "The tab now shows the oxblood post box with a letter going into its brass slot."
+    }
   ],
+  "font_change": {
+    "display": "DIN Condensed",
+    "body": "Avenir Next",
+    "mono": "SF Mono"
+  },
   "passes": [
-    {"pass": 1, "weakest_scene": "Door: the post box was small, dim and pressed against the headline on desktop, and the coat hooks sat where the reveal hid them", "fix": "Made the post box larger and higher, lit it with a nearer street lamp, framed it on a stone tablet, and moved the coat hooks, coat, hat and scarf deeper down the hall where they can be seen"},
-    {"pass": 2, "weakest_scene": "Door: the post box still touched the headline, the plate overlapped the doorcase capital, the steps read as a dark mass and the lantern glass was dull", "fix": "Moved the desktop camera so the door sits right of centre, hung the plate further right with a narrower role line, lightened the stone and raised the hall's light on the steps, and brightened the lantern's glass"},
-    {"pass": 3, "weakest_scene": "Door on the phone: the lantern washed out under a flat drawn pane and both the post box and the lantern sat tight against the screen edges", "fix": "Let the modelled lantern show through instead of the drawn pane once the lit city is up, and pulled the phone camera back a little so the post box and the lantern have room at the edges"}
+    {
+      "pass": 1,
+      "weakest_scene": "Door: the new letter left the plate 1.1 s after arrival, so no still of the scene showed it, and the scene had read as a sentence pointing at the plate",
+      "fix": "Letter departs 0.45 s after arrival and flies 2.7 s, so the moment is on screen for longer"
+    },
+    {
+      "pass": 2,
+      "weakest_scene": "Door: the flight still raced the capture and the still showed no letter, so the scene's one moment was invisible",
+      "fix": "Letter departs at 0.15 s and then rests half-way into the brass slot until the visitor walks on; a second Post a letter press reopens the email"
+    },
+    {
+      "pass": 3,
+      "weakest_scene": "Street: critic B finds the white enamel plate out-contrasts the headline and the far door, so the opening has two focal points",
+      "fix": "Not rebuilt this run: gates and the dual craft judge pass; next run should warm or dim the plate's enamel in the opening so the lit door leads"
+    }
   ],
-  "weekly_reflection": "Andre asked for detail at the door and nothing else. The door scene was the thinnest place in the walk: flat boxes, a dim post box and wireframe railings under a warm hall. It is now built the way the street was rebuilt: real materials, carved stone, iron, brass and enamel, every surface lit by the hall, the lantern or a street lamp. The words and the walk are untouched.",
-  "self_note": "Gen 286 cand 1 (oxblood). Door scene rebuilt in doorDetail(g) inside initGL plus a new brick shader kind MK 15 (Flemish bond, per-brick tint via vec3 tn). The 2D door scene shares constants DX/DY0/DY1/DSP/FA/FB/AA/AB, STEP4, RX4/RZ0/RZ1/RAX, PB, LN4 with the GL builder. Door and post box colour is OX (linear 0.2,0.012,0.016) in doorDetail and OXB in the drawing: the other two options change only these. Desktop door camera x -0.55, plate anchor proj(1.75,2.62,7.99), door-scene role max-width 250px. The scene capture under load sometimes skips a scene (desktop pass captures show the door as picture 4)."
+  "self_note": "Gen 287 cand 2 (the letter). Door copy 4 now has #postBtn (oxblood, brass lip) plus the archive link; letterTick() after plateTick() flies canvas #letter from .floor-mail (auto, once per arrival via letDone===sceneT0, 0.15 s in, 2.7 s flight, then rests half in the slot) or from the button (user, then mailto) to SLOT, the projected brass slot proj(PB.cx, PB.y1-0.125, PB.z-PB.r-0.03) computed in frame() when cur===4; #slotGlow flashes there. Step fix: trEnd set when a cut ends; step() ignores inputs with t-trEnd<450 ms and wheel ignores t-trEnd<1700 ms, so the capture's click+key+wheel is one step. Scene 0 plate name at --s7 on >=1181 px."
 }

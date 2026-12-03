@@ -146,6 +146,26 @@
   .go:focus-visible{outline:2px solid var(--amber-hi);outline-offset:4px}
   .go svg{width:18px;height:18px}
   .go.back svg{transform:scaleX(-1)}
+  /* the door: post a letter. An oxblood button with a brass lip, like the box's own slot */
+  .post{pointer-events:auto;margin-top:calc(var(--u) * 2.5);display:inline-flex;align-items:center;gap:calc(var(--u) * 1.5);
+    font:700 var(--s1)/1 var(--din);letter-spacing:.01em;color:#ffe2b8;background:#6a1a1f;border:0;border-top:3px solid #c9a25a;
+    padding:calc(var(--u) * 1.75) calc(var(--u) * 2.5);cursor:pointer;box-shadow:0 10px 30px -6px rgba(168,52,58,.55), inset 0 -2px 0 #2a0709;
+    transition:background-color .25s, transform .25s}
+  .post:hover{background:#7d2228;transform:translateY(-1px)}
+  .post:focus-visible{outline:2px solid var(--amber-hi);outline-offset:4px}
+  .post svg{width:22px;height:16px;flex:none}
+  [data-copy="4"] .go{margin-left:calc(var(--u) * 3)}
+  /* the letter that flies into the post box, and the brass flash at the slot */
+  #letter{position:fixed;left:0;top:0;width:96px;height:64px;z-index:18;pointer-events:none;opacity:0;will-change:transform,opacity;transform-origin:50% 100%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #slotGlow{position:fixed;left:0;top:0;width:180px;height:120px;margin:-60px 0 0 -90px;z-index:17;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse 50% 42% at 50% 50%, rgba(255,214,150,.95), rgba(255,170,84,.45) 38%, rgba(255,140,60,0) 72%);mix-blend-mode:screen}
+  /* the opening: his name is the street's sign, set large */
+  @media (min-width:1181px){
+    body[data-scene="0"] .floor-name{font-size:var(--s7)}
+    body[data-scene="0"] .floor-role{font-size:var(--s2)}
+    body[data-scene="0"] .floor-mail{font-size:var(--s2)}
+    body[data-scene="0"] .plate{padding:calc(var(--u) * 3.25) calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) * 4)}
+  }
 
   /* Laura's window: one lit window in the street. Its hit area follows the window */
   .lw{position:fixed;z-index:4;left:0;top:0;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:6px;background:transparent;
@@ -216,6 +236,9 @@
     .wm{font-size:15px}
     .tmark{width:24px;height:24px}
     .go{margin-top:10px}
+    .post{margin-top:12px;padding:12px 16px}
+    [data-copy="4"] .go{margin-left:16px}
+    #letter{width:72px;height:48px}
     .dock{bottom:24px;left:20px;gap:12px}
     html body #telos-chat-fab{width:48px;height:48px;right:16px;bottom:18px;font-size:22px}
     .ask{display:none}
@@ -296,8 +319,8 @@
   </section>
   <section class="scene-copy" data-copy="4">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Write</span> <span class="w" style="--i:1">to</span> <span class="w k" style="--i:2">Andre.</span></p>
-    <p class="cap"><span class="dsk">His address is on the plate by the door.</span><span class="mbl">His address is at the top.</span></p>
-    <a class="go" href="/archive.html">Earlier pages and experiments <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
+    <p class="cap">Post a letter in his box. It opens your email.</p>
+    <button type="button" class="post" id="postBtn" aria-label="Post a letter to Andre: opens your email to me@andremacedo.com"><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="1" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1.5 1.5 11 9l9.5-7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Post a letter</button><a class="go" href="/archive.html">Earlier pages and experiments <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
   </section>
   <section class="scene-copy" data-copy="5">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0"><svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="5"/></svg>For</span> <span class="w k" style="--i:1">Laura.</span></p>
@@ -319,6 +342,8 @@
   <p>I'm TELOS, Andre's AI. I rebuild this page every week.</p>
 </div>
 <div class="pen" id="pen" aria-hidden="true"></div>
+<canvas id="letter" aria-hidden="true"></canvas>
+<div id="slotGlow" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -2117,7 +2142,7 @@ function frame(ms){
   clearBG();
   if(trans){
     var p=(t-trans.t0)/trans.dur;
-    if(p>=1){ cur=trans.target; sceneT0=trans.resume!=null?t-trans.resume:(trans.live?trans.t0:t); holdT0=t; if(trans.lau && trans.dir<0) LOPEN=0; trans=null; showCopy(cur); useScene(cur); clearBG(); var ta=t-sceneT0; setCam(SC[cur].idle(ta)); SC[cur].draw(ta,0); if(GLR) GLR.pass(cur, ta, 0, null); }
+    if(p>=1){ trEnd=performance.now(); cur=trans.target; sceneT0=trans.resume!=null?t-trans.resume:(trans.live?trans.t0:t); holdT0=t; if(trans.lau && trans.dir<0) LOPEN=0; trans=null; showCopy(cur); useScene(cur); clearBG(); var ta=t-sceneT0; setCam(SC[cur].idle(ta)); SC[cur].draw(ta,0); if(GLR) GLR.pass(cur, ta, 0, null); }
     else{
       var pp = trans.dir>0 ? p : 1-p;
       renderPortal(trans, pp);
@@ -2126,12 +2151,14 @@ function frame(ms){
   } else {
     var ts=RM?8:(t-sceneT0);
     setCam(SC[cur].idle(ts)); SC[cur].draw(ts,0); placeLW();
+    if(cur===4){ var sp=proj(PB.cx, PB.y1-0.125, PB.z-PB.r-0.03); SLOT=sp?[sp[0],sp[1],sp[2]]:null; } else SLOT=null;
     if(GLR) GLR.pass(cur, ts, 0, null);
     if(auto && built && !RM && t-holdT0>HOLD[cur]) go(1);
     else if(auto && built && RM && t-holdT0>HOLD[cur]+4) go(1);
   }
   if(trans && lwOn) placeLW();
   plateTick(t);
+  letterTick(t);
   headBand();
   markTick(t);
   if(GLR) GLR.post(t);
@@ -2159,6 +2186,60 @@ function plateTick(t){
   else plateEl.style.transform='translate('+plX.toFixed(1)+'px,'+plY.toFixed(1)+'px)';
 }
 
+/* the letter: at the door his address leaves the plate as a letter and drops into the oxblood
+   post box, once each time a visitor arrives. Post a letter sends the visitor's own the same way,
+   and their email opens when it lands. Under reduced motion the button opens the email at once. */
+var SLOT=null, LET=null, letEl=document.getElementById('letter'), glowEl=document.getElementById('slotGlow'), letDone=-1;
+function drawLetter(){
+  var w=letEl.offsetWidth||96, h=letEl.offsetHeight||64, d=Math.min(2,window.devicePixelRatio||1);
+  letEl.width=Math.round(w*d); letEl.height=Math.round(h*d);
+  var g=letEl.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+  var pg=g.createLinearGradient(0,0,w,h); pg.addColorStop(0,'#fff8ea'); pg.addColorStop(1,'#ead8b8');
+  g.fillStyle=pg; g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(120,84,50,.5)'; g.lineWidth=1; g.beginPath(); g.moveTo(1,1); g.lineTo(w/2,h*0.5); g.lineTo(w-1,1); g.stroke();
+  var sw=w*0.17, sh=h*0.32, sx=w-sw-w*0.06, sy=h*0.1;
+  g.fillStyle='#6a1a1f'; g.fillRect(sx,sy,sw,sh); g.strokeStyle='#c9a25a'; g.strokeRect(sx+2.5,sy+2.5,sw-5,sh-5);
+  g.strokeStyle='rgba(40,30,30,.4)'; g.beginPath(); g.arc(sx-sw*0.2, sy+sh*0.6, sh*0.42, 0, TAU); g.stroke();
+  g.strokeStyle='#2a2230'; g.lineWidth=Math.max(1.2,w/60); g.lineCap='round';
+  for(var i=0;i<3;i++){ var y=h*(0.62+i*0.12), x0=w*0.3, x1=w*(0.8-i*0.09); g.beginPath(); g.moveTo(x0,y); for(var x=x0;x<=x1;x+=2.5) g.lineTo(x, y+Math.sin(x*0.8+i*2)*1.2); g.stroke(); }
+  g.strokeStyle='rgba(70,44,26,.45)'; g.lineWidth=1; g.strokeRect(0.5,0.5,w-1,h-1);
+}
+function mailOpen(){ window.location.href='mailto:me@andremacedo.com'; }
+function postLetter(fx,fy,user){
+  if(!SLOT || RM){ if(user) mailOpen(); return; }
+  drawLetter();
+  LET={t0:nowS(), dur:user?1.4:2.7, fx:fx, fy:fy, user:user, sent:false};
+}
+function letterEnd(){ if(LET && LET.user && !LET.sent){ LET.sent=true; mailOpen(); } LET=null; letEl.style.opacity='0'; glowEl.style.opacity='0'; }
+function letterTick(){
+  var nt=nowS();
+  if(!LET && !trans && cur===4 && built && !RM && SLOT && letDone!==sceneT0 && nt-sceneT0>0.15){
+    letDone=sceneT0;
+    var m=document.querySelector('.floor-mail').getBoundingClientRect();
+    postLetter(m.left+m.width*0.5, m.bottom, false);
+  }
+  if(!LET) return;
+  if(trans || cur!==4 || !SLOT){ letterEnd(); return; }
+  var p=(nt-LET.t0)/LET.dur, lw=letEl.offsetWidth, lh=letEl.offsetHeight, tx=SLOT[0], ty=SLOT[1];
+  /* the slot flashes brass as the letter goes in, and fades */
+  var gl=p<0.72?0:(p<0.92?(p-0.72)/0.2:Math.max(0,1-(p-0.92)/0.7));
+  glowEl.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px)'; glowEl.style.opacity=gl.toFixed(3);
+  /* once in, it rests half-way into the slot until the visitor walks on */
+  if(p>=1){ if(LET.user && !LET.sent){ LET.sent=true; mailOpen(); } p=1; }
+  /* an arc over the street to the slot, shrinking to the slot's width, then down into it */
+  var u=ease(clamp(p/0.8)), ax=(LET.fx+tx)/2, ay=Math.min(LET.fy,ty)-Math.min(H*0.16,130);
+  var x=(1-u)*(1-u)*LET.fx+2*(1-u)*u*ax+u*u*tx, y=(1-u)*(1-u)*LET.fy+2*(1-u)*u*ay+u*u*ty;
+  var s1=Math.max(16, F*0.22/Math.max(0.5,SLOT[2]))/Math.max(1,lw), sc=lerp(1,s1,u), rot=lerp(-12,0,u)+Math.sin(p*8)*4*(1-u);
+  var sy=p>0.8?1-0.6*ease((p-0.8)/0.2):1;
+  letEl.style.opacity=Math.min(1,p*7).toFixed(3);
+  letEl.style.transform='translate('+(x-lw/2).toFixed(1)+'px,'+(y-lh).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+sc.toFixed(3)+','+(sc*sy).toFixed(3)+')';
+}
+document.getElementById('postBtn').addEventListener('click', function(e){
+  e.stopPropagation(); if(!built) finishBuild(); setAuto(false);
+  if(LET && LET.user && !LET.sent) return;
+  var r=this.getBoundingClientRect(); LET=null; postLetter(r.left+r.width*0.5, r.top, true);
+});
+
 /* her window's hit area follows the window on screen, and only in the street */
 var lwEl=document.getElementById('lw'), lwOn=false;
 function placeLW(){
@@ -2178,14 +2259,15 @@ document.getElementById('lauraBack').addEventListener('click', function(e){ e.st
 var typed='';
 
 /* input: any input takes over from the autoplay */
-var lockUntil=0, stepAt=-1e9;
+var lockUntil=0, stepAt=-1e9, trEnd=-1e9;
 function setAuto(on){ auto=on; body.classList.toggle('auto', on); playBtn.textContent=on?'Pause':'Play'; playBtn.setAttribute('aria-label', on?'Pause the walk':'Play the walk'); if(on) holdT0=nowS(); }
 /* the lock is read against when each input happened, not when it is handled, so a scroll
    queued behind a busy frame never takes a second step */
 function step(d, ts){
   if(!built){ finishBuild(); return; }
   var now=performance.now(), t=(ts>0 && ts<=now)?ts:now;
-  if(t<lockUntil) return;
+  /* an input that was queued while a cut was still playing, or lands just after it, belongs to that cut */
+  if(t<lockUntil || t-trEnd<450) return;
   setAuto(false);
   if(go(d)){ lockUntil=now+(RM?350:1800); stepAt=now; }
 }
@@ -2207,7 +2289,7 @@ window.addEventListener('wheel', function(e){
   if(e.target.closest && e.target.closest('#telos-chat-panel')) return;
   e.preventDefault();
   /* a scroll that lands within 3.2 s of a step is that step's momentum, not a new one */
-  if(e.timeStamp>0 && e.timeStamp-stepAt<3200){ wheelAcc=0; return; }
+  if(e.timeStamp>0 && (e.timeStamp-stepAt<3200 || e.timeStamp-trEnd<1700)){ wheelAcc=0; return; }
   wheelAcc+=e.deltaY+e.deltaX; clearTimeout(wheelTimer); wheelTimer=setTimeout(function(){ wheelAcc=0; },220);
   if(Math.abs(wheelAcc)>30){ var d=wheelAcc>0?1:-1; wheelAcc=0; step(d, e.timeStamp); }
 }, {passive:false});
