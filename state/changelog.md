@@ -923,3 +923,6 @@ Andre's night walk unchanged; the Windows towers become brick apartment building
 
 ## gen 285 (weekly, 2026-12-02)
 Candidate 2, light mist: the live street rebuilt as real stone facades, deep lit shopfronts (Marlow Books, Bram Bakery, Cafe Lume), wet cobbles and flagstones, cast-iron lanterns and a cat on a step, under street-scoped height mist with lamp in-scatter. All other scenes and the copy are unchanged.
+
+## gen 286 (weekly, 2026-12-03)
+Andre's night walk unchanged; the Door rebuilt in oxblood: a brick townhouse in Flemish bond with a carved stone doorcase, fanlight and keystone, stone steps between spear-topped iron railings, a deep-panelled oxblood door open on a tiled hall, and a lit oxblood post box with letters in its slot.

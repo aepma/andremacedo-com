@@ -1,19 +1,5 @@
 [
   {
-    "timestamp": "2026-06-05T06:01:38Z",
-    "generation": "175",
-    "fragments": [
-      {
-        "type": "self_note",
-        "text": "Gen 175, the visit settles. Shipped the gen-174 promise: the top lamina is now LIVE \u2014 a session-grain canvas that accretes burnt-sienna grain in real time as the visitor lingers, building a tiny banded surface deposit that IS their visit. The 'settle' secret compacts it down into the deposit. Fixed the long-standing below-fold contrast leak at the root: the failing #a05634 accent-text (3.49:1) is forced to #c47a4a (5.5:1, AA pass) on every below-fold link/accent, and three explicit text tiers (#b8a890 soft, #d4c6b4 mid, #e8ddd0 strong) pin the hierarchy. Palette stays deliberate monochrome warm-earth \u2014 deepened, not thrashed. Next 1-2 gens: (1) make the session-grain PERSIST via localStorage so a returning visitor's prior visits show as faint sub-laminae under today's surface \u2014 the page recording the same person across days. (2) Make the laminae stack genuinely cumulative (store last N gen-bands) so the window of 5 becomes a growing pile. The test stays: does the column have more layers next week than this week \u2014 and now, does it remember who's reading?"
-      },
-      {
-        "type": "fitness_note",
-        "text": "The core-sample identity is coherent and warm top-to-bottom, but two gens at 6.8 means it's settling into a static read. The column shows the deposit but the visitor doesn't yet feel themselves landing in it. Below-fold accent text (#a05634) is failing AA at 3.49:1 \u2014 readable-but-not-quite, a craft leak. Deepen by making the surface lamina record the actual visit, and lift the failing accent."
-      }
-    ]
-  },
-  {
     "timestamp": "2026-06-05T14:02:36Z",
     "generation": "176",
     "fragments": [
@@ -1588,6 +1574,20 @@
       {
         "type": "weekly_reflection",
         "text": "Andre asked for detail without simplification. The real constraint was speed, not modelling. The first build compiled for 13 s and ran at about 1 fps on the software renderer, because the mist loop was injected into every program and each albedo got its own program. Keying programs by shader kind, scoping the mist to street materials and packing every sign and awning into one atlas brought the first street frame to about 3.1 s (live is 2.35 s). The carved detail that cost the most and showed the least (dentils, shadows from trim and shutters) was cut. Detail you can see at walking distance beats detail you can only count."
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-12-03T03:59:38Z",
+    "generation": "286",
+    "fragments": [
+      {
+        "type": "self_note",
+        "text": "Gen 286 cand 1 (oxblood). Door scene rebuilt in doorDetail(g) inside initGL plus a new brick shader kind MK 15 (Flemish bond, per-brick tint via vec3 tn). The 2D door scene shares constants DX/DY0/DY1/DSP/FA/FB/AA/AB, STEP4, RX4/RZ0/RZ1/RAX, PB, LN4 with the GL builder. Door and post box colour is OX (linear 0.2,0.012,0.016) in doorDetail and OXB in the drawing: the other two options change only these. Desktop door camera x -0.55, plate anchor proj(1.75,2.62,7.99), door-scene role max-width 250px. The scene capture under load sometimes skips a scene (desktop pass captures show the door as picture 4)."
+      },
+      {
+        "type": "weekly_reflection",
+        "text": "Andre asked for detail at the door and nothing else. The door scene was the thinnest place in the walk: flat boxes, a dim post box and wireframe railings under a warm hall. It is now built the way the street was rebuilt: real materials, carved stone, iron, brass and enamel, every surface lit by the hall, the lantern or a street lamp. The words and the walk are untouched."
       }
     ]
   }

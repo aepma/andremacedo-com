@@ -77,7 +77,7 @@
   body[data-scene="0"] .plate{padding:calc(var(--u) * 2.75) calc(var(--u) * 3.25) calc(var(--u) * 2.5) calc(var(--u) * 3.25)}
   /* the door: the plate hangs on the wall under the lamp, and his address is lit */
   body[data-scene="4"] .floor-name{font-size:var(--s5)}
-  body[data-scene="4"] .floor-role{max-width:300px;font-size:var(--s1)}
+  body[data-scene="4"] .floor-role{max-width:250px;font-size:var(--s1)}
   body[data-scene="4"] .plate{box-shadow:0 0 30px 4px rgba(255,186,104,.3), 0 0 80px 16px rgba(255,160,70,.12)}
   body[data-scene="4"] .floor-mail{font-size:var(--s1);font-weight:600;text-decoration-color:var(--amber);text-decoration-thickness:2px}
   @media (min-width:701px) and (max-width:1180px){
@@ -1433,149 +1433,239 @@ function markTick(t){
     var g2=cvm.getContext('2d'); g2.clearRect(0,0,w,h); g2.drawImage(mkCv,0,0,w,h); }
 }
 
-/* ---------- scene 4: the front door ---------- */
-var MS4=[], WIN4=[], KO4=[], KOD=[], RAIL4=[];
-var DOORQ4=[-1.1,3.45,8, 1.1,3.45,8, 1.1,0.36,8, -1.1,0.36,8];
-/* a vermilion post box on the wall beside the door */
-var PB={x0:-2.45,x1:-1.85,y0:1.42,y1:2.22,z:7.74};
+/* ---------- scene 4: the front door ----------
+   No. 12: a brick townhouse in Flemish bond. A carved stone doorcase (pilasters, an arch and a
+   keystone) round a fanlight; three stone steps between iron railings with spear finials; an
+   oxblood door standing open on a warm tiled hall; an oxblood post box on the wall, lit from
+   the street; an iron lantern with glass panes over the name plate. */
+var MS4=[], WIN4=[], KO4=[], KOD=[];
+var OXB='#6a1a1f', OXBHI='#a8343a', OXBLO='#2a0709', BRASS='#c9a25a', BRICK4='#5a2a1c', STONE4='#8a8274';
+var DX=1.0, DY0=0.39, DY1=3.45, DSP=3.53, FA=1.0, FB=0.56, AA=1.2, AB=0.76;
+var DOORQ4=[-DX,DY1,8, DX,DY1,8, DX,DY0,8, -DX,DY0,8];
+/* the steps: half width, foot, top, front */
+var STEP4=[[2.05,0,0.12,6.75],[1.95,0.12,0.24,7.1],[1.85,0.24,0.36,7.45]];
+/* the railings: on a stone kerb each side of the steps, and along the front of the house */
+var RX4=2.2, RZ0=6.82, RZ1=7.94, RAX=8.6;
+function rTop(z){ return 1.1+(z-RZ0)/(RZ1-RZ0)*0.3; }
+function rBot(z){ return 0.27+(z-RZ0)/(RZ1-RZ0)*0.24; }
+/* the post box: a half drum on the wall with a domed top */
+var PB={cx:-1.78, r:0.27, y0:1.26, y1:2.14, z:8};
+/* the lantern: an iron lantern with four glass panes on a scrolled bracket */
+var LN4={x:1.92, y:2.8, z:7.64};
+function ellPts(a,b,cy,z,n,from,to){ var o=[]; for(var i=0;i<=n;i++){ var t=lerp(from,to,i/n); o.push(a*Math.cos(t), cy+b*Math.sin(t), z); } return o; }
 function postBox(){
-  var b=PB, z=b.z, i, k, cx=(b.x0+b.x1)/2, hw=(b.x1-b.x0)/2+0.05;
-  /* its shadow on the wall, hatched like every other shade in the drawing */
-  for(k=0.06;k<0.5;k+=0.07){ var y=b.y0-0.02-k*0.55; L(b.x0-0.02+k*0.5,y,7.99,b.x1+0.1+k*0.25,y+0.05,7.99,2,300+k*40); }
-  for(k=0;k<0.75;k+=0.075) L(b.x1+0.03,b.y1-k,7.99,b.x1+0.16,b.y1-k-0.08,7.99,2,330+k*40);
+  var b=PB, z=b.z, i, k, r=b.r, fl=1-GLMIX, cx=b.cx, zf=z-r;
+  /* its shadow on the brick, hatched like every other shade in the drawing */
+  for(k=0.05;k<0.5;k+=0.07) L(cx+r+0.02,b.y1+0.1-k*1.6,7.99,cx+r+0.2,b.y1-k*1.6-0.06,7.99,2,330+k*40);
   flush();
-  P([b.x1,b.y1,z, b.x1,b.y1,8, b.x1,b.y0,8, b.x1,b.y0,z],'~'+VERM,1);
-  P([b.x0,b.y1,z, b.x1,b.y1,z, b.x1,b.y0,z, b.x0,b.y0,z],'~'+VERM,0);
-  /* a domed iron cap */
-  var cap=[]; for(i=0;i<=12;i++){ var a=Math.PI*i/12; cap.push(cx+hw*Math.cos(a), b.y1+0.02+0.16*Math.sin(a), z-0.04); }
-  cap.push(cx-hw,b.y1-0.02,z-0.04, cx+hw,b.y1-0.02,z-0.04);
-  P(cap,INK);
-  P([b.x1+0.05,b.y1+0.02,z-0.04, b.x1+0.05,b.y1+0.02,8, b.x1+0.05,b.y1-0.02,8, b.x1+0.05,b.y1-0.02,z-0.04],INK);
-  /* the slot, a collection plate and a plinth, all in ink */
-  P([b.x0+0.1,2.05,z-0.01, b.x1-0.1,2.05,z-0.01, b.x1-0.1,1.985,z-0.01, b.x0+0.1,1.985,z-0.01],INK);
-  P([b.x0+0.14,1.86,z-0.01, b.x1-0.14,1.86,z-0.01, b.x1-0.14,1.66,z-0.01, b.x0+0.14,1.66,z-0.01],null,1);
-  L(b.x0+0.19,1.79,z-0.01,b.x1-0.19,1.79,z-0.01,2,92); L(b.x0+0.19,1.73,z-0.01,b.x1-0.24,1.73,z-0.01,2,93);
-  P([b.x0-0.02,b.y0+0.07,z-0.02, b.x1+0.02,b.y0+0.07,z-0.02, b.x1+0.02,b.y0,z-0.02, b.x0-0.02,b.y0,z-0.02],INK);
+  /* the drum: lit from the street on its left, deep in shade on its right */
+  var front=[cx-r,b.y1,zf, cx+r,b.y1,zf, cx+r,b.y0,zf, cx-r,b.y0,zf];
+  if(fl>0.01){
+    var pa=proj(cx-r,b.y0,zf), pb=proj(cx+r,b.y0,zf);
+    if(pa&&pb){ var g=ctx.createLinearGradient(pa[0],0,pb[0],0); g.addColorStop(0,OXBLO); g.addColorStop(0.22,OXBHI); g.addColorStop(0.34,'#e07a6c'); g.addColorStop(0.44,OXB); g.addColorStop(1,OXBLO); PA=fl; P(front,g); PA=1; }
+    /* the dome */
+    var dm=[]; for(i=0;i<=16;i++){ var a=Math.PI*i/16; dm.push(cx+r*Math.cos(a), b.y1+0.18*Math.sin(a), zf); }
+    PA=fl; P(dm,OXB); PA=1;
+  } else { P(front,'~'+OXB); }
+  /* bands, the slot and its brass lip, the crest, the base, the knob on the dome: lines */
+  var o=[];
+  o.push(cx-r-0.012,b.y1,zf-0.01, cx+r+0.012,b.y1,zf-0.01); o.push(cx-r-0.012,b.y1-0.04,zf-0.01, cx+r+0.012,b.y1-0.04,zf-0.01);
+  o.push(cx-r-0.02,b.y0,zf-0.01, cx+r+0.02,b.y0,zf-0.01); o.push(cx-r-0.02,b.y0+0.05,zf-0.01, cx+r+0.02,b.y0+0.05,zf-0.01);
+  for(i=0;i<o.length;i+=6) L(o[i],o[i+1],o[i+2],o[i+3],o[i+4],o[i+5],1,610+i);
+  var dp=ellPts(r,0.18,b.y1,zf,14,0,Math.PI); for(i=0;i<dp.length-3;i+=3) L(cx+dp[i],dp[i+1],dp[i+2],cx+dp[i+3],dp[i+4],dp[i+5],1,640+i);
+  L(cx-r,b.y0,zf,cx-r,b.y1,zf,1,661); L(cx+r,b.y0,zf,cx+r,b.y1,zf,1,662);
   flush();
+  if(fl>0.01){
+    PA=fl;
+    P([cx-0.11,b.y1-0.13,zf-0.01, cx+0.11,b.y1-0.13,zf-0.01, cx+0.11,b.y1-0.165,zf-0.01, cx-0.11,b.y1-0.165,zf-0.01],'#0b0304');
+    P([cx-0.125,b.y1-0.115,zf-0.012, cx+0.125,b.y1-0.115,zf-0.012, cx+0.125,b.y1-0.13,zf-0.012, cx-0.125,b.y1-0.13,zf-0.012],BRASS);
+    /* the crest: a raised shield, picked out in brass */
+    var sy=b.y1-0.27, sh=[cx-0.06,sy+0.06,zf-0.01, cx+0.06,sy+0.06,zf-0.01, cx+0.06,sy-0.02,zf-0.01, cx,sy-0.08,zf-0.01, cx-0.06,sy-0.02,zf-0.01];
+    P(sh,BRASS);
+    /* two letters in the slot */
+    P([cx-0.07,b.y1-0.14,zf-0.02, cx+0.02,b.y1-0.135,zf-0.02, cx+0.025,b.y1-0.2,zf-0.06, cx-0.065,b.y1-0.205,zf-0.06],IVORY);
+    P([cx+0.0,b.y1-0.14,zf-0.02, cx+0.08,b.y1-0.142,zf-0.02, cx+0.085,b.y1-0.19,zf-0.05, cx+0.005,b.y1-0.19,zf-0.05],'#f3dcb8');
+    PA=1;
+  }
+}
+/* the lantern, drawn: four lit panes in an iron frame, a roof, a bracket */
+function lantern2D(){
+  var l=LN4, fl=1-GLMIX, w0=0.085, w1=0.12, h=0.34, z=l.z, y0=l.y, y1=l.y+h;
+  var pane=[l.x-w1,y1,z, l.x+w1,y1,z, l.x+w0,y0,z, l.x-w0,y0,z];
+  ctx.globalAlpha=0.85*(1-0.8*GLMIX); lightQ(pane,null); ctx.globalAlpha=1;
+  var o=[l.x-w1,y1,z,l.x-w0,y0,z, l.x+w1,y1,z,l.x+w0,y0,z, l.x,y1,z,l.x,y0,z, l.x-w1-0.03,y1,z,l.x+w1+0.03,y1,z, l.x-w1-0.03,y1,z,l.x,y1+0.15,z, l.x+w1+0.03,y1,z,l.x,y1+0.15,z,
+    l.x-w0,y0,z,l.x+w0,y0,z, l.x-w0,y0,z,l.x,y0-0.08,z, l.x+w0,y0,z,l.x,y0-0.08,z, l.x,y1+0.15,z,l.x,y1+0.22,z,
+    l.x,y0+0.12,z,l.x,y0+0.12,8, l.x,y0+0.12,8,l.x,y0-0.1,8];
+  for(var i=0;i<o.length;i+=6) L(o[i],o[i+1],o[i+2],o[i+3],o[i+4],o[i+5],1,700+i);
+  flush(fl>0.5?'#120d0a':null, fl>0.5?1:null, 1.1);
 }
 function doorOpen(t){ return RM?1:ease((t-0.9)/1.5); }
 var S4=(function(){
-  var o=mk();
+  var o=mk(), i;
   function R(x0,y0,x1,y1,z,c){ o[c](x0,y0,z,x1,y0,z); o[c](x1,y0,z,x1,y1,z); o[c](x1,y1,z,x0,y1,z); o[c](x0,y1,z,x0,y0,z); }
+  function arc(a,b,cy,z,c,n){ var p=ellPts(a,b,cy,z,n||20,0,Math.PI); for(var q=0;q<p.length-3;q+=3) o[c](p[q],p[q+1],p[q+2],p[q+3],p[q+4],p[q+5]); }
   function win(x0,x1,y0,y1,lit){
     var q=[x0,y1,8, x1,y1,8, x1,y0,8, x0,y0,8];
     R(x0,y0,x1,y1,8,'h');
-    if(lit){ WIN4.push({q:q,x0:x0,x1:x1,y0:y0}); o.m((x0+x1)/2,y0,7.99,(x0+x1)/2,y1,7.99); o.m(x0,y0+(y1-y0)*0.62,7.99,x1,y0+(y1-y0)*0.62,7.99); }
-    else { MS4.push(q); KO4.push((x0+x1)/2,y0+0.04,7.99,(x0+x1)/2,y1-0.04,7.99, x0+0.04,y0+(y1-y0)*0.62,7.99,x1-0.04,y0+(y1-y0)*0.62,7.99); }
-    o.h(x0-0.15,y0-0.1,7.95,x1+0.15,y0-0.1,7.95); o.m(x0-0.15,y0-0.1,7.95,x0-0.15,y0-0.02,7.95); o.m(x1+0.15,y0-0.1,7.95,x1+0.15,y0-0.02,7.95);
-    MS4.push([x0-0.15,y0-0.1,7.95, x1+0.15,y0-0.1,7.95, x1+0.15,y0-0.24,7.95, x0-0.15,y0-0.24,7.95]);
+    /* six over six: a meeting rail and two glazing bars each way */
+    var ym=(y0+y1)/2, k;
+    if(lit){ WIN4.push({q:q,x0:x0,x1:x1,y0:y0,y1:y1}); }
+    else { MS4.push(q); }
+    for(k=1;k<3;k++){ var xx=x0+(x1-x0)*k/3; o.f(xx,y0,7.99,xx,y1,7.99); }
+    o.m(x0,ym,7.99,x1,ym,7.99); o.f(x0,(y0+ym)/2,7.99,x1,(y0+ym)/2,7.99); o.f(x0,(ym+y1)/2,7.99,x1,(ym+y1)/2,7.99);
+    /* a stone sill and a lintel with a keystone */
+    R(x0-0.14,y0-0.16,x1+0.14,y0-0.02,7.95,'m');
+    R(x0-0.08,y1,x1+0.08,y1+0.22,7.97,'m'); var xc=(x0+x1)/2; o.m(xc-0.1,y1,7.96,xc-0.13,y1+0.28,7.96); o.m(xc+0.1,y1,7.96,xc+0.13,y1+0.28,7.96); o.m(xc-0.13,y1+0.28,7.96,xc+0.13,y1+0.28,7.96);
+    MS4.push([x0-0.14,y0-0.02,7.95, x1+0.14,y0-0.02,7.95, x1+0.14,y0-0.16,7.95, x0-0.14,y0-0.16,7.95]);
   }
-  var x;
-  o.h(-16,0,8,16,0,8); o.m(-16,0,4.6,16,0,4.6);
-  for(x=-15; x<16; x+=1.5) o.m(x,0,4.6,x,0,8);
-  for(var pz=5.2; pz<8; pz+=0.9) o.f(-16,0,pz,16,0,pz);
-  o.h(-16,0.8,8,-1.35,0.8,8); o.h(1.35,0.8,8,16,0.8,8);
-  hatch(o,[-16,0,7.99],[14.65,0,0],[0,0.8,0],0.2,1); hatch(o,[1.35,0,7.99],[14.65,0,0],[0,0.8,0],0.2,1);
-  o.h(-16,4.0,8,16,4.0,8); o.m(-16,4.15,8,16,4.15,8); o.m(-16,7.5,8,16,7.5,8);
-  MS4.push([-16,4.15,7.99, 16,4.15,7.99, 16,4.0,7.99, -16,4.0,7.99]);
-  R(-1.35,0.36,1.35,3.75,8,'h'); R(-1.1,0.36,1.1,3.45,8,'h');
-  o.m(-0.37,3.45,8,-0.37,3.75,8); o.m(0.37,3.45,8,0.37,3.75,8);
-  KOD.push(-0.9,0.6,7.99,-0.12,0.6,7.99, -0.12,0.6,7.99,-0.12,1.3,7.99, -0.12,1.3,7.99,-0.9,1.3,7.99, -0.9,1.3,7.99,-0.9,0.6,7.99);
-  KOD.push(0.12,0.6,7.99,0.9,0.6,7.99, 0.9,0.6,7.99,0.9,1.3,7.99, 0.9,1.3,7.99,0.12,1.3,7.99, 0.12,1.3,7.99,0.12,0.6,7.99);
-  KOD.push(-0.9,1.85,7.99,-0.12,1.85,7.99, -0.12,1.85,7.99,-0.12,3.2,7.99, -0.12,3.2,7.99,-0.9,3.2,7.99, -0.9,3.2,7.99,-0.9,1.85,7.99);
-  KOD.push(0.12,1.85,7.99,0.9,1.85,7.99, 0.9,1.85,7.99,0.9,3.2,7.99, 0.9,3.2,7.99,0.12,3.2,7.99, 0.12,3.2,7.99,0.12,1.85,7.99);
-  KOD.push(-0.42,1.46,7.99,0.42,1.46,7.99, 0.42,1.46,7.99,0.42,1.66,7.99, 0.42,1.66,7.99,-0.42,1.66,7.99, -0.42,1.66,7.99,-0.42,1.46,7.99);
-  o.h(-1.7,0,7.2,1.7,0,7.2); o.h(-1.7,0.18,7.2,1.7,0.18,7.2); o.m(-1.7,0,7.2,-1.7,0.18,7.2); o.m(1.7,0,7.2,1.7,0.18,7.2);
-  o.m(-1.7,0.18,7.2,-1.7,0.18,7.6); o.m(1.7,0.18,7.2,1.7,0.18,7.6);
-  o.h(-1.55,0.18,7.6,1.55,0.18,7.6); o.h(-1.55,0.36,7.6,1.55,0.36,7.6); o.m(-1.55,0.18,7.6,-1.55,0.36,7.6); o.m(1.55,0.18,7.6,1.55,0.36,7.6);
-  o.m(-1.55,0.36,7.6,-1.55,0.36,8); o.m(1.55,0.36,7.6,1.55,0.36,8);
-  MS4.push([-1.7,0.13,7.2, 1.7,0.13,7.2, 1.7,0,7.2, -1.7,0,7.2]); MS4.push([-1.55,0.31,7.6, 1.55,0.31,7.6, 1.55,0.18,7.6, -1.55,0.18,7.6]);
-  MS4.push([-0.8,0.365,7.65, 0.8,0.365,7.65, 0.8,0.365,7.95, -0.8,0.365,7.95]);
-  win(-6.6,-3.4,1.1,3.3,false); win(3.4,6.6,1.1,3.3,true);
+  /* the pavement */
+  o.h(-16,0,8,16,0,8); o.m(-16,0,4.4,16,0,4.4);
+  for(var x=-15; x<16; x+=1.5) o.f(x,0,4.4,x,0,RZ0);
+  for(var pz=5.2; pz<RZ0; pz+=0.9) o.f(-16,0,pz,16,0,pz);
+  /* a stone plinth, then brick: coursing hatched fine, every fourth course */
+  o.h(-16,0.8,8,-DX-0.45,0.8,8); o.h(DX+0.45,0.8,8,16,0.8,8);
+  o.f(-16,0.4,7.99,-DX-0.45,0.4,7.99); o.f(DX+0.45,0.4,7.99,16,0.4,7.99);
+  for(var cy=0.8+0.3; cy<4.0; cy+=0.3){ o.f(-9,cy,7.99,-DX-0.5,cy,7.99); o.f(DX+0.5,cy,7.99,9,cy,7.99); }
+  /* a stone band at the first floor */
+  o.h(-16,4.0,7.94,-AA,4.0,7.94); o.h(AA,4.0,7.94,16,4.0,7.94); o.m(-16,4.15,7.94,-AA+0.15,4.15,7.94); o.m(AA-0.15,4.15,7.94,16,4.15,7.94);
+  MS4.push([-16,4.15,7.94, -AA+0.1,4.15,7.94, -AA+0.1,4.0,7.94, -16,4.0,7.94]); MS4.push([AA-0.1,4.15,7.94, 16,4.15,7.94, 16,4.0,7.94, AA-0.1,4.0,7.94]);
+  /* the doorcase: pilasters on bases, capitals, the arch round the fanlight, the keystone */
+  for(var sd=-1; sd<=1; sd+=2){
+    var p0=sd*DX, p1=sd*(DX+0.38);
+    o.h(p0,DY0,7.9,p0,DSP,7.9); o.h(p1,0.62,7.9,p1,3.3,7.9);
+    o.m(sd*(DX+0.06),0.62,7.89,sd*(DX+0.06),3.3,7.89); o.f(sd*(DX+0.19),0.66,7.89,sd*(DX+0.19),3.26,7.89); o.f(sd*(DX+0.32),0.62,7.89,sd*(DX+0.32),3.3,7.89);
+    R(Math.min(sd*(DX-0.02),sd*(DX+0.45)),DY0,Math.max(sd*(DX-0.02),sd*(DX+0.45)),0.62,7.88,'m');
+    R(Math.min(sd*(DX-0.04),sd*(DX+0.46)),3.3,Math.max(sd*(DX-0.04),sd*(DX+0.46)),DSP,7.87,'m');
+    o.f(sd*(DX-0.04),3.42,7.87,sd*(DX+0.46),3.42,7.87);
+  }
+  arc(FA,FB,DSP,7.92,'h',24); arc(AA,AB,DSP,7.88,'h',26); arc(AA-0.05,AB-0.05,DSP,7.88,'f',24);
+  o.m(-DX,DY1,7.95,DX,DY1,7.95); o.m(-DX,DSP,7.95,DX,DSP,7.95);
+  /* the fanlight's spokes, its hub and its rings */
+  for(i=1;i<10;i++){ var a=Math.PI*i/10; o.f(0.22*Math.cos(a),DSP+0.13*Math.sin(a),7.95, FA*0.98*Math.cos(a),DSP+FB*0.98*Math.sin(a),7.95); }
+  arc(0.22,0.13,DSP,7.95,'m',10); arc(0.62,0.35,DSP,7.95,'f',16);
+  var KY=[-0.1,DSP+FB-0.03,7.84, 0.1,DSP+FB-0.03,7.84, 0.15,DSP+AB+0.17,7.84, -0.15,DSP+AB+0.17,7.84];
+  for(i=0;i<4;i++){ var j=(i+1)%4; o.h(KY[i*3],KY[i*3+1],KY[i*3+2],KY[j*3],KY[j*3+1],KY[j*3+2]); }
+  o.f(-0.06,DSP+FB+0.06,7.83,0.06,DSP+FB+0.06,7.83); o.f(-0.09,DSP+AB+0.08,7.83,0.09,DSP+AB+0.08,7.83);
+  /* the steps */
+  for(i=0;i<STEP4.length;i++){ var s=STEP4[i], hw=s[0], zf=s[3];
+    o.h(-hw,s[2],zf,hw,s[2],zf); o.m(-hw,s[1],zf,hw,s[1],zf); o.m(-hw,s[1],zf,-hw,s[2],zf); o.m(hw,s[1],zf,hw,s[2],zf);
+    o.m(-hw,s[2],zf,-hw,s[2],8); o.m(hw,s[2],zf,hw,s[2],8);
+    MS4.push([-hw,s[2]-0.03,zf, hw,s[2]-0.03,zf, hw,s[1],zf, -hw,s[1],zf]); }
+  /* the railings: kerb, rails, bars with spear finials, a newel with an urn at the foot */
+  for(sd=-1; sd<=1; sd+=2){ var rx=sd*RX4;
+    o.m(rx,rBot(RZ0),RZ0,rx,rBot(RZ1),RZ1); o.h(rx,rTop(RZ0),RZ0,rx,rTop(RZ1),RZ1);
+    o.h(rx,0,RZ0-0.04,rx,rTop(RZ0)+0.16,RZ0-0.04); o.m(rx,0,RZ1,rx,rTop(RZ1),RZ1);
+    for(var rz=RZ0+0.11; rz<RZ1-0.04; rz+=0.112){ var tp=rTop(rz)+0.07; o.f(rx,rBot(rz),rz,rx,tp,rz); o.f(rx,tp,rz,rx,tp+0.07,rz); }
+    var ax0=sd*(RX4+0.1), ax1=sd*RAX;
+    o.m(ax0,0.98,RZ0,ax1,0.98,RZ0); o.m(ax0,0.22,RZ0,ax1,0.22,RZ0); o.m(ax0,0.12,RZ0,ax1,0.12,RZ0);
+    for(var ax=RX4+0.12; ax<RAX; ax+=0.125){ o.f(sd*ax,0.12,RZ0,sd*ax,1.06,RZ0); o.f(sd*ax,1.06,RZ0,sd*ax,1.13,RZ0); }
+  }
+  win(-6.6,-3.4,1.15,3.3,false); win(3.4,6.6,1.15,3.3,true);
   win(-6.6,-3.4,4.8,7.0,false); win(-1.3,1.3,4.8,7.0,true); win(3.4,6.6,4.8,7.0,false);
   win(-6.6,-3.4,8.3,10.5,false); win(-1.3,1.3,8.3,10.5,false); win(3.4,6.6,8.3,10.5,true);
   o.h(-10,0,8,-10,12,8); o.h(10,0,8,10,12,8);
-  hatch(o,[10,0.8,7.99],[6,0,0],[0,11.2,0],0.34,-1); hatch(o,[-16,0.8,7.99],[6,0,0],[0,11.2,0],0.34,-1);
-  o.m(1.95,2.95,8,1.95,2.95,7.72);
-  for(var sd=-1; sd<=1; sd+=2){ var rx=sd*1.9;
-    o.m(rx,0,7.1,rx,1.1,7.1); o.m(rx,0,7.98,rx,1.32,7.98); o.m(rx,1.1,7.1,rx,1.32,7.98); o.m(rx,0.12,7.1,rx,0.12,7.98);
-    for(var rz=7.25; rz<7.95; rz+=0.15){ o.f(rx,0.12,rz,rx,1.1+(rz-7.1)*0.25,rz); RAIL4.push([rx,rz]); }
-    RAIL4.push([rx,7.1,1]); RAIL4.push([rx,7.98,1]); }
   return o.done();
 })();
+/* the hall, drawn: only before the lit city loads (afterwards it is modelled there) */
+function hall2D(op){
+  var a=1-GLMIX; if(a<0.01) return;
+  var oq=quadScreen(DOORQ4); if(!oq) return;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(oq[0],oq[1]); for(var i=2;i<8;i+=2) ctx.lineTo(oq[i],oq[i+1]); ctx.closePath(); ctx.clip();
+  PA=a*op;
+  var HW=1.5, HY=DY0, HC=4.3, HZ0=8.4, HZ1=14;
+  gradQ([-HW,HC,HZ1, HW,HC,HZ1, HW,HY,HZ1, -HW,HY,HZ1],[0,3.6,HZ1],[0,HY,HZ1],'#ffcf92','#d9864a');
+  gradQ([-HW,HY,HZ0, HW,HY,HZ0, HW,HY,HZ1, -HW,HY,HZ1],[0,HY,HZ1],[0,HY,HZ0],'#e6a066','#5a2a14');
+  /* black and cream tiles, set on the diagonal, with a border */
+  for(var tz=HZ0+0.2; tz<HZ1-0.3; tz+=0.34){ for(var tx=-1.2+((Math.round((tz-HZ0)/0.34))%2)*0.17; tx<1.2; tx+=0.34){
+    P([tx,HY+0.001,tz-0.12, tx+0.12,HY+0.001,tz, tx,HY+0.001,tz+0.12, tx-0.12,HY+0.001,tz],'rgba(40,16,8,0.55)'); } }
+  P([-0.48,HY+0.003,8.9, 0.48,HY+0.003,8.9, 0.48,HY+0.003,13.3, -0.48,HY+0.003,13.3],'#6b1d18');
+  P([-0.38,HY+0.004,9.05, 0.38,HY+0.004,9.05, 0.38,HY+0.004,13.15, -0.38,HY+0.004,13.15],'#8e2f22');
+  gradQ([-HW,HC,HZ0, -HW,HC,HZ1, -HW,HY,HZ1, -HW,HY,HZ0],[-HW,2,HZ1],[-HW,2,HZ0],'#e09a5e','#4a2210');
+  gradQ([HW,HC,HZ0, HW,HC,HZ1, HW,HY,HZ1, HW,HY,HZ0],[HW,2,HZ1],[HW,2,HZ0],'#eaa468','#55280f');
+  gradQ([-HW,HC,HZ0, HW,HC,HZ0, HW,HC,HZ1, -HW,HC,HZ1],[0,HC,HZ1],[0,HC,HZ0],'#a0582a','#1e0f07');
+  /* the picture, the coat hooks and a coat, the lamp */
+  P([-0.42,2.55,13.99, 0.42,2.55,13.99, 0.42,1.7,13.99, -0.42,1.7,13.99],'#8a6430');
+  P([-0.34,2.47,13.98, 0.34,2.47,13.98, 0.34,1.78,13.98, -0.34,1.78,13.98],'#3d5a6a');
+  P([-0.34,2.0,13.97, 0.34,2.0,13.97, 0.34,1.78,13.97, -0.34,1.78,13.97],'#7a5a34');
+  P([HW-0.01,2.05,11.2, HW-0.01,2.05,13.0, HW-0.01,1.95,13.0, HW-0.01,1.95,11.2],'#4a2a14');
+  P([HW-0.02,2.0,11.7, HW-0.02,2.0,12.1, HW-0.02,0.95,12.2, HW-0.02,0.95,11.6],'#5a3418');
+  PA=1;
+  var hl=proj(0,3.05,11); if(hl) glowAt(hl[0],hl[1],F*1.2/hl[2],0.6*op);
+  L(0,HC,11,0,3.3,11,1,75); flush(INK,a,0.9);
+  ctx.globalAlpha=a*op; lightQ([-0.11,3.3,11, 0.11,3.3,11, 0.08,2.95,11, -0.08,2.95,11],null); ctx.globalAlpha=1;
+  ctx.restore();
+}
 SC[4]={
   name:'Front door',
-  idle:function(t){ var u=RM?0.4:eout(t/14); return pose(-0.3+0.15*Math.sin(t*0.3), 1.7, 1.2+0.9*u, {pitch:-0.03,cx:0.5,cy:0.5,mx:0.5,my:0.42}); },
+  idle:function(t){ var u=RM?0.4:eout(t/14), sw=0.1*Math.sin(t*0.3);
+    if(MOB) return pose(-0.12+sw*0.6, 2.05, 1.75+0.6*u, {pitch:-0.03,mx:0.5,my:0.5});
+    return pose(-0.55+sw, 2.05, 0.8+0.7*u, {pitch:-0.03,cx:0.5,cy:0.55}); },
   draw:function(t,ex){
     setFog(3,24);
-    var i, w;
-    spill([-1.55,0.365,7.6, 1.55,0.365,7.6, 1.55,0.365,8, -1.55,0.365,8],[0,0.365,8],[0,0.365,7.6],0.5);
-    spill([-1.7,0.18,7.2, 1.7,0.18,7.2, 1.7,0.18,7.6, -1.7,0.18,7.6],[0,0.18,7.6],[0,0.18,7.2],0.4);
-    spill([-2.4,0,7.2, 2.4,0,7.2, 3.4,0,4.6, -3.4,0,4.6],[0,0,7.2],[0,0,4.6],(0.45+0.3*doorOpen(t))*(1-0.5*GLMIX));
+    var i, w, fl=1-GLMIX, op=doorOpen(t);
+    /* the hall's light on the steps and the pavement */
+    for(i=STEP4.length-1;i>=0;i--){ var s=STEP4[i]; spill([-s[0],s[2],s[3], s[0],s[2],s[3], s[0],s[2],8, -s[0],s[2],8],[0,s[2],8],[0,s[2],s[3]],0.3+0.2*op); }
+    spill([-2.4,0,6.75, 2.4,0,6.75, 3.4,0,4.4, -3.4,0,4.4],[0,0,6.75],[0,0,4.4],(0.4+0.3*op)*(1-0.5*GLMIX));
     for(i=0;i<WIN4.length;i++){
       w=WIN4[i];
-      if(w.y0<2) spill([w.x0,0,8, w.x1,0,8, w.x1+0.9,0,4.6, w.x0-0.9,0,4.6],[(w.x0+w.x1)/2,0,8],[(w.x0+w.x1)/2,0,4.6],0.6);
-      glowQ(w.q,1.0,0.5);
+      if(w.y0<2) spill([w.x0,0,RZ0, w.x1,0,RZ0, w.x1+0.9,0,4.4, w.x0-0.9,0,4.4],[(w.x0+w.x1)/2,0,RZ0],[(w.x0+w.x1)/2,0,4.4],0.5);
+      glowQ(w.q,1.0,0.45);
     }
-    glowQ([-1.1,3.75,8, 1.1,3.75,8, 1.1,3.45,8, -1.1,3.45,8],1.2,0.55);
-    var lc=proj(1.95,2.91,7.62);
-    if(lc){ glowAt(lc[0],lc[1],F*1.3/lc[2],0.6); spill([1.6,2.74,7.99, 2.3,2.74,7.99, 2.9,0.8,7.99, 1.0,0.8,7.99],[1.95,2.74,8],[1.95,0.8,8],0.4); }
-    var op=doorOpen(t);
-    masses(MS4);
-    if(op<0.01){ P(DOORQ4,INK); }
+    /* the fanlight glows */
+    glowQ([-FA,DSP+FB,8, FA,DSP+FB,8, FA,DSP,8, -FA,DSP,8],1.2,0.5*(0.5+0.5*op));
+    /* the lantern's light on the wall, and the street lamp's on the post box */
+    var lc=proj(LN4.x,LN4.y+0.17,LN4.z);
+    if(lc){ glowAt(lc[0],lc[1],F*1.2/lc[2],0.6); spill([LN4.x-0.4,2.7,7.99, LN4.x+0.4,2.7,7.99, LN4.x+1.1,0.8,7.99, LN4.x-1.1,0.8,7.99],[LN4.x,2.7,8],[LN4.x,0.8,8],0.35); }
+    var pc=proj(PB.cx,(PB.y0+PB.y1)/2,PB.z-PB.r); if(pc) glowAt(pc[0],pc[1],F*1.5/pc[2],0.32);
+    PA=fl; masses(MS4); PA=1;
+    /* the hall, through the open door */
+    if(op<0.01){ PA=fl; P(DOORQ4,'~'+OXB); PA=1; }
     else {
       glowQ(DOORQ4,1.3,0.32*op);
-      /* the open door: a hall lit by one lamp, warm at the back, falling into shade toward the street */
-      ctx.globalAlpha=0.92;
-      gradQ([1.1,3.45,8, 0.85,3.2,13, 0.85,0.37,13, 1.1,0.37,8],[0.85,1.8,12.6],[1.1,1.8,8],'#e8975a','#4a2310');
-      gradQ([-1.1,3.45,8, -0.85,3.2,13, -0.85,0.37,13, -1.1,0.37,8],[-0.85,1.8,12.6],[-1.1,1.8,8],'#d98a50','#3c1c0c');
-      gradQ([-1.1,3.45,8, 1.1,3.45,8, 0.85,3.2,13, -0.85,3.2,13],[0,3.3,10.5],[0,3.45,8],'#8a4a22','#1e0f07');
-      gradQ([-1.1,0.37,8, 1.1,0.37,8, 0.85,0.37,13, -0.85,0.37,13],[0,0.37,12.5],[0,0.37,8],'#f0a868','#6a3418');
-      ctx.globalAlpha=0.9;
-      gradQ([-0.85,3.2,13, 0.85,3.2,13, 0.85,0.37,13, -0.85,0.37,13],[0,3.2,13],[0,0.37,13],'#ffc888','#e9944e');
-      ctx.globalAlpha=1;
-      /* a runner on the hall floor, a picture on the back wall, the pendant lamp */
-      P([-0.42,0.372,8.6, 0.42,0.372,8.6, 0.34,0.372,12.4, -0.34,0.372,12.4],'#5a2412');
-      P([-0.32,2.35,12.99, 0.32,2.35,12.99, 0.32,1.6,12.99, -0.32,1.6,12.99],INK,1);
-      P([-0.26,2.29,12.98, 0.26,2.29,12.98, 0.26,1.66,12.98, -0.26,1.66,12.98],'#7a4422');
-      var hl=proj(0,2.86,10.5); if(hl) glowAt(hl[0],hl[1],F*0.9/hl[2],0.5);
-      L(0,3.45,10.5,0,2.98,10.5,1,75); flush(INK,1,0.9);
-      P([-0.12,2.98,10.5, 0.12,2.98,10.5, 0.07,2.88,10.5, -0.07,2.88,10.5],INK);
-      bulb(0,2.86,10.5,0.035);
-      L(-0.5,0.37,8,-0.32,0.37,13,1,71); L(0.5,0.37,8,0.32,0.37,13,1,72); L(-1.1,3.45,8,-0.85,3.2,13,2,73); L(1.1,3.45,8,0.85,3.2,13,2,74);
-      L(-1.1,0.37,8,-0.85,0.37,13,1,76); L(1.1,0.37,8,0.85,0.37,13,1,77); flush();
-      var la=op*1.3, lx=-1.1+2.2*Math.cos(la), lz=8+2.2*Math.sin(la);
-      P([-1.1,3.45,8, lx,3.45,lz, lx,0.36,lz, -1.1,0.36,8],INK,1);
+      hall2D(op);
     }
+    /* the fanlight: lit glass in a spoked iron frame */
+    var fan=ellPts(FA,FB,DSP,7.96,20,0,Math.PI); ctx.globalAlpha=0.55+0.35*op*fl; P(fan,'rgba(255,190,120,'+(0.35+0.5*fl).toFixed(2)+')'); ctx.globalAlpha=1;
     segs(S4); flush();
     KO(KO4,1.5);
-    if(op<0.01) KO(KOD,1.5);
+    for(i=0;i<WIN4.length;i++){ ctx.globalAlpha=0.75*fl+0.15; lightQ(WIN4[i].q,0); ctx.globalAlpha=1; }
+    var mul=[]; for(i=0;i<WIN4.length;i++){ var wq=WIN4[i]; var x0=wq.x0,x1=wq.x1,y0=wq.y0,y1=wq.y1,ym=(y0+y1)/2; mul.push(x0,ym,7.99,x1,ym,7.99, x0+(x1-x0)/3,y0,7.99,x0+(x1-x0)/3,y1,7.99, x0+2*(x1-x0)/3,y0,7.99,x0+2*(x1-x0)/3,y1,7.99); }
+    if(fl>0.01){ ctx.globalAlpha=fl; KO(mul,Math.max(2,F*0.04/6),INK); ctx.globalAlpha=1; }
+    /* the door leaf: oxblood, six deep panels, standing open on its hinges */
+    if(op>=0.01){
+      var la=op*1.3, ca=Math.cos(la), sa=Math.sin(la), hx=-DX, hz=8.04, LW=2*DX;
+      var lp3=function(u,v){ return [hx+LW*u*ca, v, hz+LW*u*sa]; };
+      var c0=lp3(0,DY1), c1=lp3(1,DY1), c2=lp3(1,DY0), c3=lp3(0,DY0);
+      P([c0[0],c0[1],c0[2], c1[0],c1[1],c1[2], c2[0],c2[1],c2[2], c3[0],c3[1],c3[2]],'~'+OXB,1);
+      var pr=[[0.12,0.46,2.35,3.3],[0.54,0.88,2.35,3.3],[0.12,0.46,1.25,2.12],[0.54,0.88,1.25,2.12],[0.12,0.46,0.55,1.05],[0.54,0.88,0.55,1.05]];
+      for(i=0;i<pr.length;i++){ var a=lp3(pr[i][0],pr[i][3]), b2=lp3(pr[i][1],pr[i][3]), c=lp3(pr[i][1],pr[i][2]), d=lp3(pr[i][0],pr[i][2]);
+        L(a[0],a[1],a[2],b2[0],b2[1],b2[2],2,800+i); L(b2[0],b2[1],b2[2],c[0],c[1],c[2],2,810+i); L(c[0],c[1],c[2],d[0],d[1],d[2],2,820+i); L(d[0],d[1],d[2],a[0],a[1],a[2],2,830+i); }
+      flush();
+    } else if(fl>0.01){
+      var pr2=[[-0.76,-0.08,2.35,3.3],[0.08,0.76,2.35,3.3],[-0.76,-0.08,1.25,2.12],[0.08,0.76,1.25,2.12],[-0.76,-0.08,0.55,1.05],[0.08,0.76,0.55,1.05]];
+      for(i=0;i<pr2.length;i++){ var q=pr2[i]; KOD.length=0; KOD.push(q[0],q[2],7.99,q[1],q[2],7.99, q[1],q[2],7.99,q[1],q[3],7.99, q[1],q[3],7.99,q[0],q[3],7.99, q[0],q[3],7.99,q[0],q[2],7.99); ctx.globalAlpha=fl; KO(KOD,1.5,OXBLO); ctx.globalAlpha=1; }
+      var kn=[]; for(var k=0;k<12;k++){ var ak=k/12*TAU; kn.push(0.08*Math.cos(ak),1.78+0.08*Math.sin(ak),7.97); } PA=fl; P(kn,BRASS,1); PA=1;
+    }
     postBox();
-    for(i=0;i<WIN4.length;i++) lightQ(WIN4[i].q,0);
-    var mul=[]; for(i=0;i<WIN4.length;i++){ var wq=WIN4[i]; var x0=wq.x0,x1=wq.x1,y0=wq.y0,y1=wq.q[1]; mul.push((x0+x1)/2,y0,7.99,(x0+x1)/2,y1,7.99, x0,y0+(y1-y0)*0.62,7.99,x1,y0+(y1-y0)*0.62,7.99); }
-    KO(mul,Math.max(2,F*0.05/6),INK);
-    ctx.globalAlpha=0.8; lightQ([-1.1,3.75,8, 1.1,3.75,8, 1.1,3.45,8, -1.1,3.45,8],1); ctx.globalAlpha=1;
-    P([1.84,3.08,7.62, 2.06,3.08,7.62, 2.06,2.74,7.62, 1.84,2.74,7.62],WHITE,1);
-    P([1.8,3.16,7.62, 2.1,3.16,7.62, 2.06,3.08,7.62, 1.84,3.08,7.62],INK);
-    var kn=[]; for(var k=0;k<12;k++){ var a=k/12*TAU; kn.push(0.72+0.055*Math.cos(a),1.58+0.055*Math.sin(a),7.98); } P(kn,BG,1);
+    lantern2D();
     if(RM) return;
+    /* a letter goes in through the open door */
     var c=t;
     if(c>0.5 && c<2.75){
       var u=ease((c-0.5)/2.25);
       var cx=lerp(-1.5,0,u), cy=lerp(1.1,1.7,u)+0.55*Math.sin(Math.PI*u), cz=lerp(4.8,11,u);
-      var tilt=lerp(1.25,0,u), yaw=lerp(0.6,0,u), hx=0.3, hz=0.18;
-      var cs=[[-1,1],[1,1],[1,-1],[-1,-1]], q=[];
+      var tilt=lerp(1.25,0,u), yaw=lerp(0.6,0,u), hx2=0.3, hz2=0.18;
+      var cs=[[-1,1],[1,1],[1,-1],[-1,-1]], qq=[];
       for(i=0;i<4;i++){
-        var lx=cs[i][0]*hx, lz=cs[i][1]*hz, y1=lz*Math.sin(tilt), z1=lz*Math.cos(tilt);
+        var lx=cs[i][0]*hx2, lz=cs[i][1]*hz2, y1=lz*Math.sin(tilt), z1=lz*Math.cos(tilt);
         var x2=lx*Math.cos(yaw)+z1*Math.sin(yaw), z2=-lx*Math.sin(yaw)+z1*Math.cos(yaw);
-        var wz=cz+z2;
-        q.push(cx+x2, cy+y1, wz);
+        qq.push(cx+x2, cy+y1, cz+z2);
       }
-      var front=Math.min(q[2],q[5],q[8],q[11]);
+      var front=Math.min(qq[2],qq[5],qq[8],qq[11]);
       if(front<10.6){
-        P(q,IVORY,1);
-        var mx=(q[0]+q[3]+q[6]+q[9])/4, my=(q[1]+q[4]+q[7]+q[10])/4;
-        L(q[0],q[1],q[2], mx,my,(q[2]+q[8])/2,1,3); L(q[3],q[4],q[5], mx,my,(q[2]+q[8])/2,1,4); flush();
+        P(qq,IVORY,1);
+        var mx=(qq[0]+qq[3]+qq[6]+qq[9])/4, my=(qq[1]+qq[4]+qq[7]+qq[10])/4;
+        L(qq[0],qq[1],qq[2], mx,my,(qq[2]+qq[8])/2,1,3); L(qq[3],qq[4],qq[5], mx,my,(qq[2]+qq[8])/2,1,4); flush();
       }
     }
   }
@@ -2056,7 +2146,7 @@ function plateTick(t){
   var tx=0, ty=0, at=!auto && ((cur===4 && !trans) || (trans && trans.target===4 && trans.shown));
   if(at && built && !MOB && W>=1000){
     var keep=C0, ts=0; /* one spot on the wall, taken from the arrival view: once there the plate holds still */
-    setCam(SC[4].idle(RM?8:ts)); var a=proj(1.5,2.62,7.99); setCam(keep);
+    setCam(SC[4].idle(RM?8:ts)); var a=proj(1.75,2.62,7.99); setCam(keep);
     if(a){
       var r=plateEl.getBoundingClientRect(), bx=r.left-plX, by=r.top-plY;
       var x=Math.min(Math.max(a[0], 470), W-r.width-32), y=Math.min(Math.max(a[1], 128), H-r.height-150);
@@ -2175,7 +2265,7 @@ var GLSL_MIST0='vec3 mistC(vec3 col, vec3 wp, float dist){ return mix(col,uHaze,
 var GLSL_MAIN=[
 'vec3 nn=normalize(vWN); vec3 an=abs(nn);',
 'vec2 uv = an.y>0.6 ? vWP.xz : (an.x>an.z ? vWP.zy : vWP.xy);',
-'float jt=0.0, mo=0.0;',
+'float jt=0.0, mo=0.0; vec3 tn=vec3(1.0);',
 '#if MK==0',
 '  mo=fbm(uv*1.4)-0.5; mo+=(fbm(uv*0.35+7.0)-0.5)*0.8;',
 '#elif MK==1',
@@ -2210,11 +2300,32 @@ var GLSL_MAIN=[
 /* 14: small carved stone (sills, cornices, keystones, boxes): one soft weathering, cheap for thousands of pieces */
 '#elif MK==14',
 '  mo=(vn(uv*2.6)-0.5)*0.7+(hs(floor(uv*7.0))-0.5)*0.12;',
+/* 15: the front door's brick in Flemish bond: stretchers and burnt headers by turns, each brick its own shade, worn arrises, pitted faces, lime mortar, soot from above and salt near the ground */
+'#elif MK==15',
+'  vec2 bc=vec2(0.1125,0.075); float rw=floor(uv.y/bc.y); float fy=fract(uv.y/bc.y);',
+'  float px=uv.x/bc.x+mod(rw,2.0)*1.5; float cl=floor(px/3.0); float fx=px-cl*3.0; float isH=step(2.0,fx);',
+'  float wx=isH>0.5?(fx-2.0):fx*0.5; float bwm=isH>0.5?bc.x:2.0*bc.x;',
+'  vec2 bid=vec2(cl*2.0+isH,rw); float h1=hs(bid), h2=hs(bid+17.3), h3=hs(bid+41.7);',
+'  float dxm=min(wx,1.0-wx)*bwm, dym=min(fy,1.0-fy)*bc.y; vec2 fw=fwidth(uv)+1e-5;',
+'  float dn=max(fw.x/bc.x,fw.y/bc.y), bk=1.0-smoothstep(0.2,0.65,dn);',
+'  float jw=0.0055+0.002*vn(uv*23.0); float jm=max(1.0-smoothstep(jw-fw.x,jw+fw.x,dxm),1.0-smoothstep(jw-fw.y,jw+fw.y,dym))*bk;',
+'  vec3 bt=vec3(0.8+0.42*h1); bt.g*=0.88+0.24*h2; bt.b*=0.84+0.3*h2;',
+'  if(isH>0.5 && h3<0.6) bt*=vec3(0.5,0.46,0.58); else if(h3>0.94) bt*=vec3(1.22,1.1,0.92); else if(h3<0.06) bt*=vec3(0.62,0.5,0.45);',
+'  bt*=0.86+0.24*vn(uv*vec2(80.0,120.0)); bt*=0.8+0.2*smoothstep(0.0,0.016,min(dxm,dym));',
+'  if(hs(bid+5.1)>0.965) bt*=0.6+0.3*vn(uv*40.0);',
+'  float soot=smoothstep(0.42,0.9,fbm(vec2(uv.x*0.7,uv.y*0.16)+3.0))*smoothstep(1.0,5.0,uv.y); bt*=1.0-0.4*soot;',
+'  float salt=smoothstep(0.5,0.78,fbm(uv*1.4+9.0))*(1.0-smoothstep(0.9,2.2,uv.y));',
+'  vec3 mt=vec3(0.74,0.7,0.62)/max(uAlb,vec3(0.05))*(0.78+0.22*vn(uv*70.0))*(1.0-0.3*soot);',
+'  tn=mix(mix(vec3(1.0),bt,bk),mt,jm*0.9); tn=mix(tn,tn*vec3(1.5,1.45,1.38),salt*0.35);',
+'  mo=(fbm(uv*0.45)-0.5)*0.3; jt=jm*0.25;',
 '#else',
 '  jt=joints(uv,vec2(3.1,3.1),0.0,0.05)*0.6; mo=(fbm(uv*0.22)-0.5)*1.2;',
 '#endif',
 'float alb=max(0.06,(1.0+0.34*mo)*(1.0-0.62*jt));',
 'vec3 col=outgoingLight*uAlb*alb;',
+'#if MK==15',
+'col*=tn;',
+'#endif',
 'float dist=length(vWP-cameraPosition), hz=smoothstep(uFog.x,uFog.y,dist);',
 'col=mistC(col,vWP,dist);',
 'gl_FragColor=vec4(col,1.0);'
@@ -3378,6 +3489,280 @@ function initGL(T){
     var bakS=bak?bak.F.at(bak.door?bak.u1-0.6:bak.u0+0.6,0.9,1.4):[-7.3,1.4,14];
     return {reflect:reflect, size:size, bak:bakS};
   }
+  /* ---------- the front door, in detail ----------
+     No. 12. Brick in Flemish bond, each brick its own shade, burnt headers, lime mortar, soot and
+     salt; a carved stone doorcase with reeded pilasters, capitals, an arch and a keystone round a
+     spoked fanlight; three stone steps with rounded nosings; iron railings with spear finials and
+     urn-topped newels; an oxblood door with six deep fielded panels, iron hinges, a brass knocker,
+     letter plate, knob and the number 12, open on a hall of black and cream tiles, a runner, a
+     framed picture, coat hooks and a hanging lantern; an oxblood post box with a domed top, a
+     brass-lipped slot, a raised crest and letters in it; an iron lantern with four glass panes. */
+  function doorDetail(g){
+    var dmy=new T.Object3D(), i, j, k, sd, XV=new T.Vector3(1,0,0), e3=new T.Euler(), cc=new T.Color();
+    ACC.brkD={value:new T.Vector3(0.44,0.19,0.12)}; ACC.stD={value:new T.Vector3(0.6,0.56,0.48)}; ACC.stS={value:new T.Vector3(0.56,0.53,0.48)};
+    ACC.sash={value:new T.Vector3(0.62,0.58,0.5)}; ACC.hallP={value:new T.Vector3(0.66,0.52,0.38)}; ACC.hallD={value:new T.Vector3(0.36,0.2,0.12)}; ACC.hallC={value:new T.Vector3(0.7,0.62,0.52)};
+    var mBr=mat(15,'brkD'), mSt=mat(14,'stD'), mSs=mat(14,'stS'), mPl=mat(3,'stS'), mSa=mat(14,'sash');
+    /* paint, brass and iron catch the light; the colour of the door and the post box is this option's */
+    var OX=new T.Color(0.2,0.012,0.016);
+    var mPaint=new T.MeshPhongMaterial({color:OX, specular:new T.Color(0.16,0.13,0.12), shininess:46});
+    var mEnam=new T.MeshPhongMaterial({color:OX, specular:new T.Color(0.42,0.36,0.32), shininess:96});
+    var mBrass=new T.MeshPhongMaterial({color:new T.Color(0.42,0.28,0.08), specular:new T.Color(0.95,0.74,0.38), shininess:64});
+    var mIron=new T.MeshPhongMaterial({color:new T.Color(0.018,0.018,0.02), specular:new T.Color(0.3,0.29,0.28), shininess:38});
+    var mGlass=new T.MeshBasicMaterial({color:new T.Color(4.2,2.3,0.95), side:T.DoubleSide});
+    var mFan=new T.MeshBasicMaterial({color:new T.Color(1.9,1.12,0.52), side:T.DoubleSide});
+    var mBulb=new T.MeshBasicMaterial({color:new T.Color(7,4,1.8)});
+    var mDark=new T.MeshPhongMaterial({color:new T.Color(0.008,0.01,0.014), specular:new T.Color(0.5,0.5,0.55), shininess:90});
+    function put(parts,geo,x,y,z,sx,sy,sz,rx,ry,rz){ e3.set(rx||0,ry||0,rz||0); parts.push([geo,new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(e3),new T.Vector3(sx,sy,sz))]); }
+    function bx(parts,x0,y0,z0,x1,y1,z1){ put(parts,BOXG,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,Math.max(1e-3,Math.abs(x1-x0)),Math.max(1e-3,Math.abs(y1-y0)),Math.max(1e-3,Math.abs(z1-z0))); }
+    function rod(parts,ax,ay,az,bx2,by,bz,t,t2){ var d=new T.Vector3(bx2-ax,by-ay,bz-az), Ln=d.length(); d.normalize(); parts.push([BOXG,new T.Matrix4().compose(new T.Vector3((ax+bx2)/2,(ay+by)/2,(az+bz)/2),new T.Quaternion().setFromUnitVectors(XV,d),new T.Vector3(Ln,t,t2||t))]); }
+    function merge(parts){ var P3=[], N3=[], I3=[], v=new T.Vector3(), nm=new T.Matrix3();
+      for(var a=0;a<parts.length;a++){ var gg=parts[a][0], M=parts[a][1], pa=gg.attributes.position, na=gg.attributes.normal, ix=gg.index, o0=P3.length/3; nm.getNormalMatrix(M);
+        for(var b=0;b<pa.count;b++){ v.fromBufferAttribute(pa,b).applyMatrix4(M); P3.push(v.x,v.y,v.z); v.fromBufferAttribute(na,b).applyMatrix3(nm).normalize(); N3.push(v.x,v.y,v.z); }
+        if(ix) for(b=0;b<ix.count;b++) I3.push(o0+ix.getX(b)); else for(b=0;b<pa.count;b++) I3.push(o0+b); }
+      var o=new T.BufferGeometry(); o.setAttribute('position',new T.Float32BufferAttribute(P3,3)); o.setAttribute('normal',new T.Float32BufferAttribute(N3,3)); o.setIndex(I3); o.computeBoundingSphere(); return o; }
+    function add(geo,m,cast,par){ var me=new T.Mesh(geo,m); me.castShadow=cast!==false; me.receiveShadow=true; (par||g).add(me); return me; }
+    function ell(sh,a,b,cy,from,to,n){ for(var q=0;q<=n;q++){ var t=lerp(from,to,q/n); sh.lineTo(a*Math.cos(t),cy+b*Math.sin(t)); } }
+    function ctex(c){ var t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy()); return t; }
+
+    /* the pavement, the plinth, and the brick front with its door, fanlight and window openings */
+    box(g,-40,-0.3,-14,40,0,8,3,false);
+    box(g,-16,0,7.92,-DX-0.45,0.8,8.4,3,true,'stS'); box(g,DX+0.45,0,7.92,16,0.8,8.4,3,true,'stS');
+    box(g,-16,0.76,7.88,-DX-0.45,0.84,7.94,14,false,'stS'); box(g,DX+0.45,0.76,7.88,16,0.84,7.94,14,false,'stS');
+    var WR4=[[-6.6,-3.4,1.15,3.3,0],[3.4,6.6,1.15,3.3,1],[-6.6,-3.4,4.8,7.0,0],[-1.3,1.3,4.8,7.0,1],[3.4,6.6,4.8,7.0,0],[-6.6,-3.4,8.3,10.5,0],[-1.3,1.3,8.3,10.5,0],[3.4,6.6,8.3,10.5,1]];
+    var fs=new T.Shape(); fs.moveTo(-16,0.8); fs.lineTo(-DX,0.8); fs.lineTo(-DX,DSP); ell(fs,FA,FB,DSP,Math.PI,0,28); fs.lineTo(DX,0.8); fs.lineTo(16,0.8); fs.lineTo(16,12.5); fs.lineTo(-16,12.5); fs.lineTo(-16,0.8);
+    for(i=0;i<WR4.length;i++){ var w=WR4[i], hp=new T.Path(); hp.moveTo(w[0],w[2]); hp.lineTo(w[0],w[3]); hp.lineTo(w[1],w[3]); hp.lineTo(w[1],w[2]); hp.lineTo(w[0],w[2]); fs.holes.push(hp); }
+    var fg=new T.ExtrudeGeometry(fs,{depth:0.4,bevelEnabled:false,curveSegments:4}); fg.translate(0,0,8);
+    add(fg,mBr,true);
+    /* a stone band at the first floor, stopping at the arch */
+    box(g,-16,4.0,7.93,-AA+0.04,4.15,8.02,14,true,'stD'); box(g,AA-0.04,4.0,7.93,16,4.15,8.02,14,true,'stD');
+
+    /* the windows: stone sills and lintels with keystones, six-over-six sashes, lit rooms or dark glass */
+    var sash=[], stone=[], kys=[];
+    var lc=artCanvas(128,128), lx=lc.getContext('2d'), lg=lx.createRadialGradient(64,70,4,64,70,90); lg.addColorStop(0,'#fff0cf'); lg.addColorStop(0.5,'#e8a25c'); lg.addColorStop(1,'#5a2810'); lx.fillStyle=lg; lx.fillRect(0,0,128,128);
+    lx.fillStyle='rgba(70,22,10,0.85)'; lx.fillRect(0,0,22,128); lx.fillRect(106,0,22,128); lx.fillStyle='rgba(120,46,20,0.6)'; lx.fillRect(22,0,8,128); lx.fillRect(98,0,8,128);
+    var mLit=new T.MeshBasicMaterial({map:ctex(lc), color:new T.Color(1.35,1.0,0.75)});
+    for(i=0;i<WR4.length;i++){ var W4=WR4[i], x0=W4[0], x1=W4[1], y0=W4[2], y1=W4[3], xm=(x0+x1)/2, ym=(y0+y1)/2;
+      bx(stone,x0-0.14,y0-0.16,7.86,x1+0.14,y0-0.02,8.1); bx(stone,x0-0.08,y1,7.97,x1+0.08,y1+0.22,8.05);
+      kys.push([xm,y1-0.02,0.2,0.26,0.3]);
+      bx(sash,x0,y0,8.1,x0+0.07,y1,8.17); bx(sash,x1-0.07,y0,8.1,x1,y1,8.17); bx(sash,x0,y1-0.07,8.1,x1,y1,8.17); bx(sash,x0,y0,8.1,x1,y0+0.08,8.17);
+      bx(sash,x0,ym-0.035,8.1,x1,ym+0.035,8.16);
+      for(k=1;k<3;k++){ var gx=x0+(x1-x0)*k/3; bx(sash,gx-0.014,y0,8.13,gx+0.014,y1,8.16); }
+      bx(sash,x0,(y0+ym)/2-0.014,8.13,x1,(y0+ym)/2+0.014,8.16); bx(sash,x0,(ym+y1)/2-0.014,8.13,x1,(ym+y1)/2+0.014,8.16);
+      var gl=new T.Mesh(new T.PlaneGeometry(x1-x0,y1-y0), W4[4]?mLit:mDark); gl.position.set(xm,ym,8.16); gl.rotation.y=Math.PI; g.add(gl); }
+    add(merge(sash),mSa,false); add(merge(stone),mSt,true);
+    /* keystones: a tapered block, its face carved with a raised panel */
+    function keyGeo(b0,b1,h,d){ var s=new T.Shape(); s.moveTo(-b0/2,0); s.lineTo(b0/2,0); s.lineTo(b1/2,h); s.lineTo(-b1/2,h); s.lineTo(-b0/2,0);
+      var kg=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.012,bevelSegments:2}); return kg; }
+    var KS=[]; for(i=0;i<kys.length;i++){ var kq=kys[i]; put(KS,keyGeo(0.2,0.26,0.3,0.06),kq[0],kq[1],7.92,1,1,1); }
+    add(merge(KS),mSt,true);
+
+    /* the doorcase: reeded pilasters on moulded bases, capitals with a carved rosette, the arch, the keystone */
+    var dc=[], reeds=[], ros=[];
+    var REED=new T.CylinderGeometry(0.02,0.02,1,8), ROS=new T.CylinderGeometry(0.06,0.065,0.03,16), ROSC=new T.SphereGeometry(0.035,10,6);
+    for(sd=-1; sd<=1; sd+=2){
+      var a0=sd*(DX+0.02), a1=sd*(DX+0.38), lo=Math.min(a0,a1), hi=Math.max(a0,a1), cx2=(a0+a1)/2;
+      bx(dc,lo,0.62,7.9,hi,3.3,8.0);
+      for(k=0;k<4;k++){ var rx2=lo+0.07+k*0.073; put(reeds,REED,rx2,1.96,7.9,1,2.6,1); }
+      bx(dc,Math.min(sd*(DX-0.02),sd*(DX+0.45)),DY0-0.03,7.85,Math.max(sd*(DX-0.02),sd*(DX+0.45)),0.5,8.0);
+      bx(dc,Math.min(sd*(DX),sd*(DX+0.42)),0.5,7.87,Math.max(sd*(DX),sd*(DX+0.42)),0.58,8.0);
+      bx(dc,lo-0.005,0.58,7.885,hi+0.005,0.62,8.0);
+      bx(dc,lo-0.005,3.3,7.885,hi+0.005,3.35,8.0);
+      bx(dc,Math.min(sd*(DX-0.02),sd*(DX+0.43)),3.35,7.865,Math.max(sd*(DX-0.02),sd*(DX+0.43)),3.46,8.0);
+      bx(dc,Math.min(sd*(DX-0.05),sd*(DX+0.47)),3.46,7.84,Math.max(sd*(DX-0.05),sd*(DX+0.47)),DSP+0.01,8.0);
+      put(ros,ROS,cx2,3.405,7.85,1,1,1,Math.PI/2,0,0); put(ros,ROSC,cx2,3.405,7.835,1,1,0.6);
+    }
+    add(merge(dc),mSt,true); add(merge(reeds),mSt,true); add(merge(ros),mSt,true);
+    /* the arch: a moulded band between two half ellipses, a fine bead inside it */
+    function ring(a1,b1,a2,b2,cy,d,bev){ var s=new T.Shape(); s.moveTo(a1,cy); ell(s,a1,b1,cy,0,Math.PI,36); s.lineTo(-a2,cy); ell(s,a2,b2,cy,Math.PI,0,36); s.lineTo(a1,cy);
+      return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:!!bev,bevelThickness:0.014,bevelSize:0.012,bevelSegments:2,curveSegments:4}); }
+    var ag=ring(AA,AB,FA,FB,DSP,0.1,true); ag.translate(0,0,7.88); add(ag,mSt,true);
+    var bg=ring(FA+0.05,FB+0.05,FA,FB,DSP,0.05,false); bg.translate(0,0,7.84); add(bg,mSt,false);
+    var kg=keyGeo(0.2,0.31,AB-FB+0.2,0.14); kg.translate(0,DSP+FB-0.03,7.76); add(kg,mSt,true);
+    var kp=keyGeo(0.12,0.2,AB-FB+0.08,0.02); kp.translate(0,DSP+FB+0.03,7.73); add(kp,mSt,false);
+    var kr=new T.Mesh(ROS,mSt); kr.rotation.x=Math.PI/2; kr.scale.set(0.6,1,0.6); kr.position.set(0,DSP+FB+0.12,7.72); g.add(kr);
+    /* the fanlight: lit glass, a hub, nine spokes, an inner ring, its frame */
+    var fl2=new T.Shape(); fl2.moveTo(FA,DSP); ell(fl2,FA,FB,DSP,0,Math.PI,32); fl2.lineTo(FA,DSP);
+    var flg=new T.Mesh(new T.ShapeGeometry(fl2,24),mFan); flg.position.z=8.16; g.add(flg);
+    var fb=[];
+    for(k=1;k<10;k++){ var an=Math.PI*k/10; rod(fb,0.2*Math.cos(an),DSP+0.12*Math.sin(an),8.12,FA*Math.cos(an),DSP+FB*Math.sin(an),8.12,0.022,0.03); }
+    for(k=0;k<20;k++){ var t0=Math.PI*k/20, t1=Math.PI*(k+1)/20;
+      rod(fb,0.62*Math.cos(t0),DSP+0.35*Math.sin(t0),8.12,0.62*Math.cos(t1),DSP+0.35*Math.sin(t1),8.12,0.02,0.03);
+      rod(fb,0.21*Math.cos(t0),DSP+0.125*Math.sin(t0),8.12,0.21*Math.cos(t1),DSP+0.125*Math.sin(t1),8.12,0.03,0.03);
+      rod(fb,0.985*FA*Math.cos(t0),DSP+0.985*FB*Math.sin(t0),8.12,0.985*FA*Math.cos(t1),DSP+0.985*FB*Math.sin(t1),8.12,0.035,0.05); }
+    bx(fb,-DX,DY1,8.0,DX,DSP,8.14);
+    bx(fb,-DX,DY0,8.0,-DX+0.07,DY1,8.13); bx(fb,DX-0.07,DY0,8.0,DX,DY1,8.13);
+    add(merge(fb),mSa,true);
+
+    /* three stone steps with rounded nosings, kerbs for the railings, a threshold */
+    var st=[], nose=[], NOS=new T.CylinderGeometry(0.028,0.028,1,10);
+    for(i=0;i<STEP4.length;i++){ var s4=STEP4[i]; bx(st,-s4[0],s4[1],s4[3],s4[0],s4[2],8.05); put(nose,NOS,0,s4[2]-0.028,s4[3]-0.012,1,2*s4[0],1,0,0,Math.PI/2); }
+    bx(st,-DX,0.36,7.92,DX,DY0,8.42);
+    for(sd=-1; sd<=1; sd+=2){ var k0=Math.min(sd*2.07,sd*2.35), k1=Math.max(sd*2.07,sd*2.35);
+      bx(st,k0,0,6.7,k1,0.2,7.1); bx(st,k0,0,7.1,k1,0.32,7.45); bx(st,k0,0,7.45,k1,0.44,8.0);
+      bx(st,Math.min(sd*2.35,sd*RAX),0,6.7,Math.max(sd*2.35,sd*RAX),0.12,6.94); }
+    add(merge(st),mSs,true); add(merge(nose),mSs,true);
+
+    /* the railings: bars with spear finials through two rails, urn-topped newels at the foot */
+    var rl=[], bars=[], fins=[], urns=[];
+    var SPR=[[0.012,0],[0.02,0.008],[0.02,0.022],[0.011,0.03],[0.024,0.052],[0.03,0.072],[0.017,0.1],[0.0,0.142]].map(function(p){ return new T.Vector2(p[0],p[1]); });
+    var FING=new T.LatheGeometry(SPR,6);
+    var URN=[[0.045,0],[0.05,0.02],[0.03,0.04],[0.028,0.06],[0.055,0.1],[0.06,0.13],[0.045,0.17],[0.02,0.19],[0.024,0.205],[0.012,0.23],[0.0,0.25]].map(function(p){ return new T.Vector2(p[0],p[1]); });
+    var URNG=new T.LatheGeometry(URN,12);
+    for(sd=-1; sd<=1; sd+=2){ var rx=sd*RX4;
+      rod(rl,rx,rTop(RZ0),RZ0,rx,rTop(RZ1),RZ1,0.03,0.04); rod(rl,rx,rBot(RZ0),RZ0,rx,rBot(RZ1),RZ1,0.022,0.03);
+      bx(rl,rx-0.04,0.2,RZ0-0.08,rx+0.04,rTop(RZ0)+0.1,RZ0); put(urns,URNG,rx,rTop(RZ0)+0.1,RZ0-0.04,1,1,1);
+      bx(rl,rx-0.03,0.44,RZ1-0.04,rx+0.03,rTop(RZ1)+0.04,RZ1+0.02);
+      for(var rz=RZ0+0.11; rz<RZ1-0.04; rz+=0.112){ var tp=rTop(rz)+0.06, by=rz<7.1?0.2:(rz<7.45?0.32:0.44); bars.push([rx,by,rz,tp]); fins.push([rx,tp,rz]); }
+      var ax0=sd*(RX4+0.06), ax1=sd*RAX;
+      rod(rl,ax0,0.99,RZ0,ax1,0.99,RZ0,0.028,0.04); rod(rl,ax0,0.21,RZ0,ax1,0.21,RZ0,0.022,0.03);
+      for(var ax=RX4+0.13; ax<RAX; ax+=0.125){ bars.push([sd*ax,0.12,RZ0,1.06]); fins.push([sd*ax,1.06,RZ0]); }
+      for(var px=RX4+2.6; px<RAX; px+=2.6){ bx(rl,sd*px-0.03,0.12,RZ0-0.03,sd*px+0.03,1.1,RZ0+0.03); put(urns,URNG,sd*px,1.1,RZ0,0.7,0.7,0.7); }
+    }
+    add(merge(rl),mIron,true); add(merge(urns),mIron,true);
+    var bim=new T.InstancedMesh(BOXG,mIron,bars.length), fim=new T.InstancedMesh(FING,mIron,fins.length);
+    for(i=0;i<bars.length;i++){ var b5=bars[i]; dmy.position.set(b5[0],(b5[1]+b5[3])/2,b5[2]); dmy.rotation.set(0,0,0); dmy.scale.set(0.018,b5[3]-b5[1],0.018); dmy.updateMatrix(); bim.setMatrixAt(i,dmy.matrix); }
+    for(i=0;i<fins.length;i++){ var f5=fins[i]; dmy.position.set(f5[0],f5[1],f5[2]); dmy.scale.set(1,1,1); dmy.updateMatrix(); fim.setMatrixAt(i,dmy.matrix); }
+    bim.castShadow=true; bim.receiveShadow=true; fim.castShadow=true; g.add(bim); g.add(fim);
+
+    /* the hall: black and cream tiles on the diagonal inside a border, a runner, panelled walls,
+       a framed picture, coat hooks with a coat and a scarf, a hanging lantern */
+    var HW=1.5, HC=4.3, HZ0=8.4, HZ1=14;
+    var tc=artCanvas(512,1024), tx=tc.getContext('2d'), TS=48;
+    tx.fillStyle='#e9dcc2'; tx.fillRect(0,0,512,1024);
+    for(var ty=-TS; ty<1024+TS; ty+=TS) for(var tx0=-TS; tx0<512+TS; tx0+=TS){ var odd=((ty/TS+tx0/TS)%2+2)%2;
+      tx.save(); tx.translate(tx0+TS/2,ty+TS/2); tx.rotate(Math.PI/4); tx.fillStyle=odd?'#171310':'#e6d7bb'; tx.fillRect(-TS*0.354,-TS*0.354,TS*0.708,TS*0.708); tx.restore(); }
+    tx.fillStyle='#8a3a22'; tx.fillRect(0,0,40,1024); tx.fillRect(472,0,40,1024); tx.fillStyle='#171310'; tx.fillRect(40,0,8,1024); tx.fillRect(464,0,8,1024);
+    for(ty=0; ty<1024; ty+=20){ tx.fillStyle=(ty/20)%2?'#d9c6a0':'#171310'; tx.fillRect(8,ty,24,10); tx.fillRect(480,ty+10,24,10); }
+    tx.strokeStyle='rgba(60,40,24,0.35)'; tx.lineWidth=1; for(ty=0; ty<1024; ty+=TS/2){ tx.beginPath(); tx.moveTo(48,ty); tx.lineTo(464,ty); tx.stroke(); }
+    var tt=ctex(tc), mTile=new T.MeshPhongMaterial({map:tt, specular:new T.Color(0.12,0.1,0.08), shininess:40});
+    var fl3=new T.Mesh(new T.PlaneGeometry(2*HW,HZ1-HZ0),mTile); fl3.rotation.x=-Math.PI/2; fl3.position.set(0,DY0,(HZ0+HZ1)/2); fl3.receiveShadow=true; g.add(fl3);
+    var rc=artCanvas(128,512), rx3=rc.getContext('2d');
+    rx3.fillStyle='#5e1414'; rx3.fillRect(0,0,128,512); rx3.fillStyle='#1d2440'; rx3.fillRect(10,10,108,492); rx3.fillStyle='#7a1d18'; rx3.fillRect(18,18,92,476);
+    for(var ry=40; ry<480; ry+=56){ rx3.save(); rx3.translate(64,ry+14); rx3.rotate(Math.PI/4); rx3.fillStyle='#c8913e'; rx3.fillRect(-14,-14,28,28); rx3.fillStyle='#1d2440'; rx3.fillRect(-7,-7,14,14); rx3.restore(); }
+    rx3.fillStyle='#e7d3a8'; for(var fx=4; fx<128; fx+=6){ rx3.fillRect(fx,0,2,6); rx3.fillRect(fx,506,2,6); }
+    var mRug=new T.MeshLambertMaterial({map:ctex(rc)}), rug=new T.Mesh(new T.PlaneGeometry(0.95,4.4),mRug); rug.rotation.x=-Math.PI/2; rug.position.set(0,DY0+0.006,11.1); rug.receiveShadow=true; g.add(rug);
+    box(g,-HW-0.2,DY0,HZ0,-HW,HC,HZ1,0,false,'hallP'); box(g,HW,DY0,HZ0,HW+0.2,HC,HZ1,0,false,'hallP');
+    box(g,-HW,DY0,HZ1,HW,HC,HZ1+0.2,0,false,'hallP'); box(g,-HW-0.2,HC,HZ0,HW+0.2,HC+0.2,HZ1+0.2,0,false,'hallC');
+    var hd=[];
+    for(sd=-1; sd<=1; sd+=2){ var wx=sd*HW, wi=wx-sd*0.03;
+      bx(hd,Math.min(wx,wi),DY0,HZ0,Math.max(wx,wi),1.05,HZ1); bx(hd,Math.min(wx,wi-sd*0.025),1.05,HZ0,Math.max(wx,wi-sd*0.025),1.1,HZ1);
+      bx(hd,Math.min(wx,wi-sd*0.02),DY0,HZ0,Math.max(wx,wi-sd*0.02),DY0+0.16,HZ1);
+      bx(hd,Math.min(wx,wx-sd*0.08),HC-0.12,HZ0,Math.max(wx,wx-sd*0.08),HC,HZ1);
+      for(var pz=HZ0+0.3; pz<HZ1-0.5; pz+=0.9) bx(hd,Math.min(wi,wi-sd*0.015),0.62,pz,Math.max(wi,wi-sd*0.015),0.92,pz+0.7); }
+    bx(hd,-HW,DY0,HZ1-0.03,HW,1.05,HZ1); bx(hd,-HW,1.05,HZ1-0.055,HW,1.1,HZ1); bx(hd,-HW,HC-0.12,HZ1-0.08,HW,HC,HZ1);
+    add(merge(hd),mat(4,'hallD'),false);
+    /* the picture: a harbour at dusk in a gilt frame */
+    var pc=artCanvas(256,192), px2=pc.getContext('2d'), sk=px2.createLinearGradient(0,0,0,120); sk.addColorStop(0,'#2a3a5c'); sk.addColorStop(0.6,'#c97b45'); sk.addColorStop(1,'#f0c27a');
+    px2.fillStyle=sk; px2.fillRect(0,0,256,120); px2.fillStyle='#24304a'; px2.fillRect(0,120,256,72);
+    px2.fillStyle='#f3c983'; for(k=0;k<14;k++){ px2.globalAlpha=0.5; px2.fillRect(118+Math.sin(k)*14,124+k*4,22-k,2); } px2.globalAlpha=1;
+    px2.fillStyle='#1a1a24'; px2.beginPath(); px2.moveTo(0,120); px2.lineTo(40,96); px2.lineTo(70,108); px2.lineTo(96,92); px2.lineTo(130,120); px2.fill();
+    px2.fillRect(176,92,4,28); px2.beginPath(); px2.moveTo(181,96); px2.lineTo(200,116); px2.lineTo(181,116); px2.fill(); px2.fillRect(166,118,44,6);
+    var pic=new T.Mesh(new T.PlaneGeometry(0.72,0.54),new T.MeshLambertMaterial({map:ctex(pc)})); pic.position.set(0,2.15,HZ1-0.035); pic.rotation.y=Math.PI; g.add(pic);
+    var mGilt=new T.MeshPhongMaterial({color:new T.Color(0.5,0.32,0.09), specular:new T.Color(0.8,0.6,0.3), shininess:50}), pf=[];
+    bx(pf,-0.44,2.42,HZ1-0.07,0.44,2.5,HZ1-0.02); bx(pf,-0.44,1.8,HZ1-0.07,0.44,1.88,HZ1-0.02); bx(pf,-0.44,1.8,HZ1-0.07,-0.36,2.5,HZ1-0.02); bx(pf,0.36,1.8,HZ1-0.07,0.44,2.5,HZ1-0.02);
+    add(merge(pf),mGilt,true);
+    /* coat hooks on the right wall, a camel coat and a long scarf hanging from them, a hat */
+    var hk=[]; bx(hk,HW-0.05,1.9,11.2,HW,2.02,13.0);
+    var HOOKG=new T.CylinderGeometry(0.012,0.012,0.1,6);
+    for(k=0;k<4;k++){ var hz=11.45+k*0.45; put(hk,HOOKG,HW-0.09,1.96,hz,1,1,1,0,0,Math.PI/2-0.5); put(hk,new T.SphereGeometry(0.018,8,6),HW-0.135,1.99,hz,1,1,1); }
+    add(merge(hk),mBrass,false);
+    var coat=new T.Shape(); coat.moveTo(0,0); coat.lineTo(0.2,-0.05); coat.lineTo(0.28,-0.3); coat.lineTo(0.3,-1.05); coat.lineTo(-0.3,-1.05); coat.lineTo(-0.28,-0.3); coat.lineTo(-0.2,-0.05); coat.lineTo(0,0);
+    var cgm=new T.ExtrudeGeometry(coat,{depth:0.12,bevelEnabled:true,bevelThickness:0.04,bevelSize:0.04,bevelSegments:3});
+    var cm=new T.Mesh(cgm,new T.MeshLambertMaterial({color:new T.Color(0.34,0.2,0.1)})); cm.rotation.y=-Math.PI/2; cm.position.set(HW-0.05,1.97,11.9); cm.castShadow=true; cm.receiveShadow=true; g.add(cm);
+    var scf=new T.Mesh(new T.BoxGeometry(0.03,0.95,0.12),new T.MeshLambertMaterial({color:new T.Color(0.05,0.07,0.18)})); scf.position.set(HW-0.1,1.5,12.8); scf.rotation.x=0.05; g.add(scf);
+    var hat=new T.Mesh(new T.CylinderGeometry(0.1,0.11,0.12,16),new T.MeshLambertMaterial({color:new T.Color(0.04,0.04,0.045)})); hat.position.set(HW-0.16,2.12,12.35); g.add(hat);
+    var brim=new T.Mesh(new T.CylinderGeometry(0.17,0.17,0.012,20),hat.material); brim.position.set(HW-0.16,2.065,12.35); g.add(brim);
+    /* the hall lantern on its chain */
+    var hl=[], HLY=3.05, HLZ=11;
+    bx(hl,-0.008,HLY+0.36,HLZ-0.008,0.008,HC,HLZ+0.008);
+    put(hl,new T.CylinderGeometry(0.05,0.15,0.1,6),0,HLY+0.33,HLZ,1,1,1); put(hl,new T.CylinderGeometry(0.11,0.05,0.07,6),0,HLY-0.03,HLZ,1,1,1);
+    for(k=0;k<6;k++){ var ha=k/6*TAU; put(hl,BOXG,0.13*Math.cos(ha),HLY+0.14,HLZ+0.13*Math.sin(ha),0.012,0.34,0.012); }
+    add(merge(hl),mBrass,false);
+    add(new T.CylinderGeometry(0.135,0.105,0.32,6,1,true),mGlass,false).position.set(0,HLY+0.14,HLZ);
+    add(new T.SphereGeometry(0.04,10,8),mBulb,false).position.set(0,HLY+0.1,HLZ);
+
+    /* the door: oxblood, six fielded panels in deep mouldings, iron hinges, brass knocker, letter plate, knob, number */
+    var hinge=new T.Group(); hinge.position.set(-DX,0,8.06); g.add(hinge);
+    var LW2=2*DX, dl=[], fld=[], mould=[], irn=[], brs=[];
+    bx(dl,0,DY0,-0.02,LW2,DY1,0.035);
+    var cols2=[[0.18,0.92],[1.08,1.82]], rows2=[[0.62,1.12],[1.32,2.2],[2.4,3.25]];
+    bx(dl,0,DY0,-0.042,0.18,DY1,-0.02); bx(dl,1.82,DY0,-0.042,LW2,DY1,-0.02); bx(dl,0.92,DY0,-0.042,1.08,DY1,-0.02);
+    bx(dl,0,DY0,-0.042,LW2,0.62,-0.02); bx(dl,0,1.12,-0.042,LW2,1.32,-0.02); bx(dl,0,2.2,-0.042,LW2,2.4,-0.02); bx(dl,0,3.25,-0.042,LW2,DY1,-0.02);
+    function fieldGeo(w,h){ var s=new T.Shape(); s.moveTo(-w/2,-h/2); s.lineTo(w/2,-h/2); s.lineTo(w/2,h/2); s.lineTo(-w/2,h/2); s.lineTo(-w/2,-h/2);
+      return new T.ExtrudeGeometry(s,{depth:0.004,bevelEnabled:true,bevelThickness:0.014,bevelSize:0.06,bevelSegments:1}); }
+    for(i=0;i<2;i++) for(j=0;j<3;j++){ var u0=cols2[i][0], u1=cols2[i][1], v0=rows2[j][0], v1=rows2[j][1], mw=0.03;
+      put(fld,fieldGeo(u1-u0-0.26,v1-v0-0.26),(u0+u1)/2,(v0+v1)/2,-0.024,1,1,1);
+      bx(mould,u0,v0,-0.058,u1,v0+mw,-0.02); bx(mould,u0,v1-mw,-0.058,u1,v1,-0.02); bx(mould,u0,v0,-0.058,u0+mw,v1,-0.02); bx(mould,u1-mw,v0,-0.058,u1,v1,-0.02); }
+    add(merge(dl),mPaint,true,hinge); add(merge(fld),mPaint,false,hinge); add(merge(mould),mPaint,false,hinge);
+    var KN=new T.CylinderGeometry(0.026,0.026,0.2,10);
+    [0.72,1.9,3.05].forEach(function(hy){ put(irn,KN,-0.005,hy,-0.012,1,1,1); bx(irn,0.02,hy-0.035,-0.06,0.62,hy+0.035,-0.042); put(irn,BOXG,0.64,hy,-0.051,0.07,0.07,0.018,0,0,Math.PI/4);
+      for(var nb=0;nb<3;nb++) put(irn,new T.SphereGeometry(0.011,6,4),0.12+nb*0.2,hy,-0.062,1,1,0.6); });
+    add(merge(irn),mIron,true,hinge);
+    var TOR=new T.TorusGeometry(0.075,0.013,8,24);
+    put(brs,new T.CylinderGeometry(0.042,0.046,0.024,16),1.0,2.02,-0.054,1,1,1,Math.PI/2,0,0); put(brs,TOR,1.0,1.95,-0.072,1,1,1); put(brs,new T.SphereGeometry(0.022,10,6),1.0,1.876,-0.07,1,1,1);
+    put(brs,new T.CylinderGeometry(0.03,0.034,0.02,12),1.0,1.86,-0.052,1,1,1,Math.PI/2,0,0);
+    bx(brs,0.7,1.17,-0.054,1.3,1.28,-0.042); bx(brs,0.74,1.195,-0.062,1.26,1.255,-0.054);
+    put(brs,new T.SphereGeometry(0.04,14,10),1.88,1.22,-0.08,1,1,1); put(brs,new T.CylinderGeometry(0.02,0.026,0.04,10),1.88,1.22,-0.052,1,1,1,Math.PI/2,0,0);
+    put(brs,new T.CylinderGeometry(0.03,0.03,0.012,12),1.88,1.06,-0.048,1,1,1,Math.PI/2,0,0);
+    add(merge(brs),mBrass,true,hinge);
+    var slot=new T.Mesh(new T.BoxGeometry(0.4,0.022,0.004),new T.MeshBasicMaterial({color:0x020101})); slot.position.set(1.0,1.225,-0.065); hinge.add(slot);
+    var nc=artCanvas(256,128), nx=nc.getContext('2d'); nx.fillStyle='#fff'; nx.font='700 112px "Avenir Next","Helvetica Neue",Arial,sans-serif'; nx.textAlign='center'; nx.textBaseline='middle'; nx.fillText('12',128,70);
+    var nt=ctex(nc), num=new T.Mesh(new T.PlaneGeometry(0.3,0.15),new T.MeshPhongMaterial({map:nt, color:new T.Color(0.55,0.37,0.1), specular:new T.Color(0.9,0.7,0.35), shininess:60, alphaTest:0.5, side:T.DoubleSide}));
+    num.position.set(1.0,2.3,-0.046); num.rotation.y=Math.PI; num.scale.x=-1; hinge.add(num);
+
+    /* the post box: a half drum with a domed top on a wall plate, banded, a brass-lipped slot with two
+       letters in it, a raised crest picked out in brass, a keyhole, a corbel under it */
+    var pb=new T.Group(); pb.position.set(PB.cx,0,PB.z); g.add(pb);
+    var r=PB.r, h=PB.y1-PB.y0, en=[], pbB=[], pbI=[];
+    put(en,new T.CylinderGeometry(r,r,h,40,1,true,Math.PI/2,Math.PI),0,(PB.y0+PB.y1)/2,0,1,1,1);
+    put(en,new T.SphereGeometry(r,40,12,Math.PI,Math.PI,0,Math.PI/2),0,PB.y1,0,1,0.72,1);
+    put(en,new T.CylinderGeometry(r+0.016,r+0.016,0.05,40,1,false,Math.PI/2,Math.PI),0,PB.y1-0.02,0,1,1,1);
+    put(en,new T.CylinderGeometry(r+0.022,r+0.022,0.065,40,1,false,Math.PI/2,Math.PI),0,PB.y0+0.03,0,1,1,1);
+    put(en,new T.CylinderGeometry(r+0.022,0.07,0.17,40,1,false,Math.PI/2,Math.PI),0,PB.y0-0.085,0,1,1,1);
+    put(en,new T.CylinderGeometry(r+0.006,r+0.006,0.018,40,1,false,Math.PI/2,Math.PI),0,PB.y0+0.17,0,1,1,1);
+    for(sd=-1; sd<=1; sd+=2){ var ba=Math.PI+sd*0.52; put(en,new T.CylinderGeometry(0.011,0.011,h-0.3,8),r*Math.sin(ba),(PB.y0+PB.y1)/2-0.05,r*Math.cos(ba),1,1,1); }
+    put(en,new T.SphereGeometry(0.035,14,10),0,PB.y1+r*0.72-0.005,-0.02,1,1,1);
+    add(merge(en),mEnam,true,pb);
+    put(pbI,BOXG,0,(PB.y0+PB.y1)/2+0.02,-0.01,2*r+0.12,h+0.46,0.02);
+    add(merge(pbI),mSs,true,pb);
+    var sy2=PB.y1-0.15;
+    put(pbB,new T.CylinderGeometry(r+0.013,r+0.013,0.014,32,1,false,Math.PI-0.56,1.12),0,sy2+0.026,0,1,1,1);
+    put(pbB,new T.CylinderGeometry(r+0.007,r+0.007,0.01,32,1,false,Math.PI-0.56,1.12),0,sy2-0.024,0,1,1,1);
+    put(pbB,new T.CylinderGeometry(0.018,0.018,0.012,12),0,PB.y0+0.26,-r-0.004,1,1,1,Math.PI/2,0,0);
+    /* the crest: a shield with a chevron and a star over it, laurel either side, a ribbon below */
+    var shd=new T.Shape(); shd.moveTo(-0.055,0.06); shd.lineTo(0.055,0.06); shd.lineTo(0.055,-0.01); shd.quadraticCurveTo(0.05,-0.055,0,-0.075); shd.quadraticCurveTo(-0.05,-0.055,-0.055,-0.01); shd.lineTo(-0.055,0.06);
+    var shg=new T.ExtrudeGeometry(shd,{depth:0.006,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.006,bevelSegments:2});
+    var cy3=PB.y1-0.31; put(pbB,shg,0,cy3,-r-0.004,1,1,1);
+    put(pbB,BOXG,-0.022,cy3-0.002,-r-0.02,0.07,0.014,0.01,0,0,0.75); put(pbB,BOXG,0.022,cy3-0.002,-r-0.02,0.07,0.014,0.01,0,0,-0.75);
+    var star=new T.Shape(); for(k=0;k<10;k++){ var sa2=Math.PI/2+k*Math.PI/5, srr=k%2?0.009:0.022; if(k) star.lineTo(srr*Math.cos(sa2),srr*Math.sin(sa2)); else star.moveTo(srr*Math.cos(sa2),srr*Math.sin(sa2)); }
+    put(pbB,new T.ExtrudeGeometry(star,{depth:0.006,bevelEnabled:false}),0,cy3+0.1,-r-0.008,1,1,1);
+    for(sd=-1; sd<=1; sd+=2) for(k=0;k<4;k++){ put(pbB,new T.SphereGeometry(0.014,8,5),sd*(0.078+0.008*k),cy3+0.04-k*0.033,-r+0.004,0.6,1.3,0.5,0,0,sd*0.5); }
+    put(pbB,BOXG,0,cy3-0.098,-r+0.002,0.15,0.024,0.01);
+    add(merge(pbB),mBrass,true,pb);
+    var sl2=new T.Mesh(new T.CylinderGeometry(r+0.003,r+0.003,0.03,32,1,true,Math.PI-0.5,1.0),new T.MeshBasicMaterial({color:0x030101, side:T.DoubleSide})); sl2.position.y=sy2; pb.add(sl2);
+    var mLet=new T.MeshLambertMaterial({color:new T.Color(0.86,0.8,0.66)}), mLet2=new T.MeshLambertMaterial({color:new T.Color(0.62,0.7,0.82)});
+    var l1=new T.Mesh(new T.BoxGeometry(0.17,0.004,0.12),mLet); l1.position.set(-0.025,sy2+0.002,-r-0.03); l1.rotation.set(-0.42,0.08,0.05); l1.castShadow=true; pb.add(l1);
+    var l2=new T.Mesh(new T.BoxGeometry(0.15,0.004,0.1),mLet2); l2.position.set(0.04,sy2-0.004,-r-0.022); l2.rotation.set(-0.55,-0.12,-0.06); l2.castShadow=true; pb.add(l2);
+    var stp=new T.Mesh(new T.BoxGeometry(0.026,0.005,0.03),new T.MeshLambertMaterial({color:new T.Color(0.5,0.04,0.04)})); stp.position.set(0.09,sy2-0.012,-r-0.05); stp.rotation.copy(l2.rotation); pb.add(stp);
+
+    /* the lantern: four glass panes in an iron frame, a hipped roof with a finial, a drop below,
+       a candle bulb inside, standing on a scrolled bracket */
+    var ln=[], lx2=LN4.x, ly=LN4.y, lz=LN4.z, w0=0.085, w1=0.12, lh=0.34;
+    var gp=new T.Mesh(new T.CylinderGeometry(w1*Math.SQRT2,w0*Math.SQRT2,lh,4,1,true,Math.PI/4),mGlass); gp.position.set(lx2,ly+lh/2,lz); g.add(gp);
+    for(k=0;k<4;k++){ var ca2=Math.PI/4+k*Math.PI/2; rod(ln,lx2+w0*Math.SQRT2*Math.sin(ca2),ly,lz+w0*Math.SQRT2*Math.cos(ca2),lx2+w1*Math.SQRT2*Math.sin(ca2),ly+lh,lz+w1*Math.SQRT2*Math.cos(ca2),0.016); }
+    put(ln,new T.CylinderGeometry(0.0,0.2,0.14,4,1,false,Math.PI/4),lx2,ly+lh+0.09,lz,1,1,1);
+    bx(ln,lx2-w1-0.03,ly+lh,lz-w1-0.03,lx2+w1+0.03,ly+lh+0.02,lz+w1+0.03);
+    put(ln,new T.CylinderGeometry(0.03,0.035,0.05,10),lx2,ly+lh+0.17,lz,1,1,1); put(ln,new T.SphereGeometry(0.024,10,8),lx2,ly+lh+0.215,lz,1,1,1);
+    bx(ln,lx2-w0-0.015,ly-0.02,lz-w0-0.015,lx2+w0+0.015,ly,lz+w0+0.015);
+    put(ln,new T.CylinderGeometry(w0*Math.SQRT2,0.02,0.08,4,1,false,Math.PI/4),lx2,ly-0.06,lz,1,1,1); put(ln,new T.SphereGeometry(0.018,8,6),lx2,ly-0.11,lz,1,1,1);
+    rod(ln,lx2,ly-0.015,lz,lx2,ly-0.015,8.0,0.03,0.022); bx(ln,lx2-0.06,ly-0.2,7.98,lx2+0.06,ly+0.12,8.0);
+    var scr=new T.TorusGeometry(0.13,0.011,6,18,Math.PI*0.9); put(ln,scr,lx2,ly-0.15,7.86,1,1,1,0,Math.PI/2,Math.PI*0.55);
+    put(ln,new T.TorusGeometry(0.045,0.01,6,14,Math.PI*1.6),lx2,ly-0.2,7.72,1,1,1,0,Math.PI/2,0.4);
+    add(merge(ln),mIron,true);
+    add(new T.CylinderGeometry(0.014,0.014,0.07,8),new T.MeshLambertMaterial({color:new T.Color(0.9,0.86,0.78)}),false).position.set(lx2,ly+0.05,lz);
+    add(new T.SphereGeometry(0.028,10,8),mBulb,false).position.set(lx2,ly+0.12,lz);
+    return {leaf:hinge};
+  }
   var G=[], i, k;
   /* the drawing's world has +x to the right while looking down +z: mirror it once here, so the camera stays a true rotation */
   var WR=new T.Group(); WR.scale.x=-1; scene.add(WR);
@@ -3418,17 +3803,7 @@ function initGL(T){
 
   /* the front door */
   g=G[4];
-  box(g,-40,-0.3,-14,40,0,7.2,3,false);
-  box(g,-1.7,0,7.2,1.7,0.18,8,3); box(g,-1.55,0.18,7.6,1.55,0.36,8,3);
-  box(g,-16,0,8,-1.1,12,8.4,1); box(g,1.1,0,8,16,12,8.4,1); box(g,-1.1,3.75,8,1.1,12,8.4,1); box(g,-1.1,0,8,1.1,0.36,8.4,3);
-  box(g,-16,0,7.9,-1.35,0.8,8,3,false); box(g,1.35,0,7.9,16,0.8,8,3,false);
-  box(g,-16,4.0,7.85,16,4.15,8,0);
-  var hinge=new T.Group(); hinge.position.set(-1.1,0,8.05); g.add(hinge);
-  var leaf=new T.Mesh(BOXG,mat(4)); leaf.scale.set(2.2,3.09,0.06); leaf.position.set(1.1,1.905,0); leaf.castShadow=true; leaf.receiveShadow=true; hinge.add(leaf);
-  box(g,-1.6,-0.3,8.4,1.6,0.36,14,4,false); box(g,-1.8,0,8.4,-1.6,3.9,14,0,false); box(g,1.6,0,8.4,1.8,3.9,14,0,false); box(g,-1.8,0,14,1.8,3.9,14.2,0,false); box(g,-1.8,3.9,8.4,1.8,4.1,14,0,false);
-  for(i=0;i<RAIL4.length;i++){ var rr=RAIL4[i]; if(rr[2]) box(g,rr[0]-0.04,0,rr[1]-0.04,rr[0]+0.04,rr[1]>7.5?1.32:1.1,rr[1]+0.04,5); else box(g,rr[0]-0.015,0.12,rr[1]-0.015,rr[0]+0.015,1.1+(rr[1]-7.1)*0.25,rr[1]+0.015,5); }
-  box(g,1.84,2.74,7.62,2.06,3.08,7.84,5);
-  box(g,PB.x0,PB.y0,PB.z,PB.x1,PB.y1,8,5,true,'v');
+  var D4=doorDetail(g);
 
   /* the garden behind Laura's window: an Italian garden by day */
   g=G[5];
@@ -3618,7 +3993,7 @@ function initGL(T){
   /* the door: dust in the door's light, in the hall, and under the lantern */
   cloud(G[4],440,function(q,o){ var dz=Math.pow(PR(),1.4)*4.4, w=1.1+dz*0.45; o.x=(PR()-0.5)*2*w; o.z=8-dz; o.y=0.37+PR()*3.3*(1-dz/9); col(o,WRMC,1.4*Math.exp(-dz/2.1)*(0.3+0.7*PR())); o.s=0.012+0.014*PR(); o.d=0.03+0.09*PR(); o.v=0.15+0.4*PR(); });
   cloud(G[4],120,function(q,o){ o.x=(PR()-0.5)*3; o.z=8.5+PR()*5; o.y=0.4+PR()*3.3; col(o,WRMC,0.4+0.8*PR()); o.s=0.012+0.012*PR(); o.d=0.04+0.08*PR(); });
-  cloud(G[4],90,function(q,o){ cone(o,1.95,2.8,7.5,2.0,0.04,0.9,AMBC,0.9,0.012); });
+  cloud(G[4],90,function(q,o){ cone(o,LN4.x,LN4.y-0.12,LN4.z,2.2,0.04,0.9,AMBC,0.9,0.012); });
   /* the garden: a few motes of pollen drifting in the sun, catching the light in the shade */
   cloud(G[5],120,function(q,o){ o.x=-4.5+PR()*8; o.z=1.8+PR()*6.5; o.y=0.3+PR()*2.6; col(o,[1.0,0.92,0.7],0.25+0.55*PR()); o.s=0.008+0.01*PR(); o.d=0.18+0.3*PR(); o.v=0.15+0.35*PR(); });
 
@@ -3670,9 +4045,11 @@ function initGL(T){
     else if(s===5){ SKYD.value=1; hemi.intensity=GSUN.hemi; hemi.color.setHex(0xb4d0ee); hemi.groundColor.setHex(0x56603a); dir.color.setHex(0xffe6c2);
       sp(0,30,0, 0,0,8, 0,10,0.5,0.5,CWARM); dl(GSUN.x,GSUN.y,GSUN.z, 0,0,6, GSUN.i,17);
       pt(0,0,0,-50,0,1); pt(1,0,0,-50,0,1); pt(2,0,0,-50,0,1); pt(3,0,0,-50,0,1); }
-    else { var op=doorOpen(t); hemi.intensity=0.13; sp(0,2.9,10.8, 0,0,4.2, 4+34*op,24,0.62,0.5,CDOOR); dl(30,60,-20, 0,0,8, 0.05,18);
-      leaf.parent.rotation.y=-op*1.3;
-      pt(0,1.95,2.9,7.0,2.6,5,CAMB); pt(1,5,2.0,6.6,3.5,6,CWARM); pt(2,0,5.9,6.8,2.4,5,CWARM); pt(3,5,9.4,6.8,2.4,5,CWARM); }
+    else { var op=doorOpen(t); hemi.intensity=0.12; sp(0,3.25,11.6, 0,0,4.0, 4+40*op,24,0.68,0.5,CDOOR); dl(30,60,-20, 0,0,8, 0.05,18);
+      D4.leaf.rotation.y=-op*1.3;
+      /* the lantern over the plate; the lit window; the hall's own lamp; a street lamp behind you on the post box; the room over the door */
+      pt(0,LN4.x,LN4.y+0.14,LN4.z-0.12,3.0,5.5,CAMB); pt(1,5,2.0,6.6,3.5,6,CWARM); pt(2,0,3.1,11.0,2.0+3.5*op,7,CWARM);
+      pt(3,PB.cx-1.1,2.9,6.5,6.5,5.2,CWARM); pt(4,0,5.9,6.8,2.0,5,CWARM); }
     U.uFog.value.set(FOGS[s][0],FOGS[s][1]); if(s===5) U.uHaze.value.set(0.42,0.5,0.6); else U.uHaze.value.set(0.004,0.006,0.012);
     SCP.value.fromArray(ALB[s]); SKYG.value.fromArray(GLOW[s]);
   }
