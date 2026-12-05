@@ -13,7 +13,9 @@ no other agents' data. Degrades gracefully: every field optional.
 import os, json
 from datetime import datetime, timezone
 
-SITE_DIR = os.path.expanduser("~/andremacedo.com")
+# Its own engine folder: the site moved out of ~/andremacedo.com, and the old
+# path silently gave the chat an empty mood (found 2026-12-04).
+SITE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(SITE_DIR, "state", "agent-state.json")
 PORTFOLIO = os.path.join(SITE_DIR, "state", "portfolio.json")
 

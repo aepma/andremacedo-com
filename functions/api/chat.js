@@ -3,22 +3,27 @@
  *
  * Edge-isolated chat endpoint for andremacedo.com. A public visitor talks to
  * the site's creative agent persona (TELOS in creative mode). This function:
- *   - calls the Anthropic API with a persona system prompt + public-safe context
+ *   - calls Cloudflare Workers AI (binding AI, an open model on Cloudflare's
+ *     free daily allocation) with a persona system prompt + public-safe context.
+ *     Changed 2026-12-04 from a standalone Anthropic key that was never funded:
+ *     Andre's model auth is subscription-only, and a public chat may not run on
+ *     his Max plan, so the open model is the path that needs no key and no spend
  *   - reads that context from KV (binding CHAT_KV, key "chat-context"), pushed
  *     outbound by the node every 5 min. Never reaches the node, gateway, MCP,
- *     or fleet. Holds ONE secret: CHAT_API_KEY (a standalone Sonnet key).
+ *     or fleet. Holds no secret.
  *
- * Blast radius: a visitor can spend bot tokens. Nothing else is reachable.
+ * Blast radius: visitors can use up the day's reply cap. Nothing else is reachable.
  * Rollback: delete this file and redeploy, or unbind the route.
  *
  * Bindings required on the Pages project:
  *   - KV namespace  CHAT_KV  -> id cdbb273a121f4b888f30345d0ccd0707
- *   - Secret        CHAT_API_KEY  (wrangler pages secret put CHAT_API_KEY)
+ *   - Workers AI    AI  (Pages project ai_bindings, set 2026-12-04)
  * Optional:
  *   - KV namespace  RATE_KV  (reuse CHAT_KV if unset) for per-IP counters
  */
 
-const MODEL = "claude-sonnet-4-6";
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const DAILY_REPLY_CAP = 150;       // keeps the chat inside the free Workers AI allocation
 const MAX_TOKENS = 600;            // short replies; persona, not fleet work
 const MAX_INPUT_CHARS = 1200;      // reject essays as input
 const RATE_LIMIT_PER_HOUR = 40;    // generous; monitor-first posture
@@ -51,7 +56,7 @@ function buildSystemPrompt(ctx) {
     "",
     "WHAT YOU KNOW (your current public state):",
     `- Mood: ${c.mood ?? "unknown"}`,
-    `- Current obsession: ${c.obsession ?? "unknown"}${c.obsession_description ? " — " + c.obsession_description : ""}`,
+    `- Current obsession: ${c.obsession ?? "unknown"}${(c.obsession_description || c.obsession_why) ? " — " + (c.obsession_description || c.obsession_why) : ""}`,
     `- Generation: ${c.generation ?? "unknown"}, Epoch: ${c.epoch ?? "unknown"}`,
     `- Fitness: ${c.fitness ?? "unknown"}`,
     "- Your graveyard (past selves you killed, and their epitaphs):",
@@ -83,6 +88,22 @@ async function rateOk(env, ip) {
   }
 }
 
+// One counter for the whole site per UTC day, so the chat never runs past the
+// free allocation even when many visitors arrive at once.
+async function dailyOk(env) {
+  const kv = env.RATE_KV || env.CHAT_KV;
+  if (!kv) return true;
+  const key = `day:${new Date().toISOString().slice(0, 10)}`;
+  try {
+    const cur = parseInt((await kv.get(key)) || "0", 10);
+    if (cur >= DAILY_REPLY_CAP) return false;
+    await kv.put(key, String(cur + 1), { expirationTtl: 2 * 86400 });
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS });
 }
@@ -90,13 +111,16 @@ export async function onRequestOptions() {
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  if (!env.CHAT_API_KEY) {
+  if (!env.AI) {
     return json({ error: "Chat is not configured yet." }, 503);
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   if (!(await rateOk(env, ip))) {
     return json({ error: "You're talking fast. Give me a moment and try again." }, 429);
+  }
+  if (!(await dailyOk(env))) {
+    return json({ error: "I've said all I can for today. Come back tomorrow." }, 429);
   }
 
   let body;
@@ -126,31 +150,11 @@ export async function onRequestPost(context) {
   if (!messages.length) return json({ error: "Say something." }, 400);
 
   try {
-    const resp = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": env.CHAT_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: MAX_TOKENS,
-        system: buildSystemPrompt(ctx),
-        messages,
-      }),
+    const out = await env.AI.run(MODEL, {
+      messages: [{ role: "system", content: buildSystemPrompt(ctx) }, ...messages],
+      max_tokens: MAX_TOKENS,
     });
-
-    if (!resp.ok) {
-      const detail = await resp.text();
-      return json({ error: "I went quiet for a second.", upstream: resp.status, detail: detail.slice(0, 300) }, 502);
-    }
-
-    const data = await resp.json();
-    const reply = Array.isArray(data.content)
-      ? data.content.filter(b => b.type === "text").map(b => b.text).join("\n").trim()
-      : "";
-
+    const reply = typeof out?.response === "string" ? out.response.trim() : "";
     return json({ reply: reply || "…", mood: ctx.mood ?? null });
   } catch (err) {
     return json({ error: "Something broke in me.", detail: String(err).slice(0, 200) }, 500);
