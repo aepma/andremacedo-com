@@ -324,7 +324,7 @@
   </section>
   <section class="scene-copy" data-copy="5">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0"><svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="5"/></svg>For</span> <span class="w k" style="--i:1">Laura.</span></p>
-    <p class="cap">A sunny garden in the city, with lemon trees, roses and bougainvillea.</p>
+    <p class="cap">A sunny garden with lemon trees, roses, bougainvillea and a fountain.</p>
     <button type="button" class="go back" id="lauraBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>Back to the street</button>
   </section>
 </main>
@@ -1704,7 +1704,10 @@ SC[4]={
    on the left and violet on the right, which pours over the wall, the beams and the side walls;
    roses climb the wall in every bay and fill the beds. Cypresses and a house with green
    shutters stand beyond the wall under a soft blue sky. The sun is warm and low on the left:
-   the left wall shades its lawn, and a tree behind you, out of sight, shades the near walk. */
+   the left wall shades its lawn, and a tree behind you, out of sight, shades the near walk.
+   In the middle of the walk, framed by the four lemon trees, a round pool with a low stone kerb:
+   four small jets arch in from its rim and meet over the middle, the water rings out from where
+   they land, it holds the warm wall and the sky, and a few fallen petals float on it. */
 var GARDEN=5;
 var GWZ=10, GWH=2.8;
 var GB={x0:-0.9, x1:0.9, zf:9.0, zb:9.46, ys:0.45};
@@ -1719,7 +1722,11 @@ var CYPP=[[0,0],[0.35,0.04],[0.6,0.2],[0.66,0.36],[0.58,0.56],[0.4,0.76],[0.18,0
 var GHOUSE=[{x0:1.2,x1:12.5,z:21,h:8.4,c:[0.92,0.76,0.52]},{x0:-15,x1:-6.5,z:24,h:6.6,c:[0.9,0.66,0.56]}];
 /* albedo, linear, shared by the lit city and the painted fallback */
 var GC={pot:[0.6,0.31,0.19], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
-  leaf:[0.12,0.3,0.08], leafIn:[0.04,0.1,0.026], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04]};
+  leaf:[0.12,0.3,0.08], leafIn:[0.04,0.1,0.026], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04], stone:[0.7,0.6,0.46]};
+/* the pool: centre, kerb radius and width, kerb height, water level, and how high the jets arch */
+var FT={x:0, z:7.3, r:0.98, k:0.11, h:0.23, wy:0.18, apex:0.6};
+function poolJet(i,u){ var an=Math.PI/4+i*Math.PI/2, rs=FT.r-0.07, r=rs+(0.12-rs)*u, y0=FT.h+0.05, y1=FT.wy;
+  return [FT.x+Math.cos(an)*r, y0+(y1-y0)*u+4*(FT.apex-y0+0.06)*u*(1-u), FT.z+Math.sin(an)*r]; }
 function sRGB(c,k){ k=k||1; return 'rgb('+c.map(function(v){ return Math.round(255*Math.pow(clamp(v*k),1/2.2)); }).join(',')+')'; }
 /* leaf clumps (x,y,z, sx,sy,sz, r,g,b, kind: 0 or 1 a round clump, 2 a rose or bougainvillea leaf),
    blooms (x,y,z, size, r,g,b, kind: 1 an open rose, 0.7 a bougainvillea bract, above 1 a lemon and its length),
@@ -1955,6 +1962,19 @@ function lemonTree(px,pz){
     ctx.beginPath(); ctx.arc(c[0],c[1],R*0.98,-0.55,1.9); ctx.stroke(); ctx.globalAlpha=1; }
   gardenDots(function(x,y,z){ return Math.hypot(x-px,(y-POT.cy)*1.1,z-pz)<POT.cr*1.3; });
 }
+/* the pool: its kerb and water cut the drawing so the lit pool shows; the painted fallback also gets its jets */
+function ring3(r,y,n,a0,a1){ var q=[]; for(var i=0;i<=n;i++){ var a=a0+(a1-a0)*i/n; q.push(FT.x+r*Math.cos(a),y,FT.z+r*Math.sin(a)); } return q; }
+function gardenPool(){
+  P(ring3(FT.r,0,28,Math.PI,TAU).concat(ring3(FT.r,FT.h,28,TAU,Math.PI)),'~'+sRGB(GC.stone,0.85),1);
+  P(ring3(FT.r,FT.h,40,0,TAU).slice(0,-3),'~'+sRGB(GC.stone,1.1),1);
+  P(ring3(FT.r-FT.k,FT.h-0.01,40,0,TAU).slice(0,-3),'~rgb(118,150,158)',null);
+  var a=1-GLMIX; if(a<0.01) return;
+  ctx.globalAlpha=a*0.9; ctx.strokeStyle='rgb(244,250,255)'; ctx.lineCap='round';
+  for(var i=0;i<4;i++){ ctx.beginPath(); var first=true, lw=1;
+    for(var q=0;q<=16;q++){ var J=poolJet(i,q/16), c=proj(J[0],J[1],J[2]); if(!c) continue; lw=Math.max(1,F*0.022/c[2]); if(first){ ctx.moveTo(c[0],c[1]); first=false; } else ctx.lineTo(c[0],c[1]); }
+    ctx.lineWidth=lw; ctx.stroke(); }
+  ctx.globalAlpha=1;
+}
 SC[GARDEN]={
   name:'Garden',
   idle:function(t){ var u=RM?0.5:eout(t/14); return pose(-0.15+0.1*Math.sin(t*0.23), 1.6, -0.6+0.7*u, {pitch:0.05,cx:0.6,cy:0.52,mx:0.5,my:0.57}); },
@@ -1986,7 +2006,8 @@ SC[GARDEN]={
     gardenDots(function(x,y,z){ return Math.abs(x)<1.75 && z>8.6 && z<9.5; });
     for(i=4;i<GBOX.length;i++) hedge(GBOX[i]);
     gardenDots(function(x,y,z){ return z>6.7 && z<7.95 && Math.abs(x)>2.7 && Math.abs(x)<=7 && y<1.2; });
-    for(i=0;i<GPOTS.length;i++) lemonTree(GPOTS[i][0],GPOTS[i][1]);
+    /* the far pair of lemon trees, the pool between the pairs, then the near pair */
+    for(i=0;i<GPOTS.length;i++){ if(i===2) gardenPool(); lemonTree(GPOTS[i][0],GPOTS[i][1]); }
     /* the painted fallback carries the near shade itself */
     if(GLMIX<1){ var sg=ctx.createLinearGradient(0,H*0.55,0,H); sg.addColorStop(0,'rgba(18,40,16,0)'); sg.addColorStop(1,'rgba(18,40,16,0.5)'); ctx.globalAlpha=1-GLMIX; ctx.fillStyle=sg; ctx.fillRect(0,H*0.55,W,H*0.45); ctx.globalAlpha=1; }
   }
@@ -4078,6 +4099,71 @@ function initGL(T){
   cloud(G[4],90,function(q,o){ cone(o,LN4.x,LN4.y-0.12,LN4.z,2.2,0.04,0.9,AMBC,0.9,0.012); });
   /* the garden: a few motes of pollen drifting in the sun, catching the light in the shade */
   cloud(G[5],120,function(q,o){ o.x=-4.5+PR()*8; o.z=1.8+PR()*6.5; o.y=0.3+PR()*2.6; col(o,[1.0,0.92,0.7],0.25+0.55*PR()); o.s=0.008+0.01*PR(); o.d=0.18+0.3*PR(); o.v=0.15+0.35*PR(); });
+  /* the pool on the walk, between the lemon trees: a stone kerb turned on a lathe; water that rings out
+     from where the four jets land and holds the warm wall, its roses and the sky; the jets themselves,
+     running water in thin glassy arcs; a little froth where they meet; petals afloat; sun glints */
+  (function(){
+    var g5=G[5], V2=T.Vector2, FTT=PMAT.uniforms.uT, SPD={value:RM?0.12:1}, q, j;
+    function lathe(pp,seg,m,cast){ var v=[]; for(q=0;q<pp.length;q+=2) v.push(new V2(pp[q],pp[q+1]));
+      var me=new T.Mesh(new T.LatheGeometry(v,seg),m); me.position.set(FT.x,0,FT.z); me.castShadow=!!cast; me.receiveShadow=true; g5.add(me); return me; }
+    var R0=FT.r, RI=FT.r-FT.k, HH=FT.h;
+    /* the kerb: a low plinth, a straight wall, a rounded lip, the inner wall and the pool's floor */
+    lathe([0.001,0, R0+0.05,0, R0+0.05,0.045, R0,0.05, R0,HH-0.06, R0+0.026,HH-0.034, R0+0.03,HH-0.008, R0+0.006,HH+0.012, R0-0.05,HH+0.016,
+      RI+0.012,HH+0.006, RI,HH-0.02, RI,0.1, 0.001,0.1],72,mat(0,'stone'),true);
+    /* a small round stone knob on the lip for each jet */
+    for(j=0;j<4;j++){ var an=Math.PI/4+j*Math.PI/2, kb=new T.Mesh(SPHG,mat(0,'stone')); kb.position.set(FT.x+Math.cos(an)*(R0-0.07),HH+0.02,FT.z+Math.sin(an)*(R0-0.07)); kb.scale.set(0.05,0.04,0.05); kb.castShadow=true; kb.receiveShadow=true; g5.add(kb); }
+    /* the water */
+    var wg=new T.CircleGeometry(RI+0.004,72); wg.rotateX(-Math.PI/2);
+    var WMAT=new T.ShaderMaterial({uniforms:{uT:FTT, uS:SPD, uC:{value:new V2(-FT.x,FT.z)}, uR:{value:RI}}, side:T.DoubleSide,
+      vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+      fragmentShader:GLSL_FUN+'\n'+[
+      'uniform float uT; uniform float uS; uniform vec2 uC; uniform float uR; varying vec3 vW;',
+      'float wv(vec2 p, float t){ float r=length(p), a=sin(r*44.0-t*3.2)*exp(-r*3.2)*0.6;',
+      '  a+=sin(dot(p,vec2(17.0,23.0))+t*1.6)*0.1+sin(dot(p,vec2(-29.0,13.0))-t*1.2)*0.08;',
+      '  for(int i=0;i<4;i++){ float an=0.7854+1.5708*float(i); vec2 d=p-vec2(cos(an),sin(an))*0.12; float rd=length(d); a+=sin(rd*80.0-t*5.5)*exp(-rd*9.0)*0.3; }',
+      '  return a; }',
+      'void main(){ vec2 p=vW.xz-uC; float t=uT*uS, e=0.003, r=length(p)/uR;',
+      '  float h0=wv(p,t), hx=wv(p+vec2(e,0.0),t), hz=wv(p+vec2(0.0,e),t);',
+      '  vec3 n=normalize(vec3(-(hx-h0)/e*0.012, 1.0, -(hz-h0)/e*0.012));',
+      '  vec3 v=normalize(cameraPosition-vW), rf=reflect(-v,n);',
+      '  float fr=0.05+0.95*pow(1.0-max(dot(n,v),0.0),5.0), el=rf.y;',
+      /* what the water holds: the sunny ochre wall low down, its roses in soft patches, then the sky */
+      '  vec2 rq=vec2(atan(rf.x,rf.z)*5.0+p.x*1.5, el*11.0);',
+      '  vec3 wall=vec3(0.72,0.44,0.2)*(0.75+0.4*fbm(rq*1.3));',
+      '  float ro=smoothstep(0.52,0.72,fbm(rq*2.2+vec2(3.0,1.0)));',
+      '  wall=mix(wall, mix(vec3(0.6,0.1,0.16),vec3(0.66,0.32,0.4),fbm(rq*3.0)), ro*0.6);',
+      '  vec3 sky=mix(vec3(0.5,0.62,0.74), vec3(0.3,0.46,0.7), smoothstep(0.35,0.8,el));',
+      '  vec3 rc=mix(wall, sky, smoothstep(0.2,0.34,el+0.06*fbm(p*6.0)));',
+      '  vec3 deep=mix(vec3(0.012,0.05,0.055), vec3(0.03,0.08,0.075), r*r);',
+      '  vec3 c=mix(deep, rc*0.62, clamp(fr*1.1,0.0,0.55))+sky*0.035;',
+      '  c+=vec3(0.42,0.5,0.55)*smoothstep(0.42,0.75,h0)*(1.0-0.7*r);',
+      /* a pale line where the water meets the stone, and white froth where the jets come down */
+      '  c+=vec3(0.45,0.5,0.5)*smoothstep(0.94,1.0,r)*0.5;',
+      '  float fo=smoothstep(0.2,0.02,r)*(0.55+0.45*vn(p*40.0+vec2(t*2.3,-t*1.7)));',
+      '  c=mix(c, vec3(1.05,1.08,1.1), fo*0.75);',
+      '  gl_FragColor=vec4(c,1.0); }'].join('\n')});
+    var wm=new T.Mesh(wg,WMAT); wm.position.set(FT.x,FT.wy,FT.z); g5.add(wm);
+    /* running water: streaks that travel along each jet and down the froth, brighter at the edges */
+    function wet(ax,a0){ return new T.ShaderMaterial({uniforms:{uT:FTT, uS:SPD}, transparent:true, depthWrite:false, side:T.DoubleSide,
+      vertexShader:'varying vec2 vU; varying float vE; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vec3 nv=normalize(normalMatrix*normal); vE=1.0-abs(dot(nv,normalize(-mv.xyz))); gl_Position=projectionMatrix*mv; }',
+      fragmentShader:'uniform float uT; uniform float uS; varying vec2 vU; varying float vE;\nvoid main(){ float al='+(ax?'vU.y':'vU.x')+', ar='+(ax?'vU.x':'vU.y')+';'+
+        ' float s=al*28.0-uT*uS*7.0, st=0.5+0.5*sin(s+1.6*sin(ar*12.566+s*0.4));'+
+        ' vec3 c=vec3(0.84,0.92,0.98)*(1.0+0.45*st+0.35*vE); gl_FragColor=vec4(c,clamp('+a0.toFixed(2)+'+0.3*st+0.35*vE,0.0,0.96)); }'}); }
+    var JM=wet(0,0.5);
+    for(j=0;j<4;j++){ var jp=[]; for(q=0;q<=20;q++){ var J=poolJet(j,q/20); jp.push(new T.Vector3(J[0],J[1],J[2])); }
+      var jm=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(jp),40,0.012,6,false),JM); jm.renderOrder=2; g5.add(jm); }
+    var fm=lathe([0.2,FT.wy+0.002, 0.15,FT.wy+0.02, 0.09,FT.wy+0.05, 0.04,FT.wy+0.07, 0.001,FT.wy+0.078],32,wet(1,0.35),false); fm.renderOrder=2;
+    /* a few fallen petals afloat: crimson and pink roses, one bract of magenta bougainvillea */
+    var PC=[[0.36,0.008,0.04],[0.9,0.34,0.45],[0.82,0.8,0.78],[0.72,0.02,0.32],[0.88,0.26,0.42]], pr=rng(1206), pd=new T.Object3D(), pc=new T.Color();
+    var pim=new T.InstancedMesh(petalGeo(),mat(0,'w',{tr:0.06}),15);
+    for(j=0;j<15;j++){ var pa=pr()*TAU, prr=0.3+pr()*(RI-0.4); pd.position.set(FT.x+Math.cos(pa)*prr,FT.wy+0.004,FT.z+Math.sin(pa)*prr); pd.rotation.set(0,pr()*TAU,0); pd.scale.setScalar(0.03+pr()*0.012); pd.updateMatrix(); pim.setMatrixAt(j,pd.matrix);
+      var c5=PC[Math.floor(pr()*PC.length)]; pc.setRGB(c5[0],c5[1],c5[2]); pim.setColorAt(j,pc); }
+    pim.castShadow=false; pim.receiveShadow=true; pim.frustumCulled=false; g5.add(pim);
+    /* the sun catching the water: glints on the surface, spray along the jets and over the froth */
+    cloud(g5,MOB?50:80,function(qq,o){ var a=PR()*TAU, rr=Math.sqrt(PR())*(RI-0.06); o.x=FT.x+Math.cos(a)*rr; o.z=FT.z+Math.sin(a)*rr; o.y=FT.wy+0.01; col(o,[1,0.98,0.92],0.2+0.8*Math.pow(PR(),2)); o.s=0.006+0.007*PR(); o.d=0.004; o.v=1.2+2.6*PR(); });
+    cloud(g5,MOB?50:90,function(qq,o){ var J=poolJet(Math.floor(PR()*4),0.15+PR()*0.85); o.x=J[0]+(PR()-0.5)*0.03; o.y=J[1]+(PR()-0.5)*0.03; o.z=J[2]+(PR()-0.5)*0.03; col(o,[1,1,1],0.45+0.7*PR()); o.s=0.005+0.006*PR(); o.d=0.015+0.02*PR(); o.v=0.8+2.0*PR(); });
+    cloud(g5,40,function(qq,o){ var a=PR()*TAU, rr=PR()*0.2; o.x=FT.x+Math.cos(a)*rr; o.z=FT.z+Math.sin(a)*rr; o.y=FT.wy+0.02+PR()*0.12; col(o,[1,1,1],0.5+0.7*PR()); o.s=0.005+0.006*PR(); o.d=0.02+0.03*PR(); o.v=1.0+2.5*PR(); });
+  })();
 
   /* the night sky: black overhead, a low warm glow from the city on the horizon */
   var SKYG={value:new T.Vector3(0.05,0.03,0.015)}, SKYD={value:0};

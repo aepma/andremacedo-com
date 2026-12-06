@@ -929,3 +929,6 @@ Andre's night walk unchanged; the Door rebuilt in oxblood: a brick townhouse in 
 
 ## gen 287 (weekly, 2026-12-03)
 Andre's night walk, every place kept, with one new moment: at his door his address flies off the plate as a letter into the oxblood post box, and Post a letter sends yours and opens your email; his name is set larger in the opening.
+
+## gen 288 (weekly, 2026-12-06)
+Garden: a round stone fountain between the lemon trees, four jets arching in, petals afloat. The rest of the page is unchanged.
