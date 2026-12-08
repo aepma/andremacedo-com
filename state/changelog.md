@@ -932,3 +932,6 @@ Andre's night walk, every place kept, with one new moment: at his door his addre
 
 ## gen 288 (weekly, 2026-12-06)
 Garden: a round stone fountain between the lemon trees, four jets arching in, petals afloat. The rest of the page is unchanged.
+
+## gen 289 (weekly, 2026-12-08)
+Andre's night walk, every place kept, with a new opening: the street starts dark and TELOS's teal spark runs down it lighting each lamp, then his door; Come in. The lights are on. lands as a two-line poster.

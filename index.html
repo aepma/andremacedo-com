@@ -130,6 +130,13 @@
   .cap .n{color:var(--amber-hi);font-weight:600}
   [data-copy="2"] .cap b.as, [data-copy="2"] .cap .n{color:var(--as-blue)}
   .cap .mbl{display:none}
+  /* the opening line is the poster: two lines at the street's own scale, set after the lamps */
+  [data-copy="0"]{max-width:min(1000px, 76vw)}
+  .scene-copy[data-copy="0"]::before{height:82vh;background:radial-gradient(ellipse 66% 74% at 16% 84%, rgba(4,5,8,.8), rgba(4,5,8,.5) 52%, rgba(4,5,8,0) 100%)}
+  [data-copy="0"] .line{font-size:min(var(--s8), 8vw, 13vh);line-height:.84;letter-spacing:-0.028em;margin-bottom:calc(var(--u) * 3)}
+  [data-copy="0"] .line .k{font-weight:600;text-shadow:0 0 26px rgba(255,150,50,.6), 0 0 80px rgba(255,140,40,.4)}
+  body.opening .scene-copy[data-copy="0"].on .line .w{animation-duration:.7s;animation-delay:calc(var(--i) * 70ms + 1.72s)}
+  @media (min-width:701px){ .line{font-size:min(var(--s7), 6.7vw, 10.6vh);line-height:.98} }
   /* TELOS's own voice, by its brand guide: its living mark and its wordmark, then words in
      system sans; mono only for a figure. Teal on slate, never gold */
   .tag{display:block;margin:calc(var(--u) * 2.5) 0 0;position:relative;
@@ -225,6 +232,7 @@
     .scene-copy{left:20px;right:20px;bottom:84px;max-width:none}
     .scene-copy::before{height:58vh;background:linear-gradient(rgba(4,5,8,0),rgba(4,5,8,.62) 42%,rgba(4,5,8,.7))}
     .line{font-size:var(--s4);line-height:1.05;margin-bottom:12px}
+    [data-copy="0"] .line{font-size:clamp(38px, 11.4vw, 50px);line-height:.94;margin-bottom:14px}
     .cos{column-gap:12px;row-gap:4px}
     .cos dt{font-size:var(--s1)}
     .cos dd{font-size:var(--s0)}
@@ -281,7 +289,7 @@
   }
 </style>
 </head>
-<body class="plain auto" data-scene="0">
+<body class="plain auto opening" data-scene="0">
 <canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="world" aria-hidden="true"></canvas>
 <button type="button" class="lw" id="lw" aria-label="A lit window. Open it."></button>
@@ -298,12 +306,12 @@
 <!-- @section:overlay-center:start -->
 <main class="stage-copy" id="copy" aria-live="polite">
   <section class="scene-copy on" data-copy="0">
-    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Come</span> <span class="w" style="--i:1">in.</span> <span class="w" style="--i:2">The</span> <span class="w k" style="--i:3">lights</span> <span class="w" style="--i:4">are</span> <span class="w" style="--i:5">on.</span></p>
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Come</span> <span class="w" style="--i:1">in.</span><br class="pbr"> <span class="w" style="--i:2">The</span> <span class="w k" style="--i:3">lights</span> <span class="w" style="--i:4">are</span> <span class="w" style="--i:5">on.</span></p>
     <dl class="cos">
       <dt class="rw">RealWorld.fi</dt><dd>Loans against your valuables.</dd>
       <dt>ActualSales</dt><dd>Finds you new customers.</dd>
     </dl>
-    <p class="tag"><span class="tlock"><canvas class="tmark" aria-hidden="true"></canvas><span class="wm">TELOS</span></span> <b>I'm Andre's AI.</b> I rebuild this page every week.</p>
+    <p class="tag"><span class="tlock"><canvas class="tmark" aria-hidden="true"></canvas><span class="wm">TELOS</span></span> <b>I'm Andre's AI.</b> I just lit this street for you. I rebuild it every week.</p>
   </section>
   <section class="scene-copy" data-copy="1">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Leave</span> <span class="w" style="--i:1">a</span> <span class="w" style="--i:2">watch.</span> <span class="w" style="--i:3">Take</span> <span class="w" style="--i:4">a</span> <span class="w k gold" style="--i:5">loan.</span></p>
@@ -384,6 +392,15 @@ function hsh(s){ var x=Math.sin(s*12.9898+78.233)*43758.5453; return x-Math.floo
 function nowS(){ return performance.now()/1000; }
 /* GLMIX: 0 = the flat ink drawing alone, 1 = ink laid over the lit three.js city */
 var GLMIX=0, GLR=null;
+/* the lamplighter. The plain page is wiped away onto a dark street: only the windows are lit.
+   Then TELOS's teal spark, the tip of the pen that wiped the page, hops down the street from
+   lamp to lamp, left, right, left, and each lamp strikes as it lands, flares and settles. The
+   last hop is to Andre's door at the end, which opens its light. Then the line arrives: come
+   in, the lights are on. Any input lights every lamp at once. Reduced motion: lit from the start. */
+var IGN0=RM?-1e3:nowS()+1.45, IGL=0.15, IGS=0.1, IGD=IGL+8*IGS+0.08;
+function ignK(n){ var e=nowS()-IGN0-IGL-n*IGS; if(e<=0) return 0; if(e<0.07) return e/0.07*1.7; return 1+0.7*Math.exp(-(e-0.07)*7); }
+function ignDoor(){ var e=nowS()-IGN0-IGD; return e<=0?0:ease(e/0.45); }
+function ignNow(){ IGN0=-1e3; body.classList.remove('opening'); }
 
 var body=document.body, floorEl=document.getElementById('floor');
 var cv=document.getElementById('world'), ctx=cv.getContext('2d');
@@ -701,10 +718,11 @@ SC[0]={
   draw:function(t,ex){
     setFog(5,46);
     var i, L0, s, oPA=PA, fl=1-GLMIX;
-    for(i=0;i<LAMP0.length;i++){ L0=LAMP0[i]; pool(L0[0],0.01,L0[2],2.6,0.42); bulbGlow(L0[0],L0[1],L0[2],0.09); }
-    var dc=proj(5,1.65,END); if(dc) glowAt(dc[0],dc[1],F*3.0/dc[2],0.55);
+    for(i=0;i<LAMP0.length;i++){ L0=LAMP0[i]; var kl=ignK(i); if(kl<=0) continue;
+      pool(L0[0],0.01,L0[2],2.6,0.42*Math.min(1,kl)); var lc=proj(L0[0],L0[1],L0[2]); if(lc) glowAt(lc[0],lc[1],F*0.09/lc[2]*7*(0.75+0.25*kl),0.7*kl); }
+    var kd=ignDoor(), dc=proj(5,1.65,END); if(dc && kd>0) glowAt(dc[0],dc[1],F*3.0/dc[2],0.55*kd);
     /* once the lit city is up its own light lies on the stones: the drawing's spills fade almost away */
-    var sk=0.3+0.7*fl; spill(SPILL,[5,0,END],[5,0,END-10],0.85*sk);
+    var sk=0.3+0.7*fl; if(kd>0) spill(SPILL,[5,0,END],[5,0,END-10],0.85*sk*kd);
     for(i=0;i<SHOP0.length;i++){
       s=SHOP0[i];
       if(s.end) spill([s.x0,0,END, s.x1,0,END, s.x1+0.8,0,END-4, s.x0-0.8,0,END-4],[(s.x0+s.x1)/2,0,END],[(s.x0+s.x1)/2,0,END-4],0.7*sk);
@@ -720,8 +738,8 @@ SC[0]={
     for(i=0;i<LIT0.length;i++) lightQ(LIT0[i],1); PA=oPA;
     lauraWin();
     PA=fl; awning(); PA=oPA;
-    for(i=0;i<LAMP0.length;i++){ L0=LAMP0[i]; PA=fl; P(hoodQ(L0),COPPER,GLMIX>0.5?null:1); PA=oPA; ctx.globalAlpha=fl; bulb(L0[0],L0[1],L0[2],0.09); ctx.globalAlpha=1; }
-    if(!ex) P(DOOR,WHITE,1);
+    for(i=0;i<LAMP0.length;i++){ L0=LAMP0[i]; PA=fl; P(hoodQ(L0),COPPER,GLMIX>0.5?null:1); PA=oPA; var kb=Math.min(1,ignK(i)); if(kb>0){ ctx.globalAlpha=fl*kb; bulb(L0[0],L0[1],L0[2],0.09); } ctx.globalAlpha=1; }
+    if(!ex){ if(kd<1){ PA=fl; P(DOOR,INK,1); PA=oPA; } if(kd>0){ var oP2=PA; PA=kd; P(DOOR,WHITE,1); PA=oP2; } }
     PA=fl; masses(BOLM); if(CAT2) P(CAT2,INK); PA=oPA;
   },
   fore:function(t,p,k){
@@ -1150,7 +1168,7 @@ var WTP=wtPoly();
 SC[2]={
   name:'Windows',
   idle:function(t){
-    var st=pose(WA.cx, WA.y+WA.h/2, 40-1.7), wide=pose(2,16,-34,{cx:0.64,cy:0.6,mx:0.52,my:0.5});
+    var st=pose(WA.cx, WA.y+WA.h/2, 40-1.7), wide=pose(2,16,-34,{cx:0.71,cy:0.55,mx:0.52,my:0.5});
     var u=RM?1:ease(t/2.5), p=lp(st,wide,u); p.x+=Math.sin(t*0.07)*0.8*u; return p;
   },
   approach:function(){ return pose(WB.cx, WB.y+WB.h/2, 40-1.2); },
@@ -2115,7 +2133,8 @@ function go(d){
 /* the rebuild: a plain page edits itself into the street */
 var plainEl=document.getElementById('plain'), penEl=document.getElementById('pen');
 var B0=nowS()+0.45, buildStarted=false;
-function finishBuild(){
+function finishBuild(nat){
+  if(!nat) ignNow();
   if(built) return;
   built=true; BUILD=1;
   body.classList.remove('plain'); body.classList.remove('building');
@@ -2130,11 +2149,13 @@ function buildTick(t){
   plainEl.style.clipPath='inset(0 0 0 '+w.toFixed(1)+'px)';
   penEl.style.transform='translateX('+w.toFixed(1)+'px)';
   BUILD=Math.max(0.001,eout((e-0.05)/1.45));
-  if(e>=1.6) finishBuild();
+  if(e>=1.6) finishBuild(1);
 }
 if(RM){ built=true; body.classList.remove('plain'); }
 /* the rebuild always lands by two seconds, even when frames are slow to come */
-else setTimeout(function(){ if(!built) finishBuild(); }, 2050);
+else setTimeout(function(){ if(!built) finishBuild(1); }, 2050);
+/* the line waits for the lamps; after the opening it comes in at its usual pace */
+setTimeout(function(){ body.classList.remove('opening'); }, 4200);
 
 /* on a phone the name block sits on clean ground: the drawing begins below it */
 var headLast=0;
@@ -2147,6 +2168,32 @@ function headBand(){
   ctx.fillStyle=hc; ctx.fillRect(0,0,W,fb);
   var g=ctx.createLinearGradient(0,fb,0,fb+46); g.addColorStop(0,hc); g.addColorStop(1,hc0);
   ctx.fillStyle=g; ctx.fillRect(0,fb,W,46);
+}
+
+/* the lamplighter's spark: from where the pen left the page, a short hop to each lamp in turn and a
+   last one to the door; a small arc on every hop, a fading trail, TELOS teal with a white core */
+function sparkAt(e){
+  var n=LAMP0.length, k, a, b, ta, tb, p;
+  if(e<IGL){ a=[W+12,H*0.56,1]; p=LAMP0[0]; b=proj(p[0],p[1],p[2]); ta=0; tb=IGL; }
+  else if(e<IGL+(n-1)*IGS){ k=Math.floor((e-IGL)/IGS); p=LAMP0[k]; a=proj(p[0],p[1],p[2]); p=LAMP0[k+1]; b=proj(p[0],p[1],p[2]); ta=IGL+k*IGS; tb=ta+IGS; }
+  else { p=LAMP0[n-1]; a=proj(p[0],p[1],p[2]); b=proj(5,1.9,END); ta=IGL+(n-1)*IGS; tb=IGD; }
+  if(!a||!b) return null;
+  var f=ease(clamp((e-ta)/(tb-ta))), sa=a[2]===1?1:clamp(F*0.02/a[2],0.25,1.4), sb=clamp(F*0.02/b[2],0.25,1.4), s=lerp(sa,sb,f);
+  return [lerp(a[0],b[0],f), lerp(a[1],b[1],f)-Math.sin(Math.PI*f)*Math.min(26,Math.abs(b[0]-a[0])*0.35), s];
+}
+function lamplighter(){
+  var e=nowS()-IGN0; if(RM || e<0 || e>IGD+0.4) return;
+  var fade=e>IGD?1-(e-IGD)/0.4:1, k, q, r;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(k=7;k>=0;k--){
+    q=sparkAt(Math.max(0,e-k*0.022)); if(!q) continue;
+    r=(k?16:30)*q[2]*(1-k*0.09);
+    var g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],r), al=fade*(k?0.34*(1-k/8):0.95);
+    g.addColorStop(0,'rgba(198,246,248,'+al+')'); g.addColorStop(0.32,'rgba(57,208,216,'+(al*0.6).toFixed(3)+')'); g.addColorStop(1,'rgba(57,208,216,0)');
+    ctx.fillStyle=g; ctx.fillRect(q[0]-r,q[1]-r,2*r,2*r);
+  }
+  q=sparkAt(e); if(q){ ctx.globalAlpha=fade; ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(q[0],q[1],Math.max(1.6,2.6*q[2]),0,TAU); ctx.fill(); ctx.globalAlpha=1; }
+  ctx.restore();
 }
 
 var frLast=0;
@@ -2174,6 +2221,7 @@ function frame(ms){
     setCam(SC[cur].idle(ts)); SC[cur].draw(ts,0); placeLW();
     if(cur===4){ var sp=proj(PB.cx, PB.y1-0.125, PB.z-PB.r-0.03); SLOT=sp?[sp[0],sp[1],sp[2]]:null; } else SLOT=null;
     if(GLR) GLR.pass(cur, ts, 0, null);
+    if(cur===0) lamplighter();
     if(auto && built && !RM && t-holdT0>HOLD[cur]) go(1);
     else if(auto && built && RM && t-holdT0>HOLD[cur]+4) go(1);
   }
@@ -2285,7 +2333,7 @@ function setAuto(on){ auto=on; body.classList.toggle('auto', on); playBtn.textCo
 /* the lock is read against when each input happened, not when it is handled, so a scroll
    queued behind a busy frame never takes a second step */
 function step(d, ts){
-  if(!built){ finishBuild(); return; }
+  if(!built || nowS()-IGN0<IGD+0.45){ finishBuild(); return; }
   var now=performance.now(), t=(ts>0 && ts<=now)?ts:now;
   /* an input that was queued while a cut was still playing, or lands just after it, belongs to that cut */
   if(t<lockUntil || t-trEnd<450) return;
@@ -2303,7 +2351,7 @@ document.addEventListener('keydown', function(e){
   if(e.target.closest && e.target.closest('a,button') && (k===' '||k==='Enter')) return;
   if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){ e.preventDefault(); step(1, e.timeStamp); }
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); step(-1, e.timeStamp); }
-  else if(!built && k!=='Tab' && k!=='Shift'){ finishBuild(); }
+  else if((!built || nowS()-IGN0<IGD) && k!=='Tab' && k!=='Shift'){ finishBuild(); }
 });
 var wheelAcc=0, wheelTimer=0;
 window.addEventListener('wheel', function(e){
@@ -3590,7 +3638,11 @@ function initGL(T){
     for(i=0;i<LS.length;i++){ U.uLmp.value[i].set(-LS[i][0],LS[i][1],LS[i][2],LS[i][3]); U.uLmpC.value[i].set(LS[i][4],LS[i][5],LS[i][6]); }
     U.uNL.value=LS.length;
     var bakS=bak?bak.F.at(bak.door?bak.u1-0.6:bak.u0+0.6,0.9,1.4):[-7.3,1.4,14];
-    return {reflect:reflect, size:size, bak:bakS};
+    /* the lamplighter in the lit city: each lantern's glass and its light in the mist strike in turn, the door last */
+    var LSW=LS.map(function(l){ return l[3]; }), NLP=LPOS.length;
+    function ign(){ var sm=0, kq, q; for(q=0;q<NLP;q++){ kq=ignK(q); sm+=kq; U.uLmp.value[q].w=LSW[q]*Math.min(1.3,kq); }
+      var kd=ignDoor(); U.uLmp.value[NLP].w=LSW[NLP]*kd; sm/=NLP; glass.color.setRGB(3.4*sm,1.95*sm,0.85*sm); dlm.color.setRGB(2.6*kd,1.7*kd,0.95*kd); }
+    return {reflect:reflect, size:size, bak:bakS, ign:ign};
   }
   /* ---------- the front door, in detail ----------
      No. 12. Brick in Flemish bond, each brick its own shade, burnt headers, lime mortar, soot and
@@ -4194,8 +4246,8 @@ function initGL(T){
   var ALB=[PAL.az,PAL.au,PAL.az,PAL.ws,PAL.az,PAL.az];
   function rig(s,t,ex){
     hemi.color.setHex(0x2c3c60); hemi.groundColor.setHex(0x0b0908); dir.color.copy(CMOON); SKYD.value=0; pt(4,0,0,-50,0,1); U.uMistOn.value=0;
-    if(s===0){ hemi.intensity=0.16; sp(5,2.6,39.4, 5,0,25, 160,44,0.9,0.6,CDOOR); dl(-40,46,70, 0,0,18, 0.06,40);
-      pt(0,-5,5.4,3,14,9); pt(1,5,5.4,3,14,9); pt(2,-5,5.4,13,14,9); pt(3,5,5.4,13,14,9);
+    if(s===0){ var i0=Math.min(1,ignK(0.5)), i1=Math.min(1,ignK(2.5)); hemi.intensity=0.16; sp(5,2.6,39.4, 5,0,25, 160*ignDoor(),44,0.9,0.6,CDOOR); dl(-40,46,70, 0,0,18, 0.06,40);
+      pt(0,-5,5.4,3,14*i0,9); pt(1,5,5.4,3,14*i0,9); pt(2,-5,5.4,13,14*i1,9); pt(3,5,5.4,13,14*i1,9); if(SDX && SDX.ign) SDX.ign();
       /* the mist, and the bakery's light on its step and the cat */
       U.uMistOn.value=1; U.uMT.value=t; if(SDX){ var bk=SDX.bak; pt(4,bk[0],bk[1],bk[2],5,5,CWARM); } }
     else if(s===1){ hemi.intensity=0.1; sp(1.0,2.92,7.22, 1.2,0,8.1, 34,12,0.85,0.75,CGOLD); dl(0,40,0, 0,0,7, 0,12);
