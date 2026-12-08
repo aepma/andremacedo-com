@@ -935,3 +935,6 @@ Garden: a round stone fountain between the lemon trees, four jets arching in, pe
 
 ## gen 289 (weekly, 2026-12-08)
 Andre's night walk, every place kept, with a new opening: the street starts dark and TELOS's teal spark runs down it lighting each lamp, then his door; Come in. The lights are on. lands as a two-line poster.
+
+## gen 290 (weekly, 2026-12-08)
+Laura's garden only: the plain round pool becomes a small two-tier palazzo fountain in honey travertine, scalloped bowls on a fluted carved pedestal, a crown of jets, water spilling from every scallop; the rest of the page is unchanged.

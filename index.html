@@ -1723,9 +1723,12 @@ SC[4]={
    roses climb the wall in every bay and fill the beds. Cypresses and a house with green
    shutters stand beyond the wall under a soft blue sky. The sun is warm and low on the left:
    the left wall shades its lawn, and a tree behind you, out of sight, shades the near walk.
-   In the middle of the walk, framed by the four lemon trees, a round pool with a low stone kerb:
-   four small jets arch in from its rim and meet over the middle, the water rings out from where
-   they land, it holds the warm wall and the sky, and a few fallen petals float on it. */
+   In the middle of the walk, framed by the four lemon trees, a palazzo fountain in warm travertine,
+   kept small: a low basin with eight shallow lobes and a rolled lip; from its water a fluted
+   baluster carries a scalloped bowl with gadroons carved under it, a knopped stem carries a smaller
+   scalloped bowl, and a carved bud crowns it. A crown of fine jets springs from the bud into the top
+   bowl; water spills from every scallop into the bowl below, four small spouts on the basin lip arch
+   in, rings spread where each stream lands, and a few fallen petals float in the water. */
 var GARDEN=5;
 var GWZ=10, GWH=2.8;
 var GB={x0:-0.9, x1:0.9, zf:9.0, zb:9.46, ys:0.45};
@@ -1740,11 +1743,39 @@ var CYPP=[[0,0],[0.35,0.04],[0.6,0.2],[0.66,0.36],[0.58,0.56],[0.4,0.76],[0.18,0
 var GHOUSE=[{x0:1.2,x1:12.5,z:21,h:8.4,c:[0.92,0.76,0.52]},{x0:-15,x1:-6.5,z:24,h:6.6,c:[0.9,0.66,0.56]}];
 /* albedo, linear, shared by the lit city and the painted fallback */
 var GC={pot:[0.6,0.31,0.19], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
-  leaf:[0.12,0.3,0.08], leafIn:[0.04,0.1,0.026], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04], stone:[0.7,0.6,0.46]};
-/* the pool: centre, kerb radius and width, kerb height, water level, and how high the jets arch */
-var FT={x:0, z:7.3, r:0.98, k:0.11, h:0.23, wy:0.18, apex:0.6};
-function poolJet(i,u){ var an=Math.PI/4+i*Math.PI/2, rs=FT.r-0.07, r=rs+(0.12-rs)*u, y0=FT.h+0.05, y1=FT.wy;
-  return [FT.x+Math.cos(an)*r, y0+(y1-y0)*u+4*(FT.apex-y0+0.06)*u*(1-u), FT.z+Math.sin(an)*r]; }
+  leaf:[0.12,0.3,0.08], leafIn:[0.04,0.1,0.026], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04], stone:[0.7,0.6,0.46], trav:[0.82,0.6,0.37]};
+/* the fountain: centre, basin radius and lip width, lip height, water level */
+var FT={x:0, z:7.3, r:0.95, k:0.12, h:0.25, wy:0.18};
+/* each carved part is a profile turned round the axis (radius, height, how much of the carving it
+   takes), with n lobes: s for a scalloped edge (round lobes, sharp cusps), f for flutes. Shared by
+   the lit fountain and the painted fallback */
+var FPART={
+  basin:{n:8, d:0.045, k:'s', w:0.83, p:[0.001,0,0, 1.01,0,1, 1.01,0.04,1, 1.01,0.04,1, 0.985,0.046,1, 0.965,0.06,1, 0.955,0.08,1, 0.95,0.08,1, 0.95,0.165,1,
+    0.962,0.172,1, 0.975,0.182,1, 0.982,0.196,1, 0.978,0.21,1, 0.965,0.218,1, 0.972,0.226,1, 0.976,0.237,1, 0.968,0.246,1, 0.95,0.251,1,
+    0.9,0.254,1, 0.86,0.252,1, 0.84,0.246,1, 0.83,0.234,1, 0.83,0.1,1, 0.001,0.1,0]},
+  ped:{n:12, d:0.16, k:'f', p:[0.001,0.1,0, 0.21,0.1,0, 0.21,0.205,0, 0.21,0.205,0, 0.195,0.212,0, 0.185,0.222,0, 0.19,0.232,0, 0.18,0.243,0, 0.15,0.25,0,
+    0.13,0.262,0, 0.125,0.275,0, 0.14,0.285,0, 0.14,0.293,0, 0.12,0.3,0, 0.105,0.31,0.3, 0.118,0.335,1, 0.126,0.362,1, 0.122,0.39,1, 0.104,0.415,1,
+    0.08,0.438,0.6, 0.064,0.455,0.2, 0.058,0.47,0, 0.074,0.478,0, 0.074,0.488,0, 0.058,0.495,0, 0.055,0.5,0]},
+  b1:{n:12, d:0.085, k:'s', wy:0.588, w:0.452, p:[0.05,0.488,0, 0.09,0.49,0.1, 0.15,0.497,0.35, 0.22,0.508,0.6, 0.3,0.523,0.85, 0.38,0.542,1, 0.44,0.558,1, 0.485,0.57,1,
+    0.51,0.573,1, 0.525,0.578,1, 0.531,0.59,1, 0.526,0.602,1, 0.508,0.607,1, 0.47,0.605,1, 0.456,0.595,1, 0.45,0.585,1, 0.44,0.56,1, 0.001,0.55,0]},
+  stem:{n:8, d:0.15, k:'f', p:[0.001,0.55,0, 0.055,0.55,0, 0.055,0.6,0, 0.068,0.607,0, 0.07,0.617,0, 0.056,0.624,0, 0.045,0.635,0.6, 0.04,0.665,1, 0.042,0.69,1,
+    0.05,0.7,0.4, 0.06,0.708,0, 0.062,0.72,0, 0.052,0.73,0, 0.04,0.742,0, 0.036,0.755,0]},
+  b2:{n:8, d:0.11, k:'s', wy:0.858, w:0.231, p:[0.03,0.748,0, 0.06,0.752,0.15, 0.1,0.762,0.4, 0.15,0.78,0.7, 0.2,0.803,0.9, 0.24,0.825,1, 0.265,0.842,1,
+    0.276,0.852,1, 0.279,0.862,1, 0.272,0.869,1, 0.258,0.871,1, 0.24,0.869,1, 0.232,0.862,1, 0.228,0.85,1, 0.22,0.835,1, 0.001,0.825,0]},
+  bud:{n:8, d:0.2, k:'f', p:[0.001,0.83,0, 0.04,0.83,0, 0.04,0.868,0, 0.05,0.876,0, 0.05,0.886,0, 0.036,0.892,0, 0.024,0.902,0, 0.028,0.912,0.5, 0.04,0.93,1,
+    0.044,0.948,1, 0.038,0.966,1, 0.026,0.982,0.7, 0.014,0.994,0.3, 0.006,1.0,0, 0.001,1.004,0]}
+};
+function fcarve(F0,a,w){ return F0.k==='s' ? 1-F0.d*w*(1-Math.abs(Math.cos(F0.n*a/2))) : 1-F0.d*w*Math.pow(0.5-0.5*Math.cos(F0.n*a),0.7); }
+/* the running water, each stream [angle, r0,y0, r1,y1, apex]: an apex arches it, none lets it fall
+   from a lip. A crown of six from the bud, a spill from each scallop of both bowls, four spouts */
+var FJ=(function(){ var J=[], k;
+  for(k=0;k<6;k++) J.push([k*Math.PI/3, 0.008,1.0, 0.15,FPART.b2.wy, 1.065]);
+  for(k=0;k<8;k++) J.push([k*Math.PI/4, 0.281,0.866, 0.35,FPART.b1.wy, 0]);
+  for(k=0;k<12;k++) J.push([k*Math.PI/6, 0.527,0.594, 0.64,FT.wy, 0]);
+  for(k=0;k<4;k++) J.push([Math.PI/4+k*Math.PI/2, 0.89,0.27, 0.6,FT.wy, 0.37]);
+  return J; })();
+function fjet(J,u){ var r=J[1]+(J[3]-J[1])*u, y=J[5] ? J[2]+(J[4]-J[2])*u+4*(J[5]-(J[2]+J[4])/2)*u*(1-u) : J[2]-(J[2]-J[4])*u*u;
+  return [FT.x+Math.cos(J[0])*r, y, FT.z+Math.sin(J[0])*r]; }
 function sRGB(c,k){ k=k||1; return 'rgb('+c.map(function(v){ return Math.round(255*Math.pow(clamp(v*k),1/2.2)); }).join(',')+')'; }
 /* leaf clumps (x,y,z, sx,sy,sz, r,g,b, kind: 0 or 1 a round clump, 2 a rose or bougainvillea leaf),
    blooms (x,y,z, size, r,g,b, kind: 1 an open rose, 0.7 a bougainvillea bract, above 1 a lemon and its length),
@@ -1980,18 +2011,36 @@ function lemonTree(px,pz){
     ctx.beginPath(); ctx.arc(c[0],c[1],R*0.98,-0.55,1.9); ctx.stroke(); ctx.globalAlpha=1; }
   gardenDots(function(x,y,z){ return Math.hypot(x-px,(y-POT.cy)*1.1,z-pz)<POT.cr*1.3; });
 }
-/* the pool: its kerb and water cut the drawing so the lit pool shows; the painted fallback also gets its jets */
-function ring3(r,y,n,a0,a1){ var q=[]; for(var i=0;i<=n;i++){ var a=a0+(a1-a0)*i/n; q.push(FT.x+r*Math.cos(a),y,FT.z+r*Math.sin(a)); } return q; }
-function gardenPool(){
-  P(ring3(FT.r,0,28,Math.PI,TAU).concat(ring3(FT.r,FT.h,28,TAU,Math.PI)),'~'+sRGB(GC.stone,0.85),1);
-  P(ring3(FT.r,FT.h,40,0,TAU).slice(0,-3),'~'+sRGB(GC.stone,1.1),1);
-  P(ring3(FT.r-FT.k,FT.h-0.01,40,0,TAU).slice(0,-3),'~rgb(118,150,158)',null);
+/* the fountain: its basin, pedestal and bowls cut the drawing so the lit fountain shows; the painted
+   fallback draws each carved part flat in its own stone and water, and its streams as fine strokes */
+function ringS(F0,r,y,n,a0,a1){ var q=[]; for(var i=0;i<=n;i++){ var a=a0+(a1-a0)*i/n, s=fcarve(F0,a,1); q.push(FT.x+r*s*Math.cos(a),y,FT.z+r*s*Math.sin(a)); } return q; }
+/* a part's outline seen from the walk: its profile up to its widest row, both sides */
+function fsil(F0,bowl){ var p=F0.p, n=p.length/3, hi=n-1, j, q=[];
+  if(bowl){ hi=0; for(j=1;j<n;j++) if(p[j*3]>p[hi*3]) hi=j; }
+  for(j=0;j<=hi;j++) q.push(FT.x+p[j*3],p[j*3+1],FT.z);
+  for(j=hi;j>=0;j--) q.push(FT.x-p[j*3],p[j*3+1],FT.z);
+  return q; }
+function fstreams(front){
   var a=1-GLMIX; if(a<0.01) return;
   ctx.globalAlpha=a*0.9; ctx.strokeStyle='rgb(244,250,255)'; ctx.lineCap='round';
-  for(var i=0;i<4;i++){ ctx.beginPath(); var first=true, lw=1;
-    for(var q=0;q<=16;q++){ var J=poolJet(i,q/16), c=proj(J[0],J[1],J[2]); if(!c) continue; lw=Math.max(1,F*0.022/c[2]); if(first){ ctx.moveTo(c[0],c[1]); first=false; } else ctx.lineTo(c[0],c[1]); }
+  for(var i=0;i<FJ.length;i++){ var J=FJ[i]; if((Math.sin(J[0])<=0)!==front) continue; ctx.beginPath(); var first=true, lw=1;
+    for(var q=0;q<=14;q++){ var V=fjet(J,q/14), c=proj(V[0],V[1],V[2]); if(!c) continue; lw=Math.max(0.8,F*(J[5]?0.014:0.012)/c[2]); if(first){ ctx.moveTo(c[0],c[1]); first=false; } else ctx.lineTo(c[0],c[1]); }
     ctx.lineWidth=lw; ctx.stroke(); }
   ctx.globalAlpha=1;
+}
+function gardenPool(){
+  var B=FPART.basin, S='~'+sRGB(GC.trav,0.82), S2='~'+sRGB(GC.trav,1.08), S3='~'+sRGB(GC.trav,0.95), WT='~rgb(118,150,158)';
+  P(ringS(B,FT.r,0,32,Math.PI,TAU).concat(ringS(B,FT.r,FT.h,32,TAU,Math.PI)),S,1);
+  P(ringS(B,FT.r+0.02,FT.h,64,0,TAU).slice(0,-3),S2,1);
+  P(ringS(B,B.w,FT.h-0.01,64,0,TAU).slice(0,-3),WT,null);
+  fstreams(false);
+  P(fsil(FPART.ped),S3,null);
+  var b1=FPART.b1, b2=FPART.b2;
+  P(fsil(b1,true),S,null); P(ringS(b1,0.53,0.6,72,0,TAU).slice(0,-3),S2,null); P(ringS(b1,b1.w,b1.wy,72,0,TAU).slice(0,-3),WT,null);
+  P(fsil(FPART.stem),S3,null);
+  P(fsil(b2,true),S,null); P(ringS(b2,0.279,0.866,48,0,TAU).slice(0,-3),S2,null); P(ringS(b2,b2.w,b2.wy,48,0,TAU).slice(0,-3),WT,null);
+  P(fsil(FPART.bud),S2,null);
+  fstreams(true);
 }
 SC[GARDEN]={
   name:'Garden',
@@ -2469,12 +2518,20 @@ var GLSL_MAIN=[
 '  vec3 mt=vec3(0.74,0.7,0.62)/max(uAlb,vec3(0.05))*(0.78+0.22*vn(uv*70.0))*(1.0-0.3*soot);',
 '  tn=mix(mix(vec3(1.0),bt,bk),mt,jm*0.9); tn=mix(tn,tn*vec3(1.5,1.45,1.38),salt*0.35);',
 '  mo=(fbm(uv*0.45)-0.5)*0.3; jt=jm*0.25;',
+/* 16: travertine, warm and honeyed: soft bedding bands laid level through the stone, small long pores along them, fading where they would shimmer */
+'#elif MK==16',
+'  float tfd=1.0-smoothstep(0.3,0.85,fwidth(vWP.y)*42.0);',
+'  float tb=vn(vec2((vWP.x+vWP.z)*1.4, vWP.y*24.0))*0.7+vn(vec2((vWP.x-vWP.z)*3.0, vWP.y*61.0))*0.3;',
+'  vec2 pq=an.y>0.6 ? uv*vec2(34.0,34.0) : vec2(uv.x*15.0, vWP.y*44.0);',
+'  float tp=smoothstep(0.76,0.92,vn(pq+7.3))*tfd;',
+'  tn=mix(vec3(1.05,1.0,0.92), vec3(0.93,0.89,0.83), tb)*(1.0-0.34*tp);',
+'  mo=(fbm(uv*2.6)-0.5)*0.35;',
 '#else',
 '  jt=joints(uv,vec2(3.1,3.1),0.0,0.05)*0.6; mo=(fbm(uv*0.22)-0.5)*1.2;',
 '#endif',
 'float alb=max(0.06,(1.0+0.34*mo)*(1.0-0.62*jt));',
 'vec3 col=outgoingLight*uAlb*alb;',
-'#if MK==15',
+'#if MK==15 || MK==16',
 'col*=tn;',
 '#endif',
 'float dist=length(vWP-cameraPosition), hz=smoothstep(uFog.x,uFog.y,dist);',
@@ -4151,30 +4208,39 @@ function initGL(T){
   cloud(G[4],90,function(q,o){ cone(o,LN4.x,LN4.y-0.12,LN4.z,2.2,0.04,0.9,AMBC,0.9,0.012); });
   /* the garden: a few motes of pollen drifting in the sun, catching the light in the shade */
   cloud(G[5],120,function(q,o){ o.x=-4.5+PR()*8; o.z=1.8+PR()*6.5; o.y=0.3+PR()*2.6; col(o,[1.0,0.92,0.7],0.25+0.55*PR()); o.s=0.008+0.01*PR(); o.d=0.18+0.3*PR(); o.v=0.15+0.35*PR(); });
-  /* the pool on the walk, between the lemon trees: a stone kerb turned on a lathe; water that rings out
-     from where the four jets land and holds the warm wall, its roses and the sky; the jets themselves,
-     running water in thin glassy arcs; a little froth where they meet; petals afloat; sun glints */
+  /* the fountain on the walk, between the lemon trees: every part is carved travertine turned round
+     the axis with its scallops or flutes cut in; three water surfaces ring out from where each stream
+     lands and hold the warm wall and the sky; the streams are running water in thin glassy threads;
+     froth where they land; petals afloat; sun glints */
   (function(){
-    var g5=G[5], V2=T.Vector2, FTT=PMAT.uniforms.uT, SPD={value:RM?0.12:1}, q, j;
-    function lathe(pp,seg,m,cast){ var v=[]; for(q=0;q<pp.length;q+=2) v.push(new V2(pp[q],pp[q+1]));
-      var me=new T.Mesh(new T.LatheGeometry(v,seg),m); me.position.set(FT.x,0,FT.z); me.castShadow=!!cast; me.receiveShadow=true; g5.add(me); return me; }
-    var R0=FT.r, RI=FT.r-FT.k, HH=FT.h;
-    /* the kerb: a low plinth, a straight wall, a rounded lip, the inner wall and the pool's floor */
-    lathe([0.001,0, R0+0.05,0, R0+0.05,0.045, R0,0.05, R0,HH-0.06, R0+0.026,HH-0.034, R0+0.03,HH-0.008, R0+0.006,HH+0.012, R0-0.05,HH+0.016,
-      RI+0.012,HH+0.006, RI,HH-0.02, RI,0.1, 0.001,0.1],72,mat(0,'stone'),true);
-    /* a small round stone knob on the lip for each jet */
-    for(j=0;j<4;j++){ var an=Math.PI/4+j*Math.PI/2, kb=new T.Mesh(SPHG,mat(0,'stone')); kb.position.set(FT.x+Math.cos(an)*(R0-0.07),HH+0.02,FT.z+Math.sin(an)*(R0-0.07)); kb.scale.set(0.05,0.04,0.05); kb.castShadow=true; kb.receiveShadow=true; g5.add(kb); }
-    /* the water */
-    var wg=new T.CircleGeometry(RI+0.004,72); wg.rotateX(-Math.PI/2);
-    var WMAT=new T.ShaderMaterial({uniforms:{uT:FTT, uS:SPD, uC:{value:new V2(-FT.x,FT.z)}, uR:{value:RI}}, side:T.DoubleSide,
-      vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-      fragmentShader:GLSL_FUN+'\n'+[
-      'uniform float uT; uniform float uS; uniform vec2 uC; uniform float uR; varying vec3 vW;',
-      'float wv(vec2 p, float t){ float r=length(p), a=sin(r*44.0-t*3.2)*exp(-r*3.2)*0.6;',
-      '  a+=sin(dot(p,vec2(17.0,23.0))+t*1.6)*0.1+sin(dot(p,vec2(-29.0,13.0))-t*1.2)*0.08;',
-      '  for(int i=0;i<4;i++){ float an=0.7854+1.5708*float(i); vec2 d=p-vec2(cos(an),sin(an))*0.12; float rd=length(d); a+=sin(rd*80.0-t*5.5)*exp(-rd*9.0)*0.3; }',
+    var g5=G[5], V2=T.Vector2, FTT=PMAT.uniforms.uT, SPD={value:RM?0.12:1}, q, j, TM=mat(16,'trav');
+    function carve(F0,seg){ var pr=F0.p, np=pr.length/3, Pp=[], I=[], i, k;
+      for(i=0;i<seg;i++){ var ph=i/seg*TAU, sn=Math.sin(ph), cs=Math.cos(ph), an=Math.atan2(cs,sn);
+        for(k=0;k<np;k++){ var r=pr[k*3]*fcarve(F0,an,pr[k*3+2]); Pp.push(r*sn,pr[k*3+1],r*cs); } }
+      for(i=0;i<seg;i++){ var i2=(i+1)%seg; for(k=0;k<np-1;k++){ var a0=i*np+k, b0=i2*np+k, c0=i2*np+k+1, d0=i*np+k+1; I.push(a0,b0,d0, c0,d0,b0); } }
+      var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(Pp,3)); geo.setIndex(I); geo.computeVertexNormals();
+      var me=new T.Mesh(geo,TM); me.position.set(FT.x,0,FT.z); me.castShadow=true; me.receiveShadow=true; g5.add(me); return me; }
+    carve(FPART.basin,192); carve(FPART.ped,128); carve(FPART.b1,192); carve(FPART.stem,64); carve(FPART.b2,128); carve(FPART.bud,64);
+    /* a small carved knob on the basin lip for each spout */
+    for(j=0;j<4;j++){ var an=Math.PI/4+j*Math.PI/2, kb=new T.Mesh(SPHG,TM); kb.position.set(FT.x+Math.cos(an)*0.885,FT.h+0.012,FT.z+Math.sin(an)*0.885); kb.scale.set(0.045,0.036,0.045); kb.castShadow=true; kb.receiveShadow=true; g5.add(kb); }
+    /* the water: one surface for the basin and each bowl, cut to its scalloped edge */
+    function wdisc(F0,seg){ var Pp=[0,0,0], I=[], i; for(i=0;i<seg;i++){ var ph=i/seg*TAU, sn=Math.sin(ph), cs=Math.cos(ph), r=F0.w*fcarve(F0,Math.atan2(cs,sn),1); Pp.push(r*sn,0,r*cs); }
+      for(i=0;i<seg;i++) I.push(0,1+i,1+(i+1)%seg);
+      var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(Pp,3)); geo.setIndex(I); return geo; }
+    var WFS=GLSL_FUN+'\n'+[
+      'uniform float uT; uniform float uS; uniform vec2 uC; uniform float uR, uN, uD, uF; uniform vec4 uRg; uniform vec3 uDeep; varying vec3 vW;',
+      /* rings from every stream's landing point, from the spouts, and from the stone rising out of the middle */
+      'float wv(vec2 p, float t){ float a=sin(dot(p,vec2(17.0,23.0))+t*1.6)*0.1+sin(dot(p,vec2(-29.0,13.0))-t*1.2)*0.08;',
+      '  for(int i=0;i<12;i++){ if(float(i)>=uRg.y) break; float an=6.2832*float(i)/uRg.y; float rd=length(p-vec2(cos(an),sin(an))*uRg.x); a+=sin(rd*95.0-t*5.0)*exp(-rd*12.0)*0.3; }',
+      '  if(uRg.w>0.5){ for(int i=0;i<4;i++){ float an=0.7854+1.5708*float(i); float rd=length(p-vec2(cos(an),sin(an))*uRg.z); a+=sin(rd*80.0-t*5.5)*exp(-rd*9.0)*0.3; } }',
+      '  float rc=abs(length(p)-uF); a+=sin(rc*70.0-t*3.6)*exp(-rc*9.0)*0.3;',
       '  return a; }',
-      'void main(){ vec2 p=vW.xz-uC; float t=uT*uS, e=0.003, r=length(p)/uR;',
+      'float fo(vec2 p, float t){ float f=0.0;',
+      '  for(int i=0;i<12;i++){ if(float(i)>=uRg.y) break; float an=6.2832*float(i)/uRg.y; f+=smoothstep(0.03,0.0,length(p-vec2(cos(an),sin(an))*uRg.x)); }',
+      '  if(uRg.w>0.5){ for(int i=0;i<4;i++){ float an=0.7854+1.5708*float(i); f+=smoothstep(0.036,0.0,length(p-vec2(cos(an),sin(an))*uRg.z)); } }',
+      '  f+=smoothstep(0.022,0.0,abs(length(p)-uF))*0.8;',
+      '  return min(1.0,f)*(0.55+0.45*vn(p*40.0+vec2(t*2.3,-t*1.7))); }',
+      'void main(){ vec2 p=vW.xz-uC; float t=uT*uS, e=0.003, sc=1.0-uD*(1.0-abs(cos(uN*0.5*atan(p.y,p.x)))), r=length(p)/(uR*sc);',
       '  float h0=wv(p,t), hx=wv(p+vec2(e,0.0),t), hz=wv(p+vec2(0.0,e),t);',
       '  vec3 n=normalize(vec3(-(hx-h0)/e*0.012, 1.0, -(hz-h0)/e*0.012));',
       '  vec3 v=normalize(cameraPosition-vW), rf=reflect(-v,n);',
@@ -4186,35 +4252,48 @@ function initGL(T){
       '  wall=mix(wall, mix(vec3(0.6,0.1,0.16),vec3(0.66,0.32,0.4),fbm(rq*3.0)), ro*0.6);',
       '  vec3 sky=mix(vec3(0.5,0.62,0.74), vec3(0.3,0.46,0.7), smoothstep(0.35,0.8,el));',
       '  vec3 rc=mix(wall, sky, smoothstep(0.2,0.34,el+0.06*fbm(p*6.0)));',
-      '  vec3 deep=mix(vec3(0.012,0.05,0.055), vec3(0.03,0.08,0.075), r*r);',
-      '  vec3 c=mix(deep, rc*0.62, clamp(fr*1.1,0.0,0.55))+sky*0.035;',
-      '  c+=vec3(0.42,0.5,0.55)*smoothstep(0.42,0.75,h0)*(1.0-0.7*r);',
-      /* a pale line where the water meets the stone, and white froth where the jets come down */
-      '  c+=vec3(0.45,0.5,0.5)*smoothstep(0.94,1.0,r)*0.5;',
-      '  float fo=smoothstep(0.2,0.02,r)*(0.55+0.45*vn(p*40.0+vec2(t*2.3,-t*1.7)));',
-      '  c=mix(c, vec3(1.05,1.08,1.1), fo*0.75);',
-      '  gl_FragColor=vec4(c,1.0); }'].join('\n')});
-    var wm=new T.Mesh(wg,WMAT); wm.position.set(FT.x,FT.wy,FT.z); g5.add(wm);
-    /* running water: streaks that travel along each jet and down the froth, brighter at the edges */
+      '  vec3 deep=mix(uDeep, uDeep*1.7, r*r);',
+      '  vec3 c=mix(deep, rc*0.66, clamp(fr*1.15,0.0,0.62))+sky*0.06;',
+      '  c+=vec3(0.45,0.55,0.6)*smoothstep(0.4,0.75,h0)*(1.0-0.5*r);',
+      /* a pale line where the water meets the stone, and white froth where the streams come down */
+      '  c+=vec3(0.45,0.5,0.5)*smoothstep(0.93,1.0,r)*0.5;',
+      '  c=mix(c, vec3(1.05,1.08,1.1), fo(p,t)*0.75);',
+      '  gl_FragColor=vec4(c,1.0); }'].join('\n');
+    function water(F0,wy,ring,lands,spr,mid,deep){
+      var m=new T.ShaderMaterial({uniforms:{uT:FTT, uS:SPD, uC:{value:new V2(-FT.x,FT.z)}, uR:{value:F0.w}, uN:{value:F0.n}, uD:{value:F0.d}, uF:{value:mid},
+        uRg:{value:new T.Vector4(ring,lands,spr,spr>0?1:0)}, uDeep:{value:new T.Vector3().fromArray(deep)}}, side:T.DoubleSide,
+        vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:WFS});
+      var wm=new T.Mesh(wdisc(F0,F0.n*16),m); wm.position.set(FT.x,wy,FT.z); g5.add(wm); }
+    water(FPART.basin,FT.wy,0.64,12,0.6,0.205,[0.02,0.075,0.08]);
+    water(FPART.b1,FPART.b1.wy,0.35,8,0,0.055,[0.05,0.075,0.07]);
+    water(FPART.b2,FPART.b2.wy,0.15,6,0,0.038,[0.06,0.085,0.08]);
+    /* running water: streaks that travel along each stream, brighter at the edges */
     function wet(ax,a0){ return new T.ShaderMaterial({uniforms:{uT:FTT, uS:SPD}, transparent:true, depthWrite:false, side:T.DoubleSide,
       vertexShader:'varying vec2 vU; varying float vE; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vec3 nv=normalize(normalMatrix*normal); vE=1.0-abs(dot(nv,normalize(-mv.xyz))); gl_Position=projectionMatrix*mv; }',
       fragmentShader:'uniform float uT; uniform float uS; varying vec2 vU; varying float vE;\nvoid main(){ float al='+(ax?'vU.y':'vU.x')+', ar='+(ax?'vU.x':'vU.y')+';'+
         ' float s=al*28.0-uT*uS*7.0, st=0.5+0.5*sin(s+1.6*sin(ar*12.566+s*0.4));'+
         ' vec3 c=vec3(0.84,0.92,0.98)*(1.0+0.45*st+0.35*vE); gl_FragColor=vec4(c,clamp('+a0.toFixed(2)+'+0.3*st+0.35*vE,0.0,0.96)); }'}); }
     var JM=wet(0,0.5);
-    for(j=0;j<4;j++){ var jp=[]; for(q=0;q<=20;q++){ var J=poolJet(j,q/20); jp.push(new T.Vector3(J[0],J[1],J[2])); }
-      var jm=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(jp),40,0.012,6,false),JM); jm.renderOrder=2; g5.add(jm); }
-    var fm=lathe([0.2,FT.wy+0.002, 0.15,FT.wy+0.02, 0.09,FT.wy+0.05, 0.04,FT.wy+0.07, 0.001,FT.wy+0.078],32,wet(1,0.35),false); fm.renderOrder=2;
+    /* water spilling from a lip: a thin thread, clear where it leaves the stone, broken into bright drops as it falls */
+    var FM=new T.ShaderMaterial({uniforms:{uT:FTT, uS:SPD}, transparent:true, depthWrite:false, side:T.DoubleSide,
+      vertexShader:'varying vec2 vU; varying float vE; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vec3 nv=normalize(normalMatrix*normal); vE=1.0-abs(dot(nv,normalize(-mv.xyz))); gl_Position=projectionMatrix*mv; }',
+      fragmentShader:'uniform float uT; uniform float uS; varying vec2 vU; varying float vE;\nvoid main(){ float s=vU.x*44.0-uT*uS*11.0, d=0.5+0.5*sin(s+2.0*sin(vU.y*12.566+s*0.3)), st=smoothstep(0.4,0.95,d);'+
+        ' vec3 c=vec3(0.86,0.93,0.99)*(1.0+0.5*st+0.3*vE); gl_FragColor=vec4(c,clamp(0.12+0.6*st+0.2*vE,0.0,0.85)*smoothstep(0.0,0.1,vU.x)); }'});
+    for(j=0;j<FJ.length;j++){ var jp=[], JJ=FJ[j]; for(q=0;q<=20;q++){ var V=fjet(JJ,q/20); jp.push(new T.Vector3(V[0],V[1],V[2])); }
+      var jm=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(jp),32,(MOB?1.3:1)*(JJ[5]?(j<6?0.0065:0.0085):(j<14?0.0045:0.0055)),6,false),JJ[5]?JM:FM); jm.renderOrder=2; g5.add(jm); }
+    /* a little dome of water where the crown springs from the bud */
+    var cap=new T.Mesh(new T.SphereGeometry(0.014,10,8),wet(1,0.4)); cap.position.set(FT.x,1.004,FT.z); cap.renderOrder=2; g5.add(cap);
     /* a few fallen petals afloat: crimson and pink roses, one bract of magenta bougainvillea */
     var PC=[[0.36,0.008,0.04],[0.9,0.34,0.45],[0.82,0.8,0.78],[0.72,0.02,0.32],[0.88,0.26,0.42]], pr=rng(1206), pd=new T.Object3D(), pc=new T.Color();
-    var pim=new T.InstancedMesh(petalGeo(),mat(0,'w',{tr:0.06}),15);
-    for(j=0;j<15;j++){ var pa=pr()*TAU, prr=0.3+pr()*(RI-0.4); pd.position.set(FT.x+Math.cos(pa)*prr,FT.wy+0.004,FT.z+Math.sin(pa)*prr); pd.rotation.set(0,pr()*TAU,0); pd.scale.setScalar(0.03+pr()*0.012); pd.updateMatrix(); pim.setMatrixAt(j,pd.matrix);
+    var pim=new T.InstancedMesh(petalGeo(),mat(0,'w',{tr:0.06}),16);
+    for(j=0;j<16;j++){ var pa=pr()*TAU, low=j<12, prr=low?0.66+pr()*0.12:0.36+pr()*0.06; pd.position.set(FT.x+Math.cos(pa)*prr,(low?FT.wy:FPART.b1.wy)+0.004,FT.z+Math.sin(pa)*prr); pd.rotation.set(0,pr()*TAU,0); pd.scale.setScalar(low?0.028+pr()*0.012:0.022+pr()*0.006); pd.updateMatrix(); pim.setMatrixAt(j,pd.matrix);
       var c5=PC[Math.floor(pr()*PC.length)]; pc.setRGB(c5[0],c5[1],c5[2]); pim.setColorAt(j,pc); }
     pim.castShadow=false; pim.receiveShadow=true; pim.frustumCulled=false; g5.add(pim);
-    /* the sun catching the water: glints on the surface, spray along the jets and over the froth */
-    cloud(g5,MOB?50:80,function(qq,o){ var a=PR()*TAU, rr=Math.sqrt(PR())*(RI-0.06); o.x=FT.x+Math.cos(a)*rr; o.z=FT.z+Math.sin(a)*rr; o.y=FT.wy+0.01; col(o,[1,0.98,0.92],0.2+0.8*Math.pow(PR(),2)); o.s=0.006+0.007*PR(); o.d=0.004; o.v=1.2+2.6*PR(); });
-    cloud(g5,MOB?50:90,function(qq,o){ var J=poolJet(Math.floor(PR()*4),0.15+PR()*0.85); o.x=J[0]+(PR()-0.5)*0.03; o.y=J[1]+(PR()-0.5)*0.03; o.z=J[2]+(PR()-0.5)*0.03; col(o,[1,1,1],0.45+0.7*PR()); o.s=0.005+0.006*PR(); o.d=0.015+0.02*PR(); o.v=0.8+2.0*PR(); });
-    cloud(g5,40,function(qq,o){ var a=PR()*TAU, rr=PR()*0.2; o.x=FT.x+Math.cos(a)*rr; o.z=FT.z+Math.sin(a)*rr; o.y=FT.wy+0.02+PR()*0.12; col(o,[1,1,1],0.5+0.7*PR()); o.s=0.005+0.006*PR(); o.d=0.02+0.03*PR(); o.v=1.0+2.5*PR(); });
+    /* the sun catching the water: glints on the basin and the lower bowl, spray along the streams, a little mist where they land */
+    cloud(g5,MOB?40:70,function(qq,o){ var a=PR()*TAU, rr=0.26+Math.sqrt(PR())*0.5; o.x=FT.x+Math.cos(a)*rr; o.z=FT.z+Math.sin(a)*rr; o.y=FT.wy+0.01; col(o,[1,0.98,0.92],0.2+0.8*Math.pow(PR(),2)); o.s=0.006+0.007*PR(); o.d=0.004; o.v=1.2+2.6*PR(); });
+    cloud(g5,MOB?14:24,function(qq,o){ var a=PR()*TAU, rr=0.08+Math.sqrt(PR())*0.34; o.x=FT.x+Math.cos(a)*rr; o.z=FT.z+Math.sin(a)*rr; o.y=FPART.b1.wy+0.008; col(o,[1,0.98,0.92],0.2+0.7*Math.pow(PR(),2)); o.s=0.005+0.005*PR(); o.d=0.003; o.v=1.2+2.6*PR(); });
+    cloud(g5,MOB?60:110,function(qq,o){ var V=fjet(FJ[Math.floor(PR()*FJ.length)],0.1+PR()*0.9); o.x=V[0]+(PR()-0.5)*0.02; o.y=V[1]+(PR()-0.5)*0.02; o.z=V[2]+(PR()-0.5)*0.02; col(o,[1,1,1],0.4+0.6*PR()); o.s=0.004+0.005*PR(); o.d=0.01+0.015*PR(); o.v=0.8+2.0*PR(); });
+    cloud(g5,MOB?24:40,function(qq,o){ var V=fjet(FJ[Math.floor(PR()*FJ.length)],1), a=PR()*TAU, rr=PR()*0.03; o.x=V[0]+Math.cos(a)*rr; o.z=V[2]+Math.sin(a)*rr; o.y=V[1]+0.01+PR()*0.05; col(o,[1,1,1],0.45+0.6*PR()); o.s=0.004+0.005*PR(); o.d=0.01+0.02*PR(); o.v=1.0+2.5*PR(); });
   })();
 
   /* the night sky: black overhead, a low warm glow from the city on the horizon */

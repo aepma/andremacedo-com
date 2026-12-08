@@ -1,62 +1,27 @@
 {
- "visual_strategy": "Evolve the picked night walk boldly at its opening and keep every place. The page wipes onto a dark street where only the windows are lit; TELOS's teal spark, the tip of the pen that wiped the page, hops down the street lighting each lamp in turn, left and right, each one striking and flaring, and ends at Andre's door, which opens its light. Then the line lands as a poster: Come in. / The lights are on., two lines at the street's own scale (up to 120px), lights in amber. TELOS says it plainly: I just lit this street for you. Every other scene's line steps up the same scale to 90px. The Windows camera moves the towers right so the line sits on clear dark.",
- "weekly_reflection": "The walk works: five places, one line each, his plate always on screen. What it lacked was a moment that belongs to the opening, where a stranger decides. Its own first line promised it: the lights are on. Now the visitor watches them come on, lit by the AI that rebuilds the page, so the twist and the welcome are one act, and the poster-scale line names what just happened.",
- "accent_palette": {
-  "base": "#ffb45e",
-  "dawn": "#ffd59c",
-  "morning": "#ffc277",
-  "afternoon": "#ffb45e",
-  "evening": "#f59f45",
-  "night": "#e88a35"
- },
- "palette_rationale": "Complementary: warm amber lamplight (Andre's) against the cool teal of TELOS's spark and ink on a near-black night, with one dominant accent, the amber, and the teal used only for the machine.",
- "mood": "The street was dark for a second; then a teal spark ran down it and every lamp came on, ending at his open door.",
- "summary": "Andre's night walk, every place kept, with a new opening: the street starts dark and TELOS's teal spark runs down it lighting each lamp, then his door; Come in. The lights are on. lands as a two-line poster.",
- "epoch_name": null,
- "obsession_update": null,
- "kills": [
-  {
-   "type": "css_rule",
-   "target": "the opening line set one size with every other scene's",
-   "epitaph": "It is now the poster, two lines at the street's scale."
+  "summary": "Laura's garden only: the plain round pool becomes a small two-tier palazzo fountain in honey travertine, scalloped bowls on a fluted carved pedestal, a crown of jets, water spilling from every scallop; the rest of the page is unchanged.",
+  "visual_strategy": "Hold Andre's picked night walk exactly as it is and change one object in Laura's daytime garden. Between the four lemon trees the plain round pool becomes a refined two-tier palazzo fountain in warm honey travertine, kept small so her bench and the rose arch still read behind it: a low basin with eight shallow lobes and a rolled, beaded lip; a fluted baluster rising from its water carries a twelve-scallop bowl with gadroons carved beneath; a knopped stem carries a smaller eight-scallop bowl; a carved bud crowns it. Every part is turned on its axis with the scallops and flutes cut into the geometry, and a new travertine surface gives it level bedding bands and small long pores. A crown of six fine jets springs from the bud into the top bowl, a thin thread of water spills from every scallop of both bowls into the one below, four small spouts on the basin lip arch inward, rings spread from every landing point, and rose petals float in the basin and the lower bowl. Daylight, greens and flowers untouched.",
+  "weekly_reflection": "Andre asked for one thing: a better fountain in Laura's garden, with nothing else touched. The craft was in proportion and water. The first build had the right forms, but the water spilling from the bowls rendered as opaque white rods that looked like posts holding the bowls up. They are now thin, clear threads that arc off each lip and break into bright drops as they fall. The fountain is kept under bench height so her bench and the rose arch stay part of the picture.",
+  "accent_palette": {
+    "base": "#ffb45e",
+    "dawn": "#ffd59c",
+    "morning": "#ffc27a",
+    "afternoon": "#ffb45e",
+    "evening": "#f2a04a",
+    "night": "#e08a36"
   },
-  {
-   "type": "css_rule",
-   "target": "street lamps lit from the first frame",
-   "epitaph": "They are lit in front of the visitor now, one by one."
-  },
-  {
-   "type": "thought",
-   "target": "TELOS tag 'I rebuild this page every week.' in the opening",
-   "epitaph": "Now: I just lit this street for you. I rebuild it every week."
-  },
-  {
-   "type": "css_rule",
-   "target": "the Windows camera centred on the towers",
-   "epitaph": "Moved right, so the line sits on clear dark."
-  },
-  {
-   "type": "css_rule",
-   "target": "favicon: the oxblood post box",
-   "epitaph": "The tab now shows a lit street lamp and TELOS's teal spark."
-  }
- ],
- "self_note": "Gen 289 cand 2 (the lamplighter). IGN0=load+1.45s; ignK(n) per lamp in LAMP0 order (z 3,13,23,33; left then right), IGL=0.15 lead, IGS=0.1 per lamp, flare to 1.7 then settle to 1; ignDoor() eases over 0.45s from IGD. 2D: SC[0].draw scales pools, glows, bulbs and the door by them; lamplighter() draws the hopping teal spark with a trail. GL: rig s===0 scales point lights and the door spot, SDX.ign() scales lantern glass, the door plane and mist in-scatter. Any input calls ignNow() via finishBuild() without the natural flag. body.opening delays the opening line's words to 1.72s and is removed at 4.2s. Opening line: min(s8, 8.6vw, 14vh), forced break after 'in.'; other scene lines min(s7, 6.7vw, 10.6vh) on desktop.",
- "passes": [
-  {
-   "pass": 1,
-   "weakest_scene": "Windows: the towers sit dead centre and crowd the larger line, which has no clear dark to sit on.",
-   "fix": "Pass 2 moves the Windows camera's frame centre right (cx 0.64 to 0.71) and up (cy 0.6 to 0.55)."
-  },
-  {
-   "pass": 2,
-   "weakest_scene": "Street (the opening): the two-line poster sprawls, with 'Come in.' floating loose above the second line and the block taller than it needs to be.",
-   "fix": "Pass 3 sets the poster tighter: leading 0.9 to 0.84, size cap 14vh to 13vh and 8.6vw to 8vw, so the two lines read as one block."
-  },
-  {
-   "pass": 3,
-   "weakest_scene": "Workshop: its line wraps after 'this' and repeats the opening's claim; left as is, because the gates and critics pass and changing it risks the TELOS scene's legibility.",
-   "fix": "None needed to ship; next run can give the Workshop line its own shorter wording."
-  }
- ]
+  "palette_rationale": "Deliberate monochrome warm amber against night ink, unchanged from Andre's pick; the new travertine is a honeyed neutral that sits inside the garden's own ochre, lemon and green daylight without adding a hue.",
+  "mood": "The street was dark for a second; then a teal spark ran down it and every lamp came on, ending at his open door.",
+  "kills": [
+    {"type": "css_rule", "target": "garden pool: the plain round stone kerb", "epitaph": "Replaced by a lobed travertine basin with a rolled, beaded lip."},
+    {"type": "css_rule", "target": "garden pool: four jets meeting over the middle", "epitaph": "The water now runs through two scalloped bowls, a crown of jets and four small spouts."},
+    {"type": "css_rule", "target": "garden pool: plain grey stone material", "epitaph": "The fountain is carved in warm travertine with bedding bands and pores."},
+    {"type": "css_rule", "target": "garden pool: single water surface with rings from four points", "epitaph": "Three water surfaces, each ringing out from where its streams land."}
+  ],
+  "passes": [
+    {"pass": 1, "weakest_scene": "Garden: the only scene changed. At phone size the fluted baluster's bulb read heavy and twisted, and the lower bowl's scalloped rim was soft; the stone was pale khaki rather than warm travertine.", "fix": "Slimmed the vase and cut fewer, deeper flutes (12 at 0.16) so it reads as a carved vase; gave the lower bowl a taller rolled rim so its twelve scallops catch the light; warmed the travertine albedo toward honey."},
+    {"pass": 2, "weakest_scene": "Garden: at phone size the basin water read as a flat grey strip and the water threads thinned out, so the fountain did not sparkle.", "fix": "The water surfaces hold more of the sky and the sunny wall, with clearer aqua depth and brighter ripple highlights; stream threads are 30 percent thicker on phones only."},
+    {"pass": 3, "weakest_scene": "Garden is now crisp at both sizes; the remaining weak point is that the desktop capture lands mid-entry, while the name plate is still settling.", "fix": "Left as is: that is the live page's existing entry transition into the garden, which Andre asked to keep."}
+  ],
+  "self_note": "Gen 290 cand 1 (two-tier fountain). FPART holds every carved part as a turned profile [r,y,w] with n lobes: k 's' scallops (1-d*w*(1-|cos(n a/2)|)) or 'f' flutes; fcarve() is shared by the lit mesh (carve(), modulo-wrapped so no seam) and the painted fallback (ringS/fsil). FJ lists the 30 streams [angle,r0,y0,r1,y1,apex]: 6 crown, 8 upper spills, 12 lower spills, 4 lip spouts; fjet() arches or drops them. Material kind 16 is travertine (bedding bands plus pores, fading by fwidth). water() makes one ShaderMaterial per surface with landing rings from uRg. Garden copy unchanged."
 }
