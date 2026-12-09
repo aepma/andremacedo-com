@@ -942,3 +942,6 @@ Laura's garden only: the plain round pool becomes a small two-tier palazzo fount
 ## gen 291 (weekly, 2026-12-09)
 Laura's garden only: a small Renaissance bifora in pale stone set in the wall above her bench, two arched lights on a slender column under an oculus, ringed by rusticated voussoirs and a keystone, open onto a glittering blue Mediterranean with a headland village, an island and a sail; the rest of th
 [gen 291] CONTRAST MISS: 1 elements below 4.5:1
+
+## gen 292 (weekly, 2026-12-09)
+Laura's garden only: the lemon-tree pots become small fluted terracotta urns on square plinths, rims level with the bench seat, with a scroll handle on each side and carved flutes, pearls and rounded lobes like the fountain's.

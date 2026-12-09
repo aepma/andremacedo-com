@@ -1716,7 +1716,7 @@ SC[4]={
 
 /* ---------- the garden behind Laura's window: off the walk ----------
    An Italian garden on a summer afternoon. A gravel walk runs between two lawns edged with
-   clipped box, past two pairs of lemon trees in stone pots, to her bench against a warm
+   clipped box, past two pairs of lemon trees in carved terracotta urns, to her bench against a warm
    ochre wall. An iron arch stands over the bench, smothered in roses, so the whole walk ends in
    a frame of flowers round her seat. On either side a low pergola carries bougainvillea, magenta
    on the left and violet on the right, which pours over the wall, the beams and the side walls;
@@ -1737,12 +1737,42 @@ var GLAWN=[[-7.1,-2.67,0.4,7.88],[2.67,7.1,0.4,7.88]];
 var GBOX=[[-7.5,9.15,-1.13,9.37],[1.13,9.15,7.5,9.37],[-1.35,9.37,-1.13,10],[1.13,9.37,1.35,10],
   [-7.1,7.88,-2.67,8.1],[2.67,7.88,7.1,8.1],[-7.32,0.4,-7.1,8.1],[7.1,0.4,7.32,8.1],[-2.67,0.4,-2.45,8.1],[2.45,0.4,2.67,8.1]], GBH=0.34;
 var GPOTS=[[-1.75,8.4],[1.75,8.4],[-1.75,6.2],[1.75,6.2]];
-var POT={h:0.56, rt:0.43, rb:0.3, ty:1.38, cy:1.95, cr:0.62};
+/* the pots: small garden urns in terracotta, after the Medici vase, rim level with the bench's seat and a
+   third as wide as the fountain, whose flutes and gadroons they repeat. From the ground up: a square
+   plinth (half its side, its height), a moulded foot, a cup of gadroons, a row of pearls, a fluted bell,
+   eggs under the rim, a rolled lip; a scroll handle on either side. Each band of the outline is a list of
+   radius and height; nf flutes go round */
+var POT={h:0.46, ty:1.38, cy:1.95, cr:0.62, soil:0.43, si:0.262, nf:20, pl:[0.18,0.046],
+  foot:[0.15,0.046, 0.16,0.049, 0.165,0.057, 0.163,0.066, 0.154,0.072, 0.154,0.072, 0.14,0.075, 0.126,0.082, 0.117,0.092, 0.114,0.102, 0.118,0.111, 0.118,0.111, 0.13,0.113, 0.133,0.118, 0.129,0.123, 0.122,0.126, 0.122,0.126],
+  fil:[0.249,0.352, 0.256,0.354, 0.259,0.359, 0.257,0.364, 0.252,0.366, 0.252,0.366],
+  lip:[0.288,0.402, 0.288,0.402, 0.297,0.404, 0.307,0.41, 0.312,0.42, 0.311,0.431, 0.304,0.439, 0.296,0.442, 0.296,0.442, 0.299,0.445, 0.301,0.45, 0.297,0.457, 0.288,0.46],
+  ins:[0.276,0.459, 0.267,0.452, 0.262,0.44, 0.262,0.4]};
+/* the outline as rows [radius, height, band]: 0 plain, 1 gadroons, 2 pearls, 3 flutes, 4 eggs, 5 inside; k scales how fine */
+function potRows(k){
+  var V=[], i, n, t, S=Math.sin, K=Math.cos;
+  function add(L,b){ for(var q=0;q<L.length;q+=2) V.push([L[q],L[q+1],b]); }
+  add(POT.foot,0);
+  n=Math.round(18*k); for(i=0;i<=n;i++){ t=i/n*Math.PI/2; V.push([0.122+0.11*Math.pow(S(t),0.85), 0.126+0.079*(1-K(t)), 1]); }
+  add([0.222,0.206, 0.222,0.206],0);
+  n=Math.max(4,Math.round(8*k)); for(i=0;i<=n;i++) V.push([0.223,0.206+0.023*i/n,2]);
+  add([0.208,0.23, 0.208,0.23],0);
+  n=Math.round(32*k); for(i=0;i<=n;i++){ t=i/n; V.push([0.208+0.041*Math.pow(t,2.1), 0.23+0.122*t, 3]); }
+  add(POT.fil,0);
+  n=Math.round(14*k); for(i=0;i<=n;i++){ t=i/n*Math.PI/2; V.push([0.252+0.036*S(t), 0.366+0.036*(1-K(t)), 4]); }
+  add(POT.lip,0); add(POT.ins,5);
+  return V;
+}
+/* a handle: a stem that grows out of the cup of gadroons and curls over under the rim like a fern, ending in
+   a button. Points [out from the middle, height, half its thickness], from the cup to the heart of the curl */
+var POTH=(function(){
+  var o=[], n=64, ds=0.28/n, x=0.215, y=0.178, th=0.5, i, q;
+  for(i=0;i<=n;i++){ q=i/n; o.push([x,y,0.0175-0.0105*Math.pow(q,0.8)]); th+=(4+110*q*q*q*q)*ds; x+=Math.cos(th)*ds; y+=Math.sin(th)*ds; }
+  return o; })();
 var GCYP=[[-9.2,17.5,8.2],[9.6,18.5,9],[-3.7,15.2,9.6],[6.2,15.6,7.4],[-5.3,13.4,8.4],[4.5,13.6,8.8]];
 var CYPP=[[0,0],[0.35,0.04],[0.6,0.2],[0.66,0.36],[0.58,0.56],[0.4,0.76],[0.18,0.92],[0,1]];
 var GHOUSE=[{x0:1.2,x1:12.5,z:21,h:8.4,c:[0.92,0.76,0.52]},{x0:-15,x1:-6.5,z:24,h:6.6,c:[0.9,0.66,0.56]}];
 /* albedo, linear, shared by the lit city and the painted fallback */
-var GC={pot:[0.6,0.31,0.19], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
+var GC={pot:[0.57,0.222,0.126], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
   leaf:[0.12,0.3,0.08], leafIn:[0.04,0.1,0.026], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04], stone:[0.7,0.6,0.46], trav:[0.82,0.6,0.37], istr:[0.84,0.8,0.71]};
 /* her window: a small Renaissance bifora set in the wall over her bench, in pale Istrian stone. A
    round-headed opening (half-width a, from the sill y0, springing at ys) is filled by two round-arched
@@ -2022,14 +2052,38 @@ function gardenBench(){
   L(b.x0+0.02,0.66,b.zf-0.06,b.x0+0.02,0.66,b.zb+0.05,0,901); L(b.x1-0.02,0.66,b.zf-0.06,b.x1-0.02,0.66,b.zb+0.05,0,902);
   flush();
 }
-/* a lemon tree in a stone pot: the pot, its trunk, the round crown and its lemons */
+/* the painted fallback's urn: its flutes, gadroons, pearls and eggs as plain strokes, light on the sunny side */
+function potInk(px,pz){
+  var a=1-GLMIX; if(a<0.01) return; var c0=proj(px,0.2,pz); if(!c0) return;
+  var m=F/c0[2], av=Math.atan2(C.z-pz,C.x-px), DK=sRGB(GC.pot,0.42), LT=sRGB(GC.pot,1.5), st=TAU/POT.nf, i;
+  function at(b,r,y){ return proj(px+r*Math.cos(av+b),y,pz+r*Math.sin(av+b)); }
+  function line(q,w,col){ ctx.beginPath(); for(var j=0;j<q.length;j++){ var c=at(q[j][0],q[j][1],q[j][2]); if(!c) return; if(j) ctx.lineTo(c[0],c[1]); else ctx.moveTo(c[0],c[1]); } ctx.strokeStyle=col; ctx.lineWidth=Math.max(0.6,w*m); ctx.stroke(); }
+  function dot(b,r,y,w,h,col){ var c=at(b,r,y); if(!c) return; ctx.fillStyle=col; ctx.beginPath(); ctx.ellipse(c[0],c[1],Math.max(0.5,w*m*Math.cos(b)),Math.max(0.5,h*m),0,0,TAU); ctx.fill(); }
+  function hoop(r,y,w,col){ var q=[]; for(var j=0;j<=20;j++) q.push([-1.5+3*j/20,r,y]); line(q,w,col); }
+  ctx.globalAlpha=a; ctx.lineCap='round'; ctx.lineJoin='round';
+  hoop(0.165,0.058,0.012,LT); hoop(0.115,0.098,0.022,DK); hoop(0.132,0.118,0.008,LT);
+  for(i=-5;i<5;i++){ var b=(i+0.5)*st; if(Math.abs(b)>1.45) continue; line([[b,0.14,0.136],[b,0.2,0.165],[b,0.23,0.194]],0.008,DK); }
+  for(i=-4;i<=4;i++){ var f=(i+0.5)*st; line([[f,0.209,0.252],[f,0.216,0.29],[f,0.236,0.33]],0.032*Math.max(0.25,Math.cos(f)),DK); line([[f-st*0.5,0.209,0.24],[f-st*0.5,0.218,0.295],[f-st*0.5,0.24,0.34]],0.01,LT); }
+  hoop(0.224,0.218,0.02,DK); for(i=-9;i<=9;i++) dot(i*st/2,0.232,0.218,0.011,0.011,LT);
+  hoop(0.27,0.384,0.03,DK); for(i=-4;i<=4;i++) dot((i+0.5)*st,0.276,0.386,0.026,0.015,LT);
+  hoop(0.258,0.359,0.009,LT); hoop(0.312,0.422,0.026,LT); hoop(0.3,0.442,0.006,DK);
+  ctx.globalAlpha=1;
+}
+/* a lemon tree in its terracotta urn: the plinth, the urn and its handles, the trunk, the round crown and its lemons */
 function lemonTree(px,pz){
-  var i, ST='~'+sRGB(GC.pot,1.05);
-  P([px-POT.rb,0,pz, px+POT.rb,0,pz, px+POT.rt,POT.h,pz, px-POT.rt,POT.h,pz],ST,0);
-  var rim=[]; for(i=0;i<18;i++){ var a=i/18*TAU; rim.push(px+(POT.rt+0.04)*Math.cos(a), POT.h+0.04, pz+(POT.rt+0.04)*Math.sin(a)); }
-  P(rim,ST,1);
-  L(px-POT.rt*0.92,POT.h-0.12,pz,px+POT.rt*0.92,POT.h-0.12,pz,2,pz*7.1); flush();
-  P([px-0.045,POT.ty,pz, px+0.045,POT.ty,pz, px+0.05,POT.h+0.04,pz, px-0.05,POT.h+0.04,pz],'~'+sRGB(GC.wood,0.8),1);
+  var i, n, sil=[], hw=POT.pl[0], ph=POT.pl[1], CY='~'+sRGB(GC.pot,0.95), sd=px<C.x?1:-1, V=lemonTree.V||(lemonTree.V=potRows(0.5).filter(function(v){ return v[2]!==5; }));
+  function ring(r,y){ var o=[]; for(var q=0;q<26;q++){ var a=q/26*TAU; o.push(px+r*Math.cos(a),y,pz+r*Math.sin(a)); } return o; }
+  P([px-hw,ph,pz-hw, px+hw,ph,pz-hw, px+hw,ph,pz+hw, px-hw,ph,pz+hw],'~'+sRGB(GC.pot,1.15),null);
+  P([px+sd*hw,0,pz-hw, px+sd*hw,ph,pz-hw, px+sd*hw,ph,pz+hw, px+sd*hw,0,pz+hw],'~'+sRGB(GC.pot,0.6),null);
+  P([px-hw,0,pz-hw, px+hw,0,pz-hw, px+hw,ph,pz-hw, px-hw,ph,pz-hw],'~'+sRGB(GC.pot,0.8),null);
+  for(n=-1;n<=1;n+=2){ var out=[], inn=[], A, B, D, l; for(i=0;i<POTH.length;i+=2){ D=POTH[i]; A=POTH[Math.max(0,i-1)]; B=POTH[Math.min(POTH.length-1,i+1)]; l=Math.hypot(B[0]-A[0],B[1]-A[1]); var ox=(B[1]-A[1])/l*D[2], oy=-(B[0]-A[0])/l*D[2];
+      out.push([px+n*(D[0]+ox),D[1]+oy,pz]); inn.unshift([px+n*(D[0]-ox),D[1]-oy,pz]); }
+    var hp=[]; out.concat(inn).forEach(function(v){ hp.push(v[0],v[1],v[2]); }); P(hp,'~'+sRGB(GC.pot,0.85),null); }
+  for(i=0;i<V.length;i++) sil.push(px+V[i][0]+(V[i][2]===2?0.011:0),V[i][1],pz);
+  for(i=V.length-1;i>=0;i--) sil.push(px-V[i][0]-(V[i][2]===2?0.011:0),V[i][1],pz);
+  P(sil,CY,null); potInk(px,pz);
+  P(ring(0.301,POT.h-0.006),'~'+sRGB(GC.pot,1.3),null); P(ring(POT.si,POT.h-0.016),'~'+sRGB(GC.soil,0.8),null);
+  P([px-0.045,POT.ty,pz, px+0.045,POT.ty,pz, px+0.05,POT.soil+0.02,pz, px-0.05,POT.soil+0.02,pz],'~'+sRGB(GC.wood,0.8),1);
   var c=proj(px,POT.cy,pz); if(!c) return;
   var R=F*POT.cr*1.04/c[2];
   ctx.beginPath(); ctx.arc(c[0],c[1],R,0,TAU); knockFill(sRGB(GC.leaf,1.5));
@@ -4097,13 +4151,63 @@ function initGL(T){
   box(g,GB.x0+0.03,0,GB.zf-0.04,GB.x0+0.12,0.66,GB.zf+0.04,5,true,'iron'); box(g,GB.x1-0.12,0,GB.zf-0.04,GB.x1-0.03,0.66,GB.zf+0.04,5,true,'iron');
   box(g,GB.x0+0.03,0,GB.zb+0.03,GB.x0+0.12,1.02,GB.zb+0.11,5,true,'iron'); box(g,GB.x1-0.12,0,GB.zb+0.03,GB.x1-0.03,1.02,GB.zb+0.11,5,true,'iron');
   box(g,GB.x0,0.62,GB.zf-0.04,GB.x0+0.05,0.68,GB.zb+0.06,5,true,'iron'); box(g,GB.x1-0.05,0.62,GB.zf-0.04,GB.x1,0.68,GB.zb+0.06,5,true,'iron');
-  /* lemon trees in stone pots */
-  var POTG=new T.CylinderGeometry(POT.rt,POT.rb,POT.h,28), RIMG=new T.TorusGeometry(POT.rt+0.02,0.05,8,28), BANDG=new T.TorusGeometry(1,0.022,6,28), SPHG=new T.SphereGeometry(1,22,16);
+  /* lemon trees in terracotta urns: the outline turned round its axis with the flutes, gadroons, pearls and
+     eggs cut into it, two scroll handles and the plinth, all one piece. The clay is coloured as it ages:
+     dark and red in the hollows, a pale bloom of lime where it weathers */
+  function potGeo(NA,k){
+    var V=potRows(k), M=V.length, NF=POT.nf, P0=[], Cl=[], I=[], i, j, q, e;
+    function sat(x){ return x<0?0:(x>1?1:x); }
+    function paint(x,y,z,sh,ph){
+      var n=Math.sin(ph*3+y*31)+0.7*Math.sin(ph*7-y*47+1.3)+0.8*Math.sin(ph*2-y*19+4), lm=sat((n-0.5)/1.6)*(0.25+0.75*sat(1-y/0.4))*0.42, d=sat(1-sh);
+      P0.push(x,y,z); Cl.push(sh*(1+0.06*lm), sh*(1-0.14*d)*(1+0.34*lm), sh*(1-0.24*d)*(1+0.6*lm)); }
+    function cut(a,r,y,b,j){
+      var x, t, w, g;
+      if(b===1){ t=(y-0.126)/0.079; x=2*(a*NF%1)-1; g=Math.max(0,(t-0.72)/0.26); return 0.026*(0.35+0.65*sat(t*2.2))*(Math.sqrt(Math.max(0,1-x*x*0.97-g*g))-1); }
+      if(b===2){ x=2*(a*NF*2%1)-1; t=(y-0.2175)/0.0115; return 0.0125*Math.sqrt(Math.max(0,1-x*x*1.05-t*t)); }
+      if(b===3){ x=2*((a*NF+0.5)%1)-1; w=Math.PI*r/NF*0.84; g=Math.max(0,Math.abs(y-0.291)-(0.052-w)); t=x*Math.PI*r/NF; return -0.02*Math.sqrt(Math.max(0,1-(t*t+g*g)/(w*w))); }
+      if(b===4){ x=2*(a*NF%1)-1; t=(y-0.385)/0.021; e=Math.sqrt(x*x*1.35+t*t*0.8);
+        return e<1?0.016*Math.sqrt(1-e*e):0; }
+      return 0; }
+    var D=[0,0.026,0.011,0.02,0.013,1];
+    for(i=0;i<NA;i++){ var ph=i/NA*TAU, sn=Math.sin(ph), cs=Math.cos(ph); P0.length=P0.length; V.H=V.H||[]; for(j=0;j<M;j++) V.H[i*M+j]=cut(i/NA,V[j][0],V[j][1],V[j][2],j); }
+    var mean=[]; for(j=0;j<M;j++){ q=0; for(i=0;i<NA;i++) q+=V.H[i*M+j]; mean.push(q/NA); }
+    for(i=0;i<NA;i++){ ph=i/NA*TAU; sn=Math.sin(ph); cs=Math.cos(ph);
+      for(j=0;j<M;j++){ var R0=V[j], y=R0[1], h=V.H[i*M+j], c0=(h-mean[j])/D[R0[2]], sh=1;
+        if(R0[2]&&R0[2]<5) sh=1+(c0>0?0.2:0.72)*Math.max(-1,Math.min(1,c0*1.35));
+        if(R0[2]===5) sh=0.55;
+        if(y<0.054) sh*=0.72+0.28*(y-0.046)/0.008;
+        if(y>0.07&&y<0.115) sh*=0.66+0.34*sat(Math.abs(y-0.096)/0.024);
+        if(y>=0.125&&y<0.17) sh*=0.58+0.42*sat((y-0.125)/0.045);
+        if(y>=0.229&&y<0.25) sh*=0.8+0.2*(y-0.229)/0.021;
+        if(y>0.3&&y<0.36&&R0[2]===3) sh*=1-0.26*sat((y-0.3)/0.052);
+        if(y>=0.352&&y<0.4) sh*=0.7+0.3*sat((y-0.36)/0.04);
+        paint((R0[0]+h)*sn,y,(R0[0]+h)*cs,sh,ph); } }
+    for(i=0;i<NA;i++){ var i2=(i+1)%NA; for(j=0;j<M-1;j++){ var a0=i*M+j, b0=i2*M+j; I.push(a0,b0,a0+1, b0+1,a0+1,b0); } }
+    /* the handles: the scroll swept with an oval section, broader than it is thick; a button at each curl */
+    function sweep(sg){
+      var n=POTH.length, m=10, B0=P0.length/3, u, v;
+      for(u=0;u<n;u++){ var A=POTH[Math.max(0,u-1)], B=POTH[Math.min(n-1,u+1)], tx=B[0]-A[0], ty=B[1]-A[1], tl=Math.hypot(tx,ty), C1=POTH[u], w=u===n-1?0.25:1;
+        for(v=0;v<m;v++){ var va=v/m*TAU, rr=C1[2]*Math.cos(va)*w, zz=C1[2]*1.75*Math.sin(va)*w, X=C1[0]+ty/tl*rr, Y=C1[1]-tx/tl*rr, rb=0.5+0.5*Math.cos(va);
+          paint(sg*X,Y,sg*zz,(0.66+0.36*sat((X-0.23)/0.05))*(0.62+0.4*rb),va+u); } }
+      for(u=0;u<n-1;u++) for(v=0;v<m;v++){ var v2=(v+1)%m, p0=B0+u*m+v, p1=B0+u*m+v2; I.push(p0,p0+m,p1, p1+m,p1,p0+m); }
+      [POTH[n-1]].forEach(function(E){ var B1=P0.length/3, a, b;
+        for(a=0;a<=6;a++) for(b=0;b<10;b++){ var la=a/6*Math.PI, lb=b/10*TAU; paint(sg*(E[0]+0.0135*Math.sin(la)*Math.cos(lb)), E[1]+0.0135*Math.sin(la)*Math.sin(lb), sg*0.021*Math.cos(la), 0.92, lb); }
+        for(a=0;a<6;a++) for(b=0;b<10;b++){ var b2=(b+1)%10, s0=B1+a*10+b, s1=B1+a*10+b2; I.push(s0,s0+10,s1, s1+10,s1,s0+10); } });
+    }
+    sweep(1); sweep(-1);
+    /* the plinth: a square block with its top edge chamfered */
+    var hw=POT.pl[0], ph1=POT.pl[1], cf=0.009;
+    for(q=0;q<4;q++){ var qa=q*Math.PI/2, qc=Math.cos(qa), qs=Math.sin(qa);
+      [[hw,0,hw,0.024,0.68,0.92],[hw,0.024,hw-cf,0.03,1.06,1],[hw-cf,0.03,hw-cf,ph1-0.005,0.74,0.94],[hw-cf,ph1-0.005,hw-cf-0.006,ph1,1.06,1.06],[hw-cf-0.006,ph1,0.1,ph1,1,0.62]].forEach(function(F0){ var B2=P0.length/3, m=6, u;
+        for(u=0;u<=m;u++) for(e=0;e<2;e++){ var hh=e?F0[2]:F0[0], lx=(u/m*2-1)*hh; paint(lx*qc+hh*qs, e?F0[3]:F0[1], -lx*qs+hh*qc, F0[4+e], qa+lx*9); }
+        for(u=0;u<m;u++){ var t0=B2+u*2; I.push(t0,t0+2,t0+1, t0+3,t0+1,t0+2); } }); }
+    var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(P0,3)); geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.setIndex(I); geo.computeVertexNormals(); return geo;
+  }
+  var POTG=potGeo(MOB?160:280,MOB?0.7:1), POTM=mat(0,'pot',{tr:0.05}), SPHG=new T.SphereGeometry(1,22,16);
   for(i=0;i<GPOTS.length;i++){ var px=GPOTS[i][0], pz=GPOTS[i][1];
-    mesh(POTG,0,'pot',px,POT.h/2,pz,1,1,1); var rim=mesh(RIMG,0,'pot',px,POT.h,pz,1,1,1); rim.rotation.x=Math.PI/2;
-    var bnd=mesh(BANDG,0,'pot',px,POT.h-0.16,pz,POT.rt-0.035,POT.rt-0.035,1); bnd.rotation.x=Math.PI/2;
-    mesh(CYLG,9,'soil',px,POT.h-0.02,pz,POT.rt-0.03,0.02,POT.rt-0.03,false);
-    mesh(CYLG,4,'wood',px,(POT.h+POT.ty)/2,pz,0.045,POT.ty-POT.h,0.045); mesh(SPHG,8,'leafIn',px,POT.cy,pz,POT.cr*0.84,POT.cr*0.8,POT.cr*0.84); }
+    var um=new T.Mesh(POTG,POTM); um.position.set(px,0,pz); um.castShadow=true; um.receiveShadow=true; g.add(um);
+    mesh(CYLG,9,'soil',px,POT.soil,pz,POT.si+0.002,0.02,POT.si+0.002,false);
+    mesh(CYLG,4,'wood',px,(POT.soil+POT.ty)/2,pz,0.045,POT.ty-POT.soil,0.045); mesh(SPHG,8,'leafIn',px,POT.cy,pz,POT.cr*0.84,POT.cr*0.8,POT.cr*0.84); }
   /* cypresses and houses beyond the wall */
   var cp=[]; for(i=0;i<CYPP.length;i++) cp.push(new T.Vector2(Math.max(0.001,CYPP[i][0]),CYPP[i][1]));
   var CYPG=new T.LatheGeometry(cp,14);

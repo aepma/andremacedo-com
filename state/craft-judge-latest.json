@@ -5,37 +5,39 @@
   "threshold": 7.0,
   "margin": 7.3,
   "overall_min": 4.0,
-  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 8.2 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
+  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 7.7 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
   "critics": {
     "A": {
       "model": "claude-opus-4-8-oauth",
       "passed": true,
       "axes": {
-        "type_scale": 8.0,
+        "type_scale": 7.0,
         "spacing_system": 7.0,
-        "focal_hierarchy": 8.0,
+        "focal_hierarchy": 7.0,
         "restraint": 7.0,
-        "hero": 9.0,
+        "hero": 8.0,
         "composition": 8.0,
-        "type_craft": 8.0,
-        "color": 9.0,
-        "stranger_test": 9.0
+        "type_craft": 7.0,
+        "color": 8.0,
+        "stranger_test": 8.0
       },
-      "overall": 8.2,
+      "overall": 7.7,
       "is_slop": false,
       "findings": [
-        "Top-right navigation is a horizontal dot-pager line (Street/Vault/Windows/Workshop/Door) — the named stops carry intent, but the connected-dots progress bar itself edges toward the stock pager shape the rubric warns about.",
-        "The bottom-right '?' inside a particle circle reads slightly like a generic chatbot affordance and is the weakest, most templated glyph on the page.",
-        "The cream placard holding the name is a deliberate 'lit sign' motif, but a cream rectangle is a risky choice given the cream-background slop clause; it survives only because it's a small lit object, not the page ground."
+        "The named-scene row (Street · Vault · Windows · Workshop · Door) with a connecting dotted line and a filled lead dot reads dangerously close to a stock dot-pager / progress indicator — the one shape the rubric flags as borderline slide-deck furniture. It survives only because the labels are a narrative journey rather than numbers.",
+        "The top-left info block is a 'framed card with corner registration ticks' — a fairly common sci-fi/HUD UI trope; the ticks are decoration that adds little the plain frame didn't already carry.",
+        "RealWorld.fi / ActualSales set as a two-line label+description pair is a faint echo of a feature list, the lightest trace of the SaaS shape, though kept to two lines it mostly dodges it.",
+        "'T E L O S' uses letter-spaced metadata-style treatment; defensible as a character name but it edges toward the letter-spaced-kicker tic the rubric penalizes.",
+        "The hero line 'The lights are on.' sits bottom-left over a bright, reflective cobble street; legibility holds only because the foreground happens to be dark — a fragile dependency on the render."
       ],
       "what_works": [
-        "Film-grade night render with disciplined color: near-black ink, warm amber for the human/streetlights, cool cyan wireframe for the machine rebuild — light is the only color, matching the longest-second reference rather than imitating a template.",
-        "Hero type is a real editorial move: a thin grotesk 'Come in. / The … are on.' with a heavy amber 'lights' as the single warm key word, scaled against the mono utility voice in nav and footer.",
-        "Composition is genuinely asymmetric — name placard anchored top-left, display headline bottom-left, the perspective street receding to the glowing door and the lone silhouette in the window as a deep off-axis focal point.",
-        "Stranger test is fully satisfied in-frame and in plain words: name, one-line role, two product lines each explained ('Loans against your valuables', 'Finds you new customers'), and a legible email, all above the fold.",
-        "The scene reads as a directed frame of a walk ('I just lit this street for you. I rebuild it every week.') rather than a static landing page — the AI-rebuild twist is embodied in the wireframe-to-light transition, not just stated."
+        "A full-screen 3D night street with film-grade bloom, warm sodium-lamp amber against cool blue wireframe scaffolding — a decisive, directed cinematic frame no template generator produces, and it genuinely matches the-longest-second's light and colour discipline.",
+        "Disciplined human/machine colour language: amber = the lit human world, blue/cyan = the AI (TELOS) and its rebuild grid. Light is the only colour, exactly the referenced technique.",
+        "Strong asymmetric composition — identity card top-left, nav top-right, hero and business lines anchored bottom-left, the street receding on a diagonal toward a single glowing doorway that becomes the true focal vanishing point.",
+        "Stranger test is fully resolved in-viewport: name, 'Entrepreneur. Founder of RealWorld.fi and ActualSales', a visible email, and two plain one-liners on what each venture does — all short, everyday-word sentences with no jargon.",
+        "Reads as the finished living state of a directed passage rather than a static page: TELOS narrates ('I just lit this street for you. I rebuild it every week'), the scene is framed as one stop of a walkable sequence."
       ],
-      "reasoning": "This is a full-bleed cinematic 3D street at night with real light discipline (amber human / cyan machine over near-black), a mixed-weight sans headline with one warm key word, and a clearly asymmetric composition anchored by the glowing door and lit window — none of which a templated generator produces. It avoids every cardinal slop state: no centered hero, no purple gradient, no feature-card row, no serif or parchment ground, and the stranger test passes decisively with name, role, two plain-language product lines, and a visible email in the first viewport. The only soft spots are the dot-pager nav rail and the generic help glyph, which keep restraint and focal_hierarchy out of the top band but do not sink the verdict; the page meets the reference pick's craft level."
+      "reasoning": "This is a cinematic, code-drawn street scene with real lighting craft, a disciplined amber/blue harmony, and an asymmetric composition anchored on a glowing doorway — none of the cardinal slop states (centered gradient template, default sans, serif, cream page, SaaS grid) are present, and the stranger test clears the floor with name, role, email and plain-language venture lines all above the fold. It is essentially Andre's own latest pick and holds to the referenced ambiance. It is held back from a higher mark by a nav row that flirts with a stock dot-pager and a few mild UI tropes (corner-tick card, letter-spaced TELOS, label/description pair), which keep craft scores honest rather than exceptional."
     },
     "B": {
       "model": "grok-4.20-fast",
@@ -55,26 +57,26 @@
       "overall": 4.0,
       "is_slop": true,
       "findings": [
-        "default AI design: safe system sans used everywhere with no typographic point of view",
-        "decoration without hierarchy: pervasive blue wireframe grid, glowing particles, volumetric fog, lens flares and bloom applied as generic cinematic garnish rather than purposeful hierarchy",
-        "no single decisive move: this is a generic moody 3D night-street scene that any templated cinematic generator would produce; zero signature editorial conviction",
-        "symmetry as substitute for composition: strongly centered perspective leading lines with balanced building masses on both sides",
-        "generic SaaS-landing shape visible in the persistent top nav ('Street Vault Windows Workshop Door'), product blurbs ('RealWorld.fi Loans against your valuables', 'ActualSales Finds you new customers'), and feature-like TELOS panel",
-        "hero is a generic centered headline floating over a 3D background with no decisive compositional system or relationship between type and scene",
-        "type_craft fails SOUL.md: bland sans with ad-hoc sizes, no modular scale, no expressive pairing",
-        "fails to evolve from latest pick: looks like a regression to earlier generic 3D street render rather than advancing the directed cinematic passage"
+        "The template: centered hero + symmetrical navigation + feature blurbs over a dramatic background image — classic AI-default SaaS-landing shape applied to a personal site",
+        "Decoration without hierarchy: heavy blue wireframe grid, glowing neon lines, volumetric fog, lens flare streetlights, particle dust, and bloom all applied as atmospheric garnish rather than focal purpose",
+        "No single decisive move: the 3D street scene, silhouette in window, and 'lights are on' metaphor feel like a generic cinematic asset pack rather than a signature editorial decision",
+        "Safe default sans used throughout with no strong typographic point of view",
+        "Symmetry as substitute for composition: the street perspective is dramatic but the UI elements (bio box, nav, text blocks) sit in centered/safe alignment",
+        "Generic SaaS-landing shape: top nav dots, product blurbs (RealWorld.fi, ActualSales), AI assistant promo, and call-to-action all mimic startup marketing pages instead of a directed living art organism",
+        "Default AI design elements: small-caps navigation labels, glowing orb question mark, heavy bloom and particle effects that read as Claude-coded cinematic trope"
       ],
       "what_works": [
-        "warm amber street lighting and wet reflective cobblestones achieve some of the filmic light quality referenced in the-longest-second",
-        "stranger_test mostly passes with visible name, contact, plain-language product lines, and email in first viewport"
+        "Strong atmospheric color harmony (warm sodium vapor vs cool blue wireframe) that echoes the-longest-second references",
+        "Visible contact (email) and identity in the top-left card, satisfying the core stranger_test requirement",
+        "Cinematic rebuild concept is present in the TELOS line and weekly-rebuild claim, with interactive navigation cues"
       ],
-      "reasoning": "The desktop render is generic moody 3D night-street slop. It exhibits multiple cardinal failures: safe default sans, decoration-without-hierarchy glows/wireframes/particles, centered symmetry substituting for composition, and SaaS-landing shapes (nav + product cards) on a page that must be a living directed cinematic organism. The hero is a floating headline over a template-grade background with no decisive aesthetic move a generator wouldn't make. Cinematic score is carried only by the 3D rebuild conceit and TELOS voice, but the visual language is derivative of the references rather than advancing them. Stranger test is the only strong axis. Overall a clear regression from the latest pick; fails the rubric."
+      "reasoning": "The desktop render is a moody 3D street scene with blue wireframe overlays, warm lamplight, and a silhouetted figure — visually rich but derivative of generic cinematic AI assets and the-longest-second references without adding a decisive personal signature. Multiple competing elements (bio card, large headline, product pitches, nav, TELOS promo, controls) destroy focal hierarchy. Heavy decorative effects (glows, particles, bloom, grid) violate restraint. It passes basic stranger_test via the top card but fails as a directed living passage or personal business surface; the form collapses into template-grade SaaS-cinematic slop. Mobile versions are consistent but do not rescue the core issues. Overall a polished but safe and generic execution."
     }
   },
   "margin_override": {
     "critic": "A",
     "model": "claude-opus-4-8-oauth",
-    "overall": 8.2,
+    "overall": 7.7,
     "margin": 7.3
   }
 }
