@@ -1743,7 +1743,31 @@ var CYPP=[[0,0],[0.35,0.04],[0.6,0.2],[0.66,0.36],[0.58,0.56],[0.4,0.76],[0.18,0
 var GHOUSE=[{x0:1.2,x1:12.5,z:21,h:8.4,c:[0.92,0.76,0.52]},{x0:-15,x1:-6.5,z:24,h:6.6,c:[0.9,0.66,0.56]}];
 /* albedo, linear, shared by the lit city and the painted fallback */
 var GC={pot:[0.6,0.31,0.19], gravel:[0.5,0.45,0.37], lawn:[0.2,0.42,0.1], lawn2:[0.17,0.37,0.085], box:[0.09,0.24,0.07], ochre:[0.84,0.5,0.22], cream:[0.86,0.8,0.68],
-  leaf:[0.12,0.3,0.08], leafIn:[0.04,0.1,0.026], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04], stone:[0.7,0.6,0.46], trav:[0.82,0.6,0.37]};
+  leaf:[0.12,0.3,0.08], leafIn:[0.04,0.1,0.026], cyp:[0.06,0.17,0.08], wood:[0.5,0.33,0.19], iron:[0.05,0.05,0.05], roof:[0.62,0.32,0.2], shut:[0.15,0.32,0.22], glass:[0.06,0.06,0.07], soil:[0.25,0.17,0.11], archI:[0.03,0.055,0.04], stone:[0.7,0.6,0.46], trav:[0.82,0.6,0.37], istr:[0.84,0.8,0.71]};
+/* her window: a small Renaissance bifora set in the wall over her bench, in pale Istrian stone. A
+   round-headed opening (half-width a, from the sill y0, springing at ys) is filled by two round-arched
+   lights on a slender column, with a round oculus above them. A moulded band runs round the opening,
+   rusticated voussoirs ring its arch under a keystone, quoins stand at its sides, imposts mark the
+   springing, a carved boss sits either side of the oculus, and a sill rests on two scrolled brackets.
+   Through it: the sea in the afternoon sun, glittering, a headland with a white village, a far island,
+   a sail, and the tops of two pines just beyond the wall. Shared by the lit window and the painted fallback */
+var GWN={y0:1.2, ys:1.95, a:0.46, b:0.58, vr:0.71, kr:0.79, ch:0.035, ly:1.86, oy:2.19, or:0.1, nv:11, Vh:0.25};
+GWN.lr=(GWN.a-GWN.ch)/2; GWN.lc=GWN.ch+GWN.lr;
+function gwArc(cx,cy,r,a0,a1,n){ var q=[]; for(var i=0;i<=n;i++){ var t=a0+(a1-a0)*i/n; q.push([cx+r*Math.cos(t),cy+r*Math.sin(t)]); } return q; }
+/* the opening, or the stone round it, at half-width h: up from the sill and over the arch */
+function gwOpen(h,y0){ return [[h,y0]].concat(gwArc(0,GWN.ys,h,0,Math.PI,40),[[-h,y0]]); }
+/* the moulded surround: a horseshoe of stone between the opening and the half-width b */
+function gwFrame(){ var W=GWN; return gwOpen(W.b,W.y0).concat([[-W.a,W.y0]],gwArc(0,W.ys,W.a,Math.PI,0,40),[[W.a,W.y0]]); }
+/* the stone over the two lights, round the oculus */
+function gwTymp(){ var W=GWN; return [[W.a,W.ly]].concat(gwArc(0,W.ys,W.a,0,Math.PI,40),gwArc(-W.lc,W.ly,W.lr,Math.PI,0,20),gwArc(W.lc,W.ly,W.lr,Math.PI,0,20).slice(0,-1)); }
+/* the two lights as one outline, joined under the column */
+function gwLights(){ var W=GWN; return [[-W.a,W.y0],[W.a,W.y0]].concat(gwArc(W.lc,W.ly,W.lr,0,Math.PI,20),gwArc(-W.lc,W.ly,W.lr,0,Math.PI,20)); }
+/* voussoir i of nv round the arch; the middle one is the keystone, longer */
+function gwVous(i){ var W=GWN, sp=Math.PI/W.nv, g=0.014/W.b, a0=i?i*sp+g:0, a1=i<W.nv-1?(i+1)*sp-g:Math.PI, r1=i===(W.nv-1)/2?W.kr:W.vr;
+  return gwArc(0,W.ys,W.b,a0,a1,5).concat(gwArc(0,W.ys,r1,a1,a0,5)); }
+/* quoin k (0 at the sill) on side sd: long and short blocks by turns, under the impost */
+function gwQuoin(k,sd){ var W=GWN, h=(W.ys-0.035-W.y0)/4, y0=W.y0+k*h+0.012, y1=W.y0+(k+1)*h-0.012, x0=W.b, x1=W.b+(k%2?0.085:0.13);
+  return sd>0?[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]:[[-x0,y0],[-x0,y1],[-x1,y1],[-x1,y0]]; }
 /* the fountain: centre, basin radius and lip width, lip height, water level */
 var FT={x:0, z:7.3, r:0.95, k:0.12, h:0.25, wy:0.18};
 /* each carved part is a profile turned round the axis (radius, height, how much of the carving it
@@ -1918,6 +1942,9 @@ var GS=(function(){
   for(x=-7.2; x<7.9; x+=0.9) o.f(x,GWH,GWZ-0.07,x,GWH+0.16,GWZ-0.07);
   o.h(-7.5,0,-4,-7.5,0,GWZ); o.h(-7.5,GWH,-4,-7.5,GWH,GWZ); o.h(-7.5,0,GWZ,-7.5,GWH,GWZ);
   o.h(7.5,0,-4,7.5,0,GWZ); o.h(7.5,GWH,-4,7.5,GWH,GWZ); o.h(7.5,0,GWZ,7.5,GWH,GWZ);
+  /* her window, in the same fine line: the opening, the two lights and the oculus */
+  (function(){ function run(q,z,cl){ for(var k=0;k<q.length-1;k++) o.f(q[k][0],q[k][1],z,q[k+1][0],q[k+1][1],z); if(cl) o.f(q[q.length-1][0],q[q.length-1][1],z,q[0][0],q[0][1],z); }
+    run(gwOpen(GWN.a,GWN.y0),GWZ-0.06,false); run(gwLights(),GWZ+0.05,true); run(gwArc(0,GWN.oy,GWN.or,0,TAU,28),GWZ+0.05,false); })();
   /* a little shade hatching at the foot of the wall, under the bench */
   hatch(o,[GB.x0+0.15,0.004,GB.zb],[GB.x1-GB.x0+0.5,0,0],[0,0,0.5],0.09,-1);
   /* the raked gravel of the near walk, drawn as the street's road is: fine strokes in the shade */
@@ -2042,6 +2069,42 @@ function gardenPool(){
   P(fsil(FPART.bud),S2,null);
   fstreams(true);
 }
+/* her window in the painted fallback: the stone drawn flat in its parts, the view as a small painting */
+function gwP(pts,z,fill){ var q=[]; for(var i=0;i<pts.length;i++) q.push(pts[i][0],pts[i][1],z); P(q,fill,null); }
+function gwPath(pts,z){ var first=true; for(var i=0;i<pts.length;i++){ var c=proj(pts[i][0],pts[i][1],z); if(!c) continue; if(first){ ctx.moveTo(c[0],c[1]); first=false; } else ctx.lineTo(c[0],c[1]); } ctx.closePath(); }
+function gardenWindow(t){
+  var W=GWN, ST='~'+sRGB(GC.istr,0.92), SH='~'+sRGB(GC.istr,0.6), SL='~'+sRGB(GC.istr,1.02), zt=GWZ+0.07, i, sd;
+  for(i=0;i<W.nv;i++) gwP(gwVous(i),GWZ-0.05,SL);
+  for(i=0;i<4;i++){ gwP(gwQuoin(i,1),GWZ-0.05,SL); gwP(gwQuoin(i,-1),GWZ-0.05,SL); }
+  gwP(gwOpen(W.b,W.y0),GWZ-0.04,ST); gwP(gwOpen(W.a,W.y0),GWZ-0.04,SH); gwP(gwTymp(),zt,ST);
+  gwP(gwLights(),zt,'~rgb(132,176,206)'); gwP(gwArc(0,W.oy,W.or,0,TAU,24),zt,'~rgb(120,166,214)');
+  var a=1-GLMIX;
+  if(a>0.01){
+    /* the painting: window units U across (one each side of the column) and V up, as in the lit view */
+    var dz=zt-C.z, k=0.045*dz, sx=function(U){ return C.x+Math.tan(U*0.045+0.0146)*dz; }, sy=function(V){ return C.y+Math.tan(V*0.045)*dz; };
+    var tl=proj(sx(-1.4),sy(1.6),zt), hz=proj(0,sy(W.Vh),zt), bt=proj(0,sy(-1.0),zt); if(!tl||!hz||!bt) return;
+    ctx.save(); ctx.beginPath(); gwPath(gwLights(),zt); gwPath(gwArc(0,W.oy,W.or,0,TAU,24),zt); ctx.clip(); ctx.globalAlpha=a;
+    var g=ctx.createLinearGradient(0,tl[1],0,hz[1]); g.addColorStop(0,'#6b9fd8'); g.addColorStop(1,'#d2dde4'); ctx.fillStyle=g; ctx.fillRect(0,tl[1],W.w||ctx.canvas.width,hz[1]-tl[1]);
+    var g2=ctx.createLinearGradient(0,hz[1],0,bt[1]); g2.addColorStop(0,'#aebfcb'); g2.addColorStop(0.25,'#3f78b4'); g2.addColorStop(1,'#2f8fa6'); ctx.fillStyle=g2; ctx.fillRect(0,hz[1],ctx.canvas.width,bt[1]-hz[1]+4);
+    function poly(pts,col){ ctx.beginPath(); for(var j=0;j<pts.length;j++){ var c=proj(sx(pts[j][0]),sy(pts[j][1]),zt); if(!c) return; if(j) ctx.lineTo(c[0],c[1]); else ctx.moveTo(c[0],c[1]); } ctx.closePath(); ctx.fillStyle=col; ctx.fill(); }
+    var Vb=W.Vh-0.07, hp=[[-0.18,Vb]]; for(var u=-0.2; u>=-1.5; u-=0.1){ var hl=clamp((-0.2-u)/1.15); hp.push([u,Vb+0.82*Math.pow(hl*hl*(3-2*hl),0.75)]); } hp.push([-1.5,Vb]);
+    poly([[0.3,W.Vh],[0.55,W.Vh+0.1],[0.9,W.Vh+0.12],[1.5,W.Vh+0.04],[1.5,W.Vh]],'#7d93a8');
+    poly(hp,'#5d7350');
+    for(i=0;i<14;i++){ var hu=-0.98+0.045*i+0.02*hsh(i), hv=Vb+0.08+0.06*Math.floor(hsh(i+3)*3)*(1-i/18); poly([[hu,hv],[hu+0.036,hv],[hu+0.036,hv+0.035],[hu,hv+0.035]],'#eee4d3'); poly([[hu,hv+0.035],[hu+0.036,hv+0.035],[hu+0.036,hv+0.05],[hu,hv+0.05]],'#b2583a'); }
+    poly([[0.36,W.Vh-0.22],[0.405,W.Vh-0.22],[0.36,W.Vh-0.07]],'#fbf7ee');
+    ctx.fillStyle='#fffaf0'; for(i=0;i<40;i++){ var gu=-1.2+2.4*hsh(i*1.7), gv=W.Vh-0.06-1.0*Math.pow(hsh(i*2.3),0.8), tw=Math.max(0,Math.sin(t*(1.2+2*hsh(i))+i*7)); if(tw<0.5) continue; var c3=proj(sx(gu),sy(gv),zt); if(!c3) continue; ctx.globalAlpha=a*tw; ctx.fillRect(c3[0]-1,c3[1]-0.5,2,1); }
+    ctx.globalAlpha=a; poly([[0.25,-1.1],[0.4,-0.72],[0.75,-0.62],[1.2,-0.66],[1.5,-0.8],[1.5,-1.1]],'#1e3517'); poly([[-1.5,-1.1],[-1.5,-0.72],[-1.0,-0.66],[-0.62,-0.74],[-0.45,-1.1]],'#1e3517');
+    ctx.restore(); ctx.globalAlpha=1;
+  }
+  /* the column, the imposts, the sill and its brackets */
+  gwP([[-0.025,W.y0],[0.025,W.y0],[0.025,W.ly-0.08],[-0.025,W.ly-0.08]],GWZ+0.06,ST);
+  gwP([[-0.03,W.ly-0.08],[0.03,W.ly-0.08],[0.055,W.ly-0.02],[-0.055,W.ly-0.02]],GWZ+0.06,SL);
+  gwP([[-0.062,W.ly-0.02],[0.062,W.ly-0.02],[0.062,W.ly+0.004],[-0.062,W.ly+0.004]],GWZ+0.058,ST);
+  for(sd=-1;sd<=1;sd+=2) gwP([[sd*(W.a+0.004),W.ys-0.036],[sd*(W.b+0.15),W.ys-0.036],[sd*(W.b+0.15),W.ys],[sd*(W.a+0.004),W.ys]],GWZ-0.08,SL);
+  P([-0.74,W.y0,GWZ, 0.74,W.y0,GWZ, 0.74,W.y0,GWZ-0.1, -0.74,W.y0,GWZ-0.1],SL,null);
+  gwP([[-0.74,1.12],[0.74,1.12],[0.74,W.y0],[-0.74,W.y0]],GWZ-0.1,ST);
+  for(sd=-1;sd<=1;sd+=2) gwP([[sd*0.52-0.035,0.972],[sd*0.52+0.035,0.972],[sd*0.52+0.035,1.088],[sd*0.52-0.035,1.088]],GWZ-0.05,SH);
+}
 SC[GARDEN]={
   name:'Garden',
   idle:function(t){ var u=RM?0.5:eout(t/14); return pose(-0.15+0.1*Math.sin(t*0.23), 1.6, -0.6+0.7*u, {pitch:0.05,cx:0.6,cy:0.52,mx:0.5,my:0.57}); },
@@ -2054,6 +2117,7 @@ SC[GARDEN]={
     /* the walls: warm ochre plaster under a stone coping */
     P([-7.98,GWH+0.16,GWZ-0.07, 7.98,GWH+0.16,GWZ-0.07, 7.98,GWH,GWZ-0.07, -7.98,GWH,GWZ-0.07],'~'+sRGB(GC.cream,1.1),null);
     P([-7.5,GWH,GWZ, 7.5,GWH,GWZ, 7.5,0,GWZ, -7.5,0,GWZ],'~'+sRGB(GC.ochre,1.05),null);
+    gardenWindow(t);
     if(C.x>-7.5) P([-7.5,GWH,-4, -7.5,GWH,GWZ, -7.5,0,GWZ, -7.5,0,-4],'~'+sRGB(GC.ochre,0.75),null);
     if(C.x<7.5) P([7.5,GWH,GWZ, 7.5,GWH,-4, 7.5,0,-4, 7.5,0,GWZ],'~'+sRGB(GC.ochre,0.95),null);
     gardenDots(function(x,y,z){ return z>9.5 && y>0.25 || x<-7 || x>7; });
@@ -4024,7 +4088,8 @@ function initGL(T){
   for(i=0;i<GLAWN.length;i++){ var lw=GLAWN[i]; box(g,lw[0],0,lw[2],lw[1],0.02,lw[3],7,false,'lawn'); }
   for(i=0;i<GBOX.length;i++){ var gb=GBOX[i]; box(g,gb[0],0,gb[1],gb[2],GBH,gb[3],8,true,'box'); }
   box(g,-7.5,0,9.37,-1.35,0.05,GWZ,0,false,'soil'); box(g,1.35,0,9.37,7.5,0.05,GWZ,0,false,'soil');
-  box(g,-7.9,0,GWZ,7.9,GWH,GWZ+0.45,0,true,'ochre'); box(g,-7.98,GWH,GWZ-0.07,7.98,GWH+0.16,GWZ+0.52,3,true,'cream');
+  /* the back wall is built round her window, further down with the window itself */
+  box(g,-7.98,GWH,GWZ-0.07,7.98,GWH+0.16,GWZ+0.52,3,true,'cream');
   box(g,-7.9,0,-6,-7.5,GWH,GWZ,0,true,'ochre'); box(g,-7.97,GWH,-6,-7.43,GWH+0.16,GWZ,3,true,'cream');
   box(g,7.5,0,-6,7.9,GWH,GWZ,0,true,'ochre'); box(g,7.43,GWH,-6,7.97,GWH+0.16,GWZ,3,true,'cream');
   /* her bench: wooden slats on iron legs */
@@ -4294,6 +4359,139 @@ function initGL(T){
     cloud(g5,MOB?14:24,function(qq,o){ var a=PR()*TAU, rr=0.08+Math.sqrt(PR())*0.34; o.x=FT.x+Math.cos(a)*rr; o.z=FT.z+Math.sin(a)*rr; o.y=FPART.b1.wy+0.008; col(o,[1,0.98,0.92],0.2+0.7*Math.pow(PR(),2)); o.s=0.005+0.005*PR(); o.d=0.003; o.v=1.2+2.6*PR(); });
     cloud(g5,MOB?60:110,function(qq,o){ var V=fjet(FJ[Math.floor(PR()*FJ.length)],0.1+PR()*0.9); o.x=V[0]+(PR()-0.5)*0.02; o.y=V[1]+(PR()-0.5)*0.02; o.z=V[2]+(PR()-0.5)*0.02; col(o,[1,1,1],0.4+0.6*PR()); o.s=0.004+0.005*PR(); o.d=0.01+0.015*PR(); o.v=0.8+2.0*PR(); });
     cloud(g5,MOB?24:40,function(qq,o){ var V=fjet(FJ[Math.floor(PR()*FJ.length)],1), a=PR()*TAU, rr=PR()*0.03; o.x=V[0]+Math.cos(a)*rr; o.z=V[2]+Math.sin(a)*rr; o.y=V[1]+0.01+PR()*0.05; col(o,[1,1,1],0.45+0.6*PR()); o.s=0.004+0.005*PR(); o.d=0.01+0.02*PR(); o.v=1.0+2.5*PR(); });
+  })();
+
+  /* her window over the bench: the wall is plaster round a cut for it, lined right through with stone;
+     the stone surround, the column and the sill are carved and built in; the view beyond is painted on
+     one plane behind the wall as seen from far away, so it slides a little against the frame as you sway */
+  (function(){
+    var g5=G[5], W=GWN, SM2=mat(14,'istr'), WX=0.9, WY0=1.0, q;
+    /* the stone stands in the rose arch's shade: light thrown back from the sunny gravel and wall keeps it warm */
+    SM2.emissive.setRGB(0.1,0.07,0.034);
+    function shp(pts,P0){ var s=new (P0||T.Shape)(); s.moveTo(pts[0][0],pts[0][1]); for(var k=1;k<pts.length;k++) s.lineTo(pts[k][0],pts[k][1]); if(!P0) s.closePath(); return s; }
+    function ext(s,d,bt,bs,m,z,cast){ var geo=new T.ExtrudeGeometry(s,{depth:d, bevelEnabled:bt>0, bevelThickness:bt, bevelSize:bs, bevelSegments:2, curveSegments:4, steps:1});
+      var me=new T.Mesh(geo,m); me.position.z=z; me.castShadow=!!cast; me.receiveShadow=true; g5.add(me); return me; }
+    function bead(pts,z,r){ var v=pts.map(function(p){ return new T.Vector3(p[0],p[1],z); });
+      var me=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(v,false,'centripetal'),Math.max(24,v.length*3),r,6,false),SM2); me.receiveShadow=true; g5.add(me); return me; }
+    /* the plaster round the window, and the wall either side of it and below */
+    box(g5,-7.9,0,GWZ,-WX,GWH,GWZ+0.45,0,true,'ochre'); box(g5,WX,0,GWZ,7.9,GWH,GWZ+0.45,0,true,'ochre'); box(g5,-WX,0,GWZ,WX,WY0,GWZ+0.45,0,true,'ochre');
+    var ps=shp([[-WX,WY0],[WX,WY0],[WX,GWH],[-WX,GWH]]); ps.holes.push(shp(gwOpen(W.b,1.12),T.Path)); ext(ps,0.45,0,0,mat(0,'ochre'),GWZ,true);
+    /* the surround, lining the opening right through the wall, and its mouldings: a round bead and a fillet */
+    ext(shp(gwFrame()),0.47,0.016,0.012,SM2,GWZ-0.024,true);
+    function band(r){ var p=[[r,W.y0]]; for(q=1;q<=5;q++) p.push([r,W.y0+(W.ys-W.y0)*q/5]); p=p.concat(gwArc(0,W.ys,r,0,Math.PI,40).slice(1)); for(q=4;q>=0;q--) p.push([-r,W.y0+(W.ys-W.y0)*q/5]); return p; }
+    bead(band(0.522),GWZ-0.036,0.012); bead(band(0.474),GWZ-0.04,0.009);
+    /* a bead-and-reel carved along the band: long beads between pairs of thin discs */
+    (function(){ var cv=new T.CatmullRomCurve3(band(0.522).map(function(p){ return new T.Vector3(p[0],p[1],GWZ-0.046); }),false,'centripetal'), n=Math.round(cv.getLength()/0.046), XV=new T.Vector3(1,0,0), qq=new T.Quaternion(), dm=new T.Object3D();
+      var bd=new T.InstancedMesh(new T.SphereGeometry(1,10,7),SM2,n), rl=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,12),SM2,n*2), k;
+      for(k=0;k<n;k++){ var u=(k+0.5)/n, P0=cv.getPointAt(u), tg=cv.getTangentAt(u); qq.setFromUnitVectors(XV,tg);
+        dm.position.copy(P0); dm.quaternion.copy(qq); dm.scale.set(0.016,0.0125,0.0125); dm.updateMatrix(); bd.setMatrixAt(k,dm.matrix);
+        for(var e=-1;e<=1;e+=2){ var P1=cv.getPointAt(Math.min(1,Math.max(0,u+e*0.5/n))); dm.position.copy(P1); dm.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),tg); dm.scale.set(0.011,0.005,0.011); dm.updateMatrix(); rl.setMatrixAt(k*2+(e>0?1:0),dm.matrix); } }
+      bd.receiveShadow=true; rl.receiveShadow=true; g5.add(bd); g5.add(rl); })();
+    /* rusticated voussoirs round the arch, the keystone standing proud; quoins at the sides; the imposts */
+    for(q=0;q<W.nv;q++){ var key=q===(W.nv-1)/2; ext(shp(gwVous(q)),key?0.07:0.046,0.014,0.011,SM2,key?GWZ-0.084:GWZ-0.06,false); }
+    for(q=0;q<4;q++){ ext(shp(gwQuoin(q,1)),0.046,0.014,0.011,SM2,GWZ-0.06,false); ext(shp(gwQuoin(q,-1)),0.046,0.014,0.011,SM2,GWZ-0.06,false); }
+    /* the keystone is carved as a scrolled console with a leaf down its face */
+    var kc=W.ys+(W.b+W.kr)/2, lf=new T.Mesh(new T.LatheGeometry([new T.Vector2(0.001,0.022),new T.Vector2(0.012,0.02),new T.Vector2(0.022,0.012),new T.Vector2(0.028,0)],16),SM2);
+    lf.geometry.rotateX(-Math.PI/2); lf.scale.set(0.8,1.9,1); lf.position.set(0,kc-0.01,GWZ-0.098); lf.receiveShadow=true; g5.add(lf);
+    for(var vs=-1;vs<=1;vs+=2){ var vl=new T.Mesh(new T.TorusGeometry(0.017,0.007,6,16),SM2); vl.position.set(vs*0.026,kc+0.052,GWZ-0.09); vl.receiveShadow=true; g5.add(vl); }
+    for(var sd=-1;sd<=1;sd+=2) ext(shp(sd>0?[[W.a+0.004,W.ys-0.036],[W.b+0.15,W.ys-0.036],[W.b+0.15,W.ys],[W.a+0.004,W.ys]]:[[-W.a-0.004,W.ys-0.036],[-W.a-0.004,W.ys],[-W.b-0.15,W.ys],[-W.b-0.15,W.ys-0.036]]),0.05,0.01,0.008,SM2,GWZ-0.08,false);
+    /* the stone over the lights, pierced by the oculus, set back in the opening */
+    var ty=shp(gwTymp()); ty.holes.push(shp(gwArc(0,W.oy,W.or,0,TAU,40).slice(0,-1),T.Path)); ext(ty,0.08,0.008,0.006,SM2,GWZ+0.07,true);
+    /* a bead round each light and round the oculus */
+    bead(gwArc(-W.lc,W.ly,W.lr+0.006,Math.PI,0,24),GWZ+0.058,0.011); bead(gwArc(W.lc,W.ly,W.lr+0.006,Math.PI,0,24),GWZ+0.058,0.011);
+    var ring=new T.Mesh(new T.TorusGeometry(W.or+0.008,0.012,8,48),SM2); ring.position.set(0,W.oy,GWZ+0.058); ring.receiveShadow=true; g5.add(ring);
+    /* a carved boss either side of the oculus */
+    var bossG=new T.LatheGeometry([new T.Vector2(0.001,0.016),new T.Vector2(0.014,0.015),new T.Vector2(0.026,0.011),new T.Vector2(0.036,0.008),new T.Vector2(0.043,0.003),new T.Vector2(0.046,0)],24); bossG.rotateX(-Math.PI/2);
+    for(sd=-1;sd<=1;sd+=2){ var bs=new T.Mesh(bossG,SM2); bs.position.set(sd*0.31,2.17,GWZ+0.062); bs.receiveShadow=true; g5.add(bs); }
+    /* the column between the lights: a round base, a shaft with a little swell, a bell capital and its abacus */
+    var H=W.ly-W.y0, cz=GWZ+0.11, cp=[[0.001,0],[0.046,0],[0.046,0.016],[0.04,0.02],[0.043,0.028],[0.04,0.036],[0.032,0.04],[0.027,0.048],[0.027,0.06],[0.029,H*0.36],[0.025,H-0.08],[0.03,H-0.074],[0.03,H-0.066],[0.025,H-0.062],[0.028,H-0.05],[0.038,H-0.036],[0.05,H-0.022],[0.054,H-0.018],[0.001,H-0.018]];
+    var col=new T.Mesh(new T.LatheGeometry(cp.map(function(p){ return new T.Vector2(p[0],p[1]); }),20),SM2); col.position.set(0,W.y0,cz); col.receiveShadow=true; g5.add(col);
+    box(g5,-0.062,W.ly-0.02,cz-0.052,0.062,W.ly+0.004,cz+0.052,14,false,'istr');
+    /* the sill, right through the wall, on a fascia and two scrolled brackets */
+    box(g5,-0.74,1.12,GWZ-0.1,0.74,W.y0,GWZ+0.45,14,true,'istr'); box(g5,-0.68,1.088,GWZ-0.066,0.68,1.12,GWZ+0.02,14,false,'istr');
+    var sc=shp([[0,1.088],[0.072,1.088],[0.072,1.064],[0.062,1.042],[0.046,1.022],[0.04,1.006],[0.034,0.992],[0.022,0.98],[0.0,0.972]]), scG=new T.ExtrudeGeometry(sc,{depth:0.07, bevelEnabled:true, bevelThickness:0.006, bevelSize:0.005, bevelSegments:1, curveSegments:4});
+    scG.rotateY(Math.PI/2);
+    for(sd=-1;sd<=1;sd+=2){ var br=new T.Mesh(scG,SM2); br.position.set(sd*0.52-0.035,0,GWZ); br.castShadow=true; br.receiveShadow=true; g5.add(br); }
+    /* the view: sky, a far island, a headland with a white village, the sea glittering, a sail, two pines
+       just beyond the wall. Measured in window widths from the middle of the window, as seen from the walk */
+    var VFS=GLSL_FUN+'\n'+[
+      'uniform float uT, uS; varying vec3 vW;',
+      'float aa(float e, float w){ return smoothstep(-w,w,e); }',
+      'void main(){',
+      '  vec3 d=vW-cameraPosition; d.x=-d.x;',
+      '  float U=(atan(d.x,d.z)-0.0146)/0.045, V=atan(d.y,length(d.xz))/0.045, Vh='+GWN.Vh.toFixed(3)+', t=uT*uS;',
+      '  float px=max(max(fwidth(U),fwidth(V)),1e-4);',
+      /* the sky: pale and hazy at the horizon, clear blue above; one small fair-weather cloud */
+      '  float ks=clamp((V-Vh)/1.3,0.0,1.0);',
+      '  vec3 c=mix(vec3(0.64,0.71,0.76),vec3(0.15,0.36,0.74),pow(ks,0.6));',
+      '  float cm=exp(-pow((U-0.6)/0.36,2.0)-pow((V-0.84)/0.13,2.0))+0.7*exp(-pow((U-0.86)/0.2,2.0)-pow((V-0.8)/0.1,2.0));',
+      '  float cl=smoothstep(0.5,0.72,cm*(0.7+0.6*fbm(vec2(U*5.0+t*0.01,V*7.0))));',
+      '  c=mix(c,mix(vec3(0.6,0.67,0.76),vec3(0.98,0.96,0.92),smoothstep(0.72,0.92,V+0.06*(0.6-U))),cl);',
+      /* a far island on the horizon, blue with haze, its left side in the sun */
+      '  float ih=(0.11*smoothstep(0.3,0.62,U)*smoothstep(1.55,1.05,U)+0.05*smoothstep(0.62,0.85,U)*smoothstep(1.15,0.9,U))*(0.8+0.3*fbm(vec2(U*7.0,3.0)));',
+      '  float im=aa(Vh+ih-V,px)*step(Vh,V)*step(0.02,ih);',
+      '  c=mix(c,mix(vec3(0.42,0.5,0.6),vec3(0.3,0.39,0.52),smoothstep(0.6,1.2,U)),im);',
+      /* the headland on the left, a little nearer: maquis and olive, a pale rocky foot, a white village */
+      '  float Vb=Vh-0.07, hl=smoothstep(-0.2,-1.35,U);',
+      '  float hh=Vb+0.82*pow(hl,0.75)+0.045*sin(U*9.0+1.0)*smoothstep(-0.3,-0.7,U)+0.05*(fbm(vec2(U*16.0,1.3))-0.5)*hl;',
+      '  float lm=aa(hh-V,px)*aa(V-Vb,px)*step(U,-0.18);',
+      '  if(lm>0.0){',
+      '    float lt=fbm(vec2(U*14.0,V*10.0));',
+      '    vec3 ld=mix(vec3(0.07,0.14,0.045),vec3(0.24,0.3,0.12),smoothstep(0.35,0.75,lt));',
+      '    ld=mix(ld,vec3(0.38,0.45,0.3),0.18*smoothstep(-1.4,-0.5,U));',
+      '    ld*=0.9+0.3*smoothstep(-0.05,0.0,V-hh+0.06);',
+      '    ld=mix(ld,vec3(0.62,0.52,0.38),(1.0-smoothstep(0.03,0.07+0.04*vn(vec2(U*30.0,0.0)),V-Vb))*0.85);',
+      '    ld=mix(ld,vec3(0.55,0.62,0.68),0.16);',
+      /* the village: rows of white houses with tiled roofs stepping down to the water, and a bell tower */
+      '    vec2 hc=vec2(U/0.085,(V-Vb-0.075)/0.07); hc.x+=0.5*mod(floor(hc.y),2.0); vec2 hi=floor(hc), hf=fract(hc);',
+      '    float inV=step(-1.02,U)*step(U,-0.36)*step(0.0,hc.y)*step(hc.y,3.0-1.6*smoothstep(-0.8,-0.38,U))*step(V,hh-0.035);',
+      '    float hr=hs(hi+11.0);',
+      '    if(inV>0.0 && hr>0.25){ float w0=0.1+0.15*hs(hi+3.0), w1=0.82-0.12*hs(hi+5.0), tp=0.62+0.3*hs(hi+7.0);',
+      '      float hm=aa(hf.x-w0,0.06)*aa(w1-hf.x,0.06)*aa(hf.y-0.04,0.08)*aa(tp-hf.y,0.08);',
+      '      vec3 wc=mix(vec3(1.05,1.0,0.9),vec3(0.95,0.78,0.58),step(0.82,hr)); wc=mix(wc,wc*0.66,step(w0+(w1-w0)*0.68,hf.x));',
+      '      vec3 hcol=mix(wc,vec3(0.62,0.27,0.13),step(tp-0.2,hf.y)); hcol=mix(hcol,vec3(0.3,0.26,0.24),step(0.3,hf.y)*step(hf.y,0.42)*step(w0+0.12,hf.x)*step(hf.x,w0+0.22));',
+      '      ld=mix(ld,hcol,hm); }',
+      '    float tw=aa(0.024-abs(U+0.66),px)*aa(V-Vb-0.08,px)*aa(Vb+0.47-V,px); float tr=aa(Vb+0.47+0.05*(1.0-abs(U+0.66)/0.026)-V,px)*aa(0.026-abs(U+0.66),px)*step(Vb+0.47,V);',
+      '    ld=mix(ld,mix(vec3(0.9,0.84,0.72),vec3(0.62,0.56,0.5),step(-0.657,U)),tw*0.95); ld=mix(ld,vec3(0.6,0.26,0.13),tr);',
+      '    c=mix(c,ld,lm);',
+      '  }',
+      /* the sea: hazy at the horizon, cobalt in the middle, turquoise nearer and along the headland's foot;
+         ripples and glints get finer toward the horizon, as a sea seen from above does */
+      '  float sm=aa(Vh-V,px)*(1.0-lm*step(Vb,V));',
+      '  if(sm>0.0){ float D=max(Vh-V,0.0);',
+      '    vec3 s=mix(vec3(0.44,0.56,0.66),vec3(0.022,0.13,0.4),smoothstep(0.0,0.24,D));',
+      '    s=mix(s,vec3(0.03,0.2,0.45),smoothstep(0.45,1.1,D)*0.5);',
+      '    s=mix(s,vec3(0.04,0.34,0.43),smoothstep(-0.2,-0.6,U)*smoothstep(0.26,0.0,Vb-V)*step(V,Vb+0.01)*0.6);',
+      '    float k=1.0/(D+0.05); vec2 sp=vec2(U*k,k);',
+      '    float rp=vn(vec2(sp.x*2.6+t*0.06,sp.y*5.5))*0.6+vn(vec2(sp.x*6.0-t*0.05,sp.y*13.0))*0.4;',
+      '    s*=0.82+0.36*rp;',
+      '    vec2 gq=vec2(sp.x*3.2,sp.y*6.5); vec2 gi=floor(gq), gf=fract(gq)-0.5; float h1=hs(gi), h2=hs(gi+3.7);',
+      '    gf+=vec2(h2-0.5,hs(gi+9.1)-0.5)*0.5;',
+      '    float tw2=pow(max(0.0,sin(t*(1.1+2.4*h2)+h1*80.0)),8.0), dn=mix(0.74,0.55,smoothstep(0.4,-1.0,U));',
+      '    float gl=step(dn,h1)*tw2*exp(-dot(gf*vec2(1.0,2.0),gf*vec2(1.0,2.0))*26.0)*smoothstep(0.03,0.16,D);',
+      '    s+=vec3(3.0,2.85,2.45)*gl;',
+      '    s+=vec3(0.34,0.33,0.28)*(1.0-smoothstep(0.0,0.05,D))*(0.6+0.4*vn(vec2(U*40.0+t*0.3,0.0)));',
+      /* a sail: a white boat reaching across, its sail in the sun */
+      '    vec2 b=vec2(U-0.36,V-(Vh-0.22));',
+      '    float hull=aa(0.05-abs(b.x+0.004)-abs(b.y+0.004)*2.0,px*0.8)*step(b.y,0.003)*step(-0.016,b.y);',
+      '    float sail=aa(b.y-0.0,px)*aa(0.15-b.y,px)*aa(b.x+0.006,px)*aa((0.045*(1.0-b.y/0.15))-b.x,px);',
+      '    float jib=aa(b.y-0.006,px)*aa(0.12-b.y,px)*aa(-b.x-0.008,px)*aa(b.x+0.008+0.03*(1.0-b.y/0.12),px);',
+      '    float wk=exp(-pow((b.y+0.012)/0.006,2.0))*smoothstep(-0.2,-0.04,b.x)*step(b.x,-0.04)*0.5;',
+      '    s=mix(s,vec3(1.3,1.27,1.18)*0.9,wk*0.5); s=mix(s,vec3(0.1,0.12,0.16),hull); s=mix(s,vec3(1.45,1.4,1.3),sail); s=mix(s,vec3(1.1,1.08,1.02),jib*0.95);',
+      '    c=mix(c,s,sm); }',
+      /* two umbrella pines just beyond the wall, nearer than all the rest, so they slide most as you sway */
+      '  float zs=(32.0-cameraPosition.z)/max(d.z,1e-3); vec2 pw=vec2(-cameraPosition.x+d.x*zs, cameraPosition.y+d.y*zs);',
+      '  vec2 p1=(pw-vec2(1.35,0.5))/vec2(1.0,0.46), p2=(pw-vec2(-1.55,0.42))/vec2(0.9,0.42);',
+      '  float pn=fbm(pw*9.0)-0.5, pd=min(length(p1*vec2(1.0,1.0+0.6*step(0.0,p1.y))),length(p2*vec2(1.0,1.0+0.6*step(0.0,p2.y))))+0.34*pn;',
+      '  float pm=aa(1.0-pd,px*1.4);',
+      '  float pk=fbm(pw*16.0), pl=smoothstep(0.1,0.75,(1.0-pd)*1.6+(pw.y-0.6)*0.8-pw.x*0.08);',
+      '  vec3 pc=mix(vec3(0.016,0.04,0.02),vec3(0.07,0.14,0.04),pl*smoothstep(0.35,0.7,pk));',
+      '  c=mix(c,pc,pm);',
+      '  gl_FragColor=vec4(c,1.0);',
+      '}'].join('\n');
+    var VM=new T.ShaderMaterial({uniforms:{uT:PMAT.uniforms.uT, uS:{value:RM?0.15:1}}, side:T.DoubleSide,
+      vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:VFS});
+    var vp=new T.Mesh(new T.PlaneGeometry(2.6,2.4),VM); vp.position.set(0,1.85,GWZ+0.6); vp.castShadow=false; vp.receiveShadow=false; g5.add(vp);
   })();
 
   /* the night sky: black overhead, a low warm glow from the city on the horizon */

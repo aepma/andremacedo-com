@@ -938,3 +938,6 @@ Andre's night walk, every place kept, with a new opening: the street starts dark
 
 ## gen 290 (weekly, 2026-12-08)
 Laura's garden only: the plain round pool becomes a small two-tier palazzo fountain in honey travertine, scalloped bowls on a fluted carved pedestal, a crown of jets, water spilling from every scallop; the rest of the page is unchanged.
+
+## gen 291 (weekly, 2026-12-09)
+Laura's garden only: a small Renaissance bifora in pale stone set in the wall above her bench, two arched lights on a slender column under an oculus, ringed by rusticated voussoirs and a keystone, open onto a glittering blue Mediterranean with a headland village, an island and a sail; the rest of th
