@@ -1,4 +1,4 @@
-<!-- rubric_version: 4 -->
+<!-- rubric_version: 5 -->
 # Craft Rubric — andremacedo.com
 
 The standard the **adversarial craft judge** (`scripts/craft-judge.py`) holds a
@@ -110,6 +110,22 @@ the offender:
   small-caps or letter-spaced metadata lines (dates, issue numbers, kickers);
   terracotta, rust or burnt-orange accents; essay-style prose about history.
   Name the offender in `findings`.
+- **The 20 AI-slop tells** (rubric_version 5, Andre's order 2026-12-08, enforced
+  deterministically by `scripts/andremacedo-slop-tells-check.sh` and judged
+  visually here): any ONE of these page-design or copy tells is slop:
+  (1) arrows on buttons/links (→, ↗, arrow SVGs on CTAs); (2) middle-dot
+  word separators (·); (3) eyebrow/kicker labels above headings; (4) cream or
+  off-white page/section/card backgrounds (drawn 3D/canvas/SVG scene object
+  colours such as travertine stonework or roses are NOT tell 4); (5) one
+  italic (often serif or colored) word in a headline; (6) sparkle icons
+  (✦, ✨); (7) putting everything in a card; (8) the word "quiet" in visible
+  copy; (9) numbered sections (01/02/03); (10) pulsing green status dots or
+  "all systems nominal" badges; (11) blurry glow blobs behind the hero;
+  (12) Instrument Serif; (13) colored left accent borders on blocks/quotes;
+  (14) three icon cards in a row; (15) pill badges above the headline;
+  (16) the word "real" as emphasis in visible copy; (17) made-up stats;
+  (18) two-word sentences as a copy device; (19) sections fading or sliding
+  in on scroll; (20) dithering. Name the offender in `findings`.
 - **Generic SaaS-landing shape**: nav + centered tagline + CTA + feature grid +
   footer, applied to a page that is supposed to be a living art organism.
 

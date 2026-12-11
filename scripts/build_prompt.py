@@ -1002,6 +1002,19 @@ _dirc.append(
     "The live page is the version Andre last picked. Evolve from it; never start "
     "over. The candidate direction at the end of this prompt says how far to move.")
 _dirc.append(
+    "## NO AI-SLOP TELLS (20-tell ban — enforced by scripts/andremacedo-slop-tells-check.sh)\n"
+    "Every generation is gated by scripts/andremacedo-slop-tells-check.sh; any hit reverts "
+    "index.html and skips deploy. Do NOT use any of these 20 AI-slop design or copy tells:\n"
+    "1) arrows on buttons/links (→, ↗, arrow SVGs on CTAs); 2) little middle dots between words (·); "
+    "3) eyebrow/kicker labels above headings; 4) cream or off-white page/section/card backgrounds "
+    "(drawn 3D/canvas/SVG scene object colours like travertine or roses are fine); 5) one italic "
+    "(often serif or colored) word in a headline; 6) sparkle icons (✦ ✨); 7) everything in a card; "
+    "8) the word 'quiet' in visible copy; 9) numbered sections (01/02/03); 10) pulsing green status "
+    "dots or 'all systems nominal' badges; 11) blurry glow blobs behind the hero; 12) Instrument Serif; "
+    "13) colored left accent borders on blocks/quotes; 14) three icon cards in a row; 15) pill badges "
+    "above the headline; 16) the word 'real' as emphasis in visible copy; 17) made-up stats; "
+    "18) two-word sentences as a copy device; 19) sections fading or sliding in on scroll; 20) dithering.")
+_dirc.append(
     "## CRAFT IS JUDGED EXTERNALLY (there is no craft_check to write)\n"
     "Your RENDERED screenshot is scored by TWO independent adversarial critics from "
     "different model families. They assume slop until proven otherwise and name what "

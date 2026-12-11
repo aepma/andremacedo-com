@@ -945,3 +945,6 @@ Laura's garden only: a small Renaissance bifora in pale stone set in the wall ab
 
 ## gen 292 (weekly, 2026-12-09)
 Laura's garden only: the lemon-tree pots become small fluted terracotta urns on square plinths, rims level with the bench seat, with a scroll handle on each side and carved flutes, pearls and rounded lobes like the fountain's.
+
+## gen 293 (weekly, 2026-12-11)
+Andre's night walk with the AI tells removed: no arrows on any link, a dark slate name plate with white letters instead of cream, and clean night air with no lines or dots over the scenes.

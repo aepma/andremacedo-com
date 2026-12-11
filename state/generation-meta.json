@@ -1,23 +1,66 @@
 {
-  "visual_strategy": "Laura's garden only. The four oversized lemon-tree pots become small garden urns after the Medici vase, in terracotta: the rim sits level with the bench seat and is a third as wide as the fountain, so the trees, bench, fountain, rose arch and pergola read at one scale. The carving repeats the fountain's own flutes and gadroons: a square plinth and moulded foot, a cup of gadroons, a row of pearls, a fluted bell, eggs under a rolled rim, and a fern-curl scroll handle on either side. Everything else on the page stays as Andre picked it.",
-  "weekly_reflection": "Andre is now refining single objects, so the right move is one object done well and nothing else touched. The pots were the only thing in the garden drawn at the wrong scale. Borrowing the fountain's flutes and gadroons makes them look made for the same garden.",
-  "accent_palette": null,
-  "palette_rationale": "Analogous: the clay is a deeper, rosier neighbour of the ochre wall and the honey fountain, so the pots stay warm and still read apart from both.",
-  "mood": "The lemon trees moved into smaller pots, and now the bench, the fountain and the trees belong to the same garden.",
-  "summary": "Laura's garden only: the lemon-tree pots become small fluted terracotta urns on square plinths, rims level with the bench seat, with a scroll handle on each side and carved flutes, pearls and rounded lobes like the fountain's.",
-  "css_changes": null,
-  "epoch_name": null,
-  "obsession_update": null,
+  "generation": 293,
+  "visual_strategy": "Andre's picked night walk, unchanged in idea, scenes, words, motion and type, with the AI-slop tells taken off it. The three text links lose their arrow icons; the envelope stays on Post a letter. His name plate goes from cream to dark slate with white letters, like a house sign, and in the vault it turns RealWorld.fi navy with gold letters. The film grain that printed vertical lines over every scene is removed, and shadows lose their dithered dot pattern.",
+  "weekly_reflection": "Andre likes the walk, so the work was to take things off it. Slate suits the story: at the end of the walk the plate hangs by his door the way a slate house sign does. Two of the tells could only be seen in the pictures, not in the code check: lines over every scene and dots at the shadow edges.",
+  "accent_palette": {
+    "base": "#ffb45e",
+    "dawn": "#ffd59c",
+    "morning": "#ffd59c",
+    "afternoon": "#ffb45e",
+    "evening": "#ffb45e",
+    "night": "#d4a865"
+  },
+  "palette_rationale": "Complementary: warm amber lamplight against cool blue night lines on near-black, with dark slate as the one neutral on his name plate, so amber stays the only bright voice.",
+  "summary": "Andre's night walk with the AI tells removed: no arrows on any link, a dark slate name plate with white letters instead of cream, and clean night air with no lines or dots over the scenes.",
+  "mood": "His name is on slate now, like a house sign, and the night air is clear; everything else is where Andre left it.",
   "kills": [
-    {"type": "css_rule", "target": "garden pots: the plain wide tapered pots", "epitaph": "Too big beside the bench and the fountain."},
-    {"type": "css_rule", "target": "garden pots: the single flat band", "epitaph": "Replaced by flutes, pearls and eggs cut into the clay."},
-    {"type": "css_rule", "target": "garden pots: the pale sandy clay", "epitaph": "It read as the fountain's stone. The new clay is a rosy terracotta."},
-    {"type": "css_rule", "target": "garden pots: the painted fallback's flat trapezoid", "epitaph": "The drawn garden now shows the same urn, carving and handles."}
+    {
+      "type": "css_rule",
+      "target": "door: arrow icon on Earlier pages and experiments",
+      "epitaph": "The underline already says it is a link."
+    },
+    {
+      "type": "css_rule",
+      "target": "garden: arrow icon on Back to the street",
+      "epitaph": "The words already say which way."
+    },
+    {
+      "type": "css_rule",
+      "target": "help: arrow icon on Questions? Ask TELOS",
+      "epitaph": "TELOS's mark and the words are enough."
+    },
+    {
+      "type": "css_rule",
+      "target": "name plate: cream #fbf8f2",
+      "epitaph": "A sign by a front door can be slate."
+    },
+    {
+      "type": "css_rule",
+      "target": "film: grain over every scene",
+      "epitaph": "Meant as grain, it printed as lines."
+    },
+    {
+      "type": "css_rule",
+      "target": "shadows: per-pixel dithered edges",
+      "epitaph": "They drew dots across the garden wall."
+    }
   ],
+  "self_note": "Gen 293 cand 2 (slop tells). --plate is #28323c with white letters; vault is navy with gold letters, so letters are always light on dark: the visitor-floor gate reads colour and pixels moments apart, and a mix of dark and light plates fails it when autoplay moves on. body is night except body.plain, because audit-contrast reads body's background. Never put a colour transition on data-floor text. No film grain; initGL patches T.ShaderChunk.shadowmap_pars_fragment to nine fixed taps. The vault now warms 240 frames after the street lights, which cut the headless first screenshot from 60-80s to about 26s.",
   "passes": [
-    {"pass": 1, "weakest_scene": "Garden (Laura's). The urns fit, but the carving went pale and flat in full sun on the right-hand pair.", "fix": "Cut the flutes deeper, darkened the hollows and reddened the clay so the carving reads in sun and shade."},
-    {"pass": 2, "weakest_scene": "Garden (Laura's). The clay had gone slightly too orange and the square plinths were flat slabs.", "fix": "A rosier clay, and a second step cut into each plinth."},
-    {"pass": 3, "weakest_scene": "Garden (Laura's). Checked at desktop and phone size, with and without 3D: the urns read as carved terracotta beside the bench, fountain, arch and pergola.", "fix": "None needed. The other scenes are unchanged."}
-  ],
-  "self_note": "Gen 292 cand 3 (Medici-style lemon urns). POT holds the outline in bands; potRows(k) lists rows [radius, height, band] (0 plain, 1 gadroons, 2 pearls, 3 flutes, 4 eggs, 5 inside), shared by the lit urn and the drawn fallback. POTH is the scroll handle as a path [out, height, half thickness]. potGeo(NA,k) cuts the relief into the turned outline, sweeps both handles, adds the plinth, and bakes hollow shade and lime bloom as vertex colours; the material is mat(0,'pot',{tr:0.05}). potInk() draws the same ornament without WebGL. nf=20 flutes; h=0.46 is the bench seat's height. Crowns, positions and the fountain are unchanged; only the trunk runs further down. The garden is not in the six captured scenes: open it at /#laura."
+    {
+      "pass": 1,
+      "weakest_scene": "Windows: the new slate plate sank into the dark blue sky, so his name plate had no clear edge.",
+      "fix": "Lifted the slate one step lighter, so the plate stands off the night in every scene."
+    },
+    {
+      "pass": 2,
+      "weakest_scene": "Vault: on a slow machine one scroll stepped right past it, and its pale gold plate was the last one that read close to cream.",
+      "fix": "A scroll made during a cut now counts as part of that cut, so the vault is never skipped. Its plate is RealWorld.fi navy with gold letters."
+    },
+    {
+      "pass": 3,
+      "weakest_scene": "Door on a phone: the link Earlier pages and experiments wraps under the letter button.",
+      "fix": "Left as Andre picked it: the direction says no redesign. All 20 tells checked again on every scene."
+    }
+  ]
 }

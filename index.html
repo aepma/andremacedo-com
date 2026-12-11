@@ -37,19 +37,19 @@
     --bg:var(--night); --fg:var(--text); --fg-dim:var(--dim); --accent:var(--amber);
   }
   html,body{margin:0;height:100%;overflow:hidden;color:var(--text)}
-  /* the page under the film is the plain white page it edits itself out of; the night is drawn over it */
-  html{background:var(--night)} body{background:#ffffff}
+  /* it opens as the plain white page it edits itself out of; after that the ground is night */
+  html,body{background:var(--night)} body.plain{background:#ffffff}
   body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:none}
   #gl,#world{position:fixed;inset:0;width:100%;height:100%;display:block}
   #gl{z-index:0}
   #world{z-index:1;transition:opacity .6s}
   body.lit #world{opacity:0}
 
-  /* visitor floor: his name plate. White enamel, black letters, an ink keyline and four
-     screws, lit from below by the street. In the vault it turns RealWorld.fi pale gold and
-     navy; at the end it leaves the corner and hangs, lit, on the wall beside his open door. */
-  body{--plate:#fbf8f2;--plate-ink:#121212;--plate-rule:rgba(18,18,18,.42);--plate-glow:rgba(255,170,84,.16)}
-  body[data-scene="1"]{--plate:var(--gold-hi);--plate-ink:var(--navy);--plate-rule:rgba(22,38,66,.45);--plate-glow:rgba(255,196,110,.2)}
+  /* visitor floor: his name plate. Dark slate, white letters, a pale keyline and four
+     screws, like a house sign, lit from below by the street. In the vault it turns RealWorld.fi navy and
+     gold; at the end it leaves the corner and hangs, lit, on the wall beside his open door. */
+  body{--plate:#28323c;--plate-ink:#ffffff;--plate-rule:rgba(255,255,255,.46);--plate-glow:rgba(255,170,84,.16)}
+  body[data-scene="1"]{--plate:var(--navy);--plate-ink:var(--gold-hi);--plate-rule:rgba(244,216,149,.5);--plate-glow:rgba(255,196,110,.2)}
   body[data-scene="3"]{--plate-glow:rgba(57,208,216,.12)}
   /* the Windows are ActualSales's: blue #45A6FD, purple #6656FB, their blend #557EFC, on deep navy */
   body[data-scene="2"]{--plate-glow:rgba(85,126,252,.2)}
@@ -57,7 +57,9 @@
   .plate{position:relative;box-sizing:border-box;width:max-content;will-change:transform;background:var(--plate);color:var(--plate-ink);
     padding:calc(var(--u) * 2.25) calc(var(--u) * 2.75) calc(var(--u) * 2) calc(var(--u) * 2.75);
     box-shadow:0 10px 36px 0 var(--plate-glow);
-    transition:background-color .45s .2s, padding .7s cubic-bezier(.2,.7,.2,1), box-shadow .9s}
+    transition:padding .7s cubic-bezier(.2,.7,.2,1), box-shadow .9s}
+  /* from the white opening page the plate turns in one beat, so his name never fades into it */
+  body:not([data-scene="0"]) .plate{transition:background-color .45s .2s, padding .7s cubic-bezier(.2,.7,.2,1), box-shadow .9s}
   /* a light frame: one hairline keyline and four small screws */
   .plate::before{content:"";position:absolute;inset:5px;border:1px solid var(--plate-rule);pointer-events:none;transition:border-color .45s .2s}
   .plate::after{content:"";position:absolute;inset:9px;pointer-events:none;
@@ -151,8 +153,6 @@
     background:none;border:0;padding:var(--u) 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:rgba(255,213,156,.5);cursor:pointer;text-shadow:0 0 10px rgba(4,6,9,.9)}
   .go:hover,.go:focus-visible{text-decoration-color:var(--amber);outline:none}
   .go:focus-visible{outline:2px solid var(--amber-hi);outline-offset:4px}
-  .go svg{width:18px;height:18px}
-  .go.back svg{transform:scaleX(-1)}
   /* the door: post a letter. An oxblood button with a brass lip, like the box's own slot */
   .post{pointer-events:auto;margin-top:calc(var(--u) * 2.5);display:inline-flex;align-items:center;gap:calc(var(--u) * 1.5);
     font:700 var(--s1)/1 var(--din);letter-spacing:.01em;color:#ffe2b8;background:#6a1a1f;border:0;border-top:3px solid #c9a25a;
@@ -200,7 +200,6 @@
   .ask{position:fixed;z-index:10;right:96px;bottom:36px;display:flex;align-items:center;gap:var(--u);font:600 var(--s1)/1.2 var(--tsans);color:var(--teal);
     background:none;border:0;padding:6px 0;cursor:pointer;text-shadow:0 0 8px rgba(0,0,0,.95), 0 0 18px rgba(0,0,0,.75)}
   .ask::before{content:"";position:absolute;inset:-14px -22px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(4,6,9,.72),rgba(4,6,9,0))}
-  .ask svg{width:22px;height:14px}
   .ask .tmark{width:24px;height:24px}
   .ask:hover span,.ask:focus-visible span{text-decoration:underline;text-underline-offset:3px}
   .ask:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -252,7 +251,7 @@
     .ask{display:none}
   }
   @media (prefers-reduced-motion: reduce){
-    .floor,.scene-copy,.scene-copy.on,.floor-mail,.route,#world{transition:none !important}
+    .floor,.scene-copy,.scene-copy.on,.plate,.floor-name,.floor-role,.floor-mail,.route,#world{transition:none !important}
     .scene-copy.on .line .w{animation:none;opacity:1}
   }
   /* while the walk plays by itself his plate holds still: same corner, same size, same
@@ -328,12 +327,12 @@
   <section class="scene-copy" data-copy="4">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Write</span> <span class="w" style="--i:1">to</span> <span class="w k" style="--i:2">Andre.</span></p>
     <p class="cap">Post a letter in his box. It opens your email.</p>
-    <button type="button" class="post" id="postBtn" aria-label="Post a letter to Andre: opens your email to me@andremacedo.com"><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="1" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1.5 1.5 11 9l9.5-7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Post a letter</button><a class="go" href="/archive.html">Earlier pages and experiments <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
+    <button type="button" class="post" id="postBtn" aria-label="Post a letter to Andre: opens your email to me@andremacedo.com"><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="1" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1.5 1.5 11 9l9.5-7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Post a letter</button><a class="go" href="/archive.html">Earlier pages and experiments</a>
   </section>
   <section class="scene-copy" data-copy="5">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0"><svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="5"/></svg>For</span> <span class="w k" style="--i:1">Laura.</span></p>
     <p class="cap">A sunny garden with lemon trees, roses, bougainvillea and a fountain.</p>
-    <button type="button" class="go back" id="lauraBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h17M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>Back to the street</button>
+    <button type="button" class="go back" id="lauraBack">Back to the street</button>
   </section>
 </main>
 <!-- @section:overlay-center:end -->
@@ -342,7 +341,7 @@
   <button type="button" id="playBtn" aria-label="Pause the walk">Pause</button>
   <span class="hint" id="hint">Scroll, use the arrow keys or click to walk on.</span>
 </nav>
-<button type="button" class="ask" id="ask" aria-label="Ask TELOS a question"><canvas class="tmark" aria-hidden="true"></canvas><span>Questions? Ask TELOS</span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h18M13 1.5L19 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button>
+<button type="button" class="ask" id="ask" aria-label="Ask TELOS a question"><canvas class="tmark" aria-hidden="true"></canvas><span>Questions? Ask TELOS</span></button>
 
 <div class="plain-layer" id="plain" aria-hidden="true">
   <p>RealWorld.fi: loans against your valuables.</p>
@@ -2368,6 +2367,8 @@ function frame(ms){
   var t=ms/1000, gap=frLast>0?t-frLast:0, fdt=Math.min(0.1,Math.max(0,gap)); frLast=t;
   /* a page that stalled (a busy machine, a hidden tab) does not count the stall as time spent in a place */
   if(gap>1) holdT0+=gap;
+  /* a cut is over once its last picture is up, so a scroll made while a slow machine draws it still belongs to it */
+  if(trSeen){ trSeen=false; trEnd=performance.now(); }
   if(!built) buildTick(t);
   ZOOM=0; OQ=null;
   if(!RM){ var pk=1-Math.exp(-fdt*1.6); PSX+=(PTX-PSX)*pk; PSY+=(PTY-PSY)*pk; if(Math.abs(PSX)<1e-4 && Math.abs(PSY)<1e-4 && !PTX && !PTY){ PSX=0; PSY=0; } }
@@ -2377,7 +2378,7 @@ function frame(ms){
   clearBG();
   if(trans){
     var p=(t-trans.t0)/trans.dur;
-    if(p>=1){ trEnd=performance.now(); cur=trans.target; sceneT0=trans.resume!=null?t-trans.resume:(trans.live?trans.t0:t); holdT0=t; if(trans.lau && trans.dir<0) LOPEN=0; trans=null; showCopy(cur); useScene(cur); clearBG(); var ta=t-sceneT0; setCam(SC[cur].idle(ta)); SC[cur].draw(ta,0); if(GLR) GLR.pass(cur, ta, 0, null); }
+    if(p>=1){ trEnd=performance.now(); trSeen=true; cur=trans.target; sceneT0=trans.resume!=null?t-trans.resume:(trans.live?trans.t0:t); holdT0=t; if(trans.lau && trans.dir<0) LOPEN=0; trans=null; showCopy(cur); useScene(cur); clearBG(); var ta=t-sceneT0; setCam(SC[cur].idle(ta)); SC[cur].draw(ta,0); if(GLR) GLR.pass(cur, ta, 0, null); }
     else{
       var pp = trans.dir>0 ? p : 1-p;
       renderPortal(trans, pp);
@@ -2495,7 +2496,7 @@ document.getElementById('lauraBack').addEventListener('click', function(e){ e.st
 var typed='';
 
 /* input: any input takes over from the autoplay */
-var lockUntil=0, stepAt=-1e9, trEnd=-1e9;
+var lockUntil=0, stepAt=-1e9, trEnd=-1e9, trSeen=false;
 function setAuto(on){ auto=on; body.classList.toggle('auto', on); playBtn.textContent=on?'Pause':'Play'; playBtn.setAttribute('aria-label', on?'Pause the walk':'Play the walk'); if(on) holdT0=nowS(); }
 /* the lock is read against when each input happened, not when it is handled, so a scroll
    queued behind a busy frame never takes a second step */
@@ -2547,7 +2548,7 @@ document.addEventListener('touchmove', function(e){ if(!(e.target.closest && e.t
    soft points twinkle: dust in lamplight, far city lights, stars, teal motes, fireflies.
    A film pass then lifts the drawing's lights to HDR, blooms every light on six levels,
    rolls the highlights off on a filmic curve, opens a faint colour fringe toward the edges,
-   closes a vignette, moves a fine grain, and zooms each cut with a soft radial blur.
+   closes a vignette, and zooms each cut with a soft radial blur.
    Without WebGL nothing here runs and the drawing above is the whole piece. */
 var GLSL_FUN=[
 'float hs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
@@ -2663,6 +2664,11 @@ function initGL(T){
   if(!R || !R.getContext()) return;
   R.outputColorSpace=T.LinearSRGBColorSpace; R.toneMapping=T.NoToneMapping;
   R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;
+  /* smooth shadow edges. three spins its five shadow samples by a different angle at every pixel,
+     which prints a dithered dot pattern; nine fixed samples on a small tent give a clean soft edge */
+  (function(){ var k='shadowmap_pars_fragment', c=T.ShaderChunk[k], a=c.indexOf('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;'), b=a<0?-1:c.indexOf(') * 0.2;',a), o='', x, y; if(b<0) return;
+    for(y=-1;y<=1;y++) for(x=-1;x<=1;x++) o+=(o?'+':'')+((2-Math.abs(x))*(2-Math.abs(y))).toFixed(1)+'*texture(shadowMap, vec3(shadowCoord.xy+radius*0.4*vec2('+x.toFixed(1)+','+y.toFixed(1)+'), shadowCoord.z))';
+    T.ShaderChunk[k]=c.slice(0,a)+'shadow=('+o+')*0.0625;'+c.slice(b+8); })();
   R.setClearColor(0x06070a,1);
   var GDPR=Math.min(MOB?1.5:2, window.devicePixelRatio||1), SM=MOB?512:1024;
   var HDR=false; try{ HDR=R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float'); }catch(e){ HDR=false; }
@@ -4832,7 +4838,6 @@ function initGL(T){
     ' vec3 o=m*(Lc/max(L,1e-5)); float k=smoothstep(0.2,cap,Lc); return mix(o, tint*(Lc/dot(tint,LW)), rk*k); }\n'+
     'vec3 full(vec2 uv, float bo){ return scn(uv,bo)+texture2D(tB,uv).rgb*uBloom*uPost; }\n'+
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }\n'+
-    'float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n'+
     'void main(){ vec2 uv=vU, d=uv-0.5; float w=inR(uv); vec4 G=mix(uGA,uGB,w), H=mix(uHA,uHB,w); vec3 tint=mix(uTA,uTB,w); float bo=mix(uGA.w,uGB.w,w); vec3 c; vec4 ob=vec4(0.0);\n'+
     ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, wt=1.0-0.6*f; vec2 zu=uZC+(uv-uZC)*(1.0-uZoom*f); acc+=full(zu,bo)*wt; ob+=texture2D(tO,zu)*(wt*inQ(zu)); ws+=wt; } c=acc/ws; ob/=ws; }\n'+
     ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*H.y*uPost; c=vec3(full(uv+off,bo).r, full(uv,bo).g, full(uv-off,bo).b); ob=texture2D(tO,uv)*inQ(uv); }\n'+
@@ -4840,7 +4845,6 @@ function initGL(T){
     /* the objects: a clean filmic grade of their own, highlights easing to a warm white */
     ' ob*=uOn; if(ob.a>0.002){ vec3 oc=ob.rgb/ob.a; oc=roll(aces(oc*uOE),0.95,0.62,0.12,uOT); c=mix(c,pow(oc,vec3(1.0/2.2)),clamp(ob.a,0.0,1.0)); }\n'+
     ' float v=smoothstep(1.55,0.42,length(d*2.0)); c*=mix(1.0,0.3+0.7*v,H.x*uPost);\n'+
-    ' float gr=h21(gl_FragCoord.xy+floor(uT*24.0)*vec2(17.0,29.0))-0.5; c+=gr*H.z*uPost*(0.4+0.6*(1.0-c.g))*(1.0-0.75*ob.a);\n'+
     ' gl_FragColor=vec4(c,1.0); }',
     {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)},
      uGA:{value:new T.Vector4()}, uGB:{value:new T.Vector4()}, uHA:{value:new T.Vector4()}, uHB:{value:new T.Vector4()}, uTA:{value:new T.Vector3(1,0.5,0.17)}, uTB:{value:new T.Vector3(1,0.5,0.17)}, tO:{value:null}, uOn:{value:0}, uOE:{value:1.0}, uOT:{value:new T.Vector3(1,0.84,0.64)}, uQa:{value:new T.Vector4()}, uQb:{value:new T.Vector4()}, uQon:{value:0}});
@@ -4850,7 +4854,7 @@ function initGL(T){
      day, so it keeps its whites and greens and only warms a little. Across a cut the opening
      takes the inner place's grade and the frame around it keeps the outer one. */
   var CAPS=[0.55,0.55,0.62,0.6,0.55,0.97], KNEE=[0.3,0.3,0.3,0.3,0.3,0.55], RMIX=[0.95,0.95,0.42,0.3,0.95,0.08];
-  var BOOSTF=[5,5,5,5,5,0], BOOSTB=[0.6,0.6,0.6,0.6,0.6,0], THR=[0.8,0.8,0.8,0.8,0.8,1.15], VIGS=[1,1,1,1,1,0.38], FRS=[0.006,0.006,0.006,0.006,0.006,0.0012], GRS=[0.045,0.045,0.045,0.045,0.045,0.028];
+  var BOOSTF=[5,5,5,5,5,0], BOOSTB=[0.6,0.6,0.6,0.6,0.6,0], THR=[0.8,0.8,0.8,0.8,0.8,1.15], VIGS=[1,1,1,1,1,0.38], FRS=[0.006,0.006,0.006,0.006,0.006,0.0012];
   var gA=0, gB=0, gR=null;
   function gsize(){
     R.setPixelRatio(GDPR); R.setSize(W,H,false);
@@ -4922,19 +4926,22 @@ function initGL(T){
     u.tS.value=rtS.texture; u.tB.value=rtU[0].texture; u.uT.value=t; u.uPost.value=mix; u.uAsp.value=W/Math.max(1,H);
     u.uZoom.value=RM?0:ZOOM; u.uZC.value.set(ZC[0],ZC[1]); u.uBloom.value=MOB?0.18:0.2; u.uRect.value.fromArray(RC);
     u.uGA.value.set(EXP[gA],CAPS[gA],RMIX[gA],BOOSTF[gA]); u.uGB.value.set(EXP[gB],CAPS[gB],RMIX[gB],BOOSTF[gB]);
-    u.uHA.value.set(VIGS[gA],FRS[gA],GRS[gA],KNEE[gA]); u.uHB.value.set(VIGS[gB],FRS[gB],GRS[gB],KNEE[gB]);
+    u.uHA.value.set(VIGS[gA],FRS[gA],0,KNEE[gA]); u.uHB.value.set(VIGS[gB],FRS[gB],0,KNEE[gB]);
     u.uTA.value.fromArray(TINT[gA]); u.uTB.value.fromArray(TINT[gB]);
     u.tO.value=rtO.texture; u.uOn.value=oHas?GLMIX:0; u.uOE.value=1.1;
     R.setRenderTarget(null); R.render(qS,qC);
     if(!shown){ shown=true; body.classList.add('lit'); }
+    if(warmN<240 && ++warmN===240) warm();
   }
   var api={pass:pass, post:post, t0:0};
   rig(cur,0,0);
   for(i=0;i<G.length;i++) G[i].visible=true;
-  /* warm the vault's objects once now, so their first appearance costs nothing */
+  /* the street lights first. Some four seconds of frames later, while the visitor is still on it, the
+     vault's objects warm once, so their first appearance costs nothing */
   /* the city of windows too: its rooms' sheets upload and its shadows compile here, not on the way in */
-  function warm(){ try{ var keep=C0; setCam(SC[1].idle(4.6)); pass(1,4.6,0,null); setCam(SC[2].idle(4.6)); pass(2,4.6,0,null); setCam(keep); }catch(e){} }
-  function go(){ warm(); api.t0=nowS(); GLR=api; }
+  var warmN=0;
+  function warm(){ if(cur!==0 || trans) return; try{ var keep=C0; setCam(SC[1].idle(4.6)); pass(1,4.6,0,null); setCam(SC[2].idle(4.6)); pass(2,4.6,0,null); setCam(keep); }catch(e){} }
+  function go(){ api.t0=nowS(); GLR=api; }
   if(R.compileAsync){ Promise.all([R.compileAsync(scene,cam), R.compileAsync(VO.scene,cam), R.compileAsync(VD.scene,cam)]).then(go, go); } else go();
 }
 var glWanted=true;

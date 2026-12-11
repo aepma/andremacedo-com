@@ -498,7 +498,7 @@ MANDATED SEQUENCE — every step is an assertion gate; do not skip or reorder:
    diff — your visual changes are already in the index.html you wrote.
 4. Validate + render + run the DETERMINISTIC gates in ONE Bash call so each halts
    the chain (these are the SAME gates the runner re-runs after you — pass them here):
-   python3 $SITE_DIR/scripts/validate-build.py $SITE_DIR/index.html && bash $SITE_DIR/scripts/screenshot-local.sh && node $SITE_DIR/scripts/mobile-gate.js $SITE_DIR/index.html && node $SITE_DIR/scripts/audit-contrast.js local $SITE_DIR/index.html && node $SITE_DIR/scripts/visitor-floor.js $SITE_DIR/index.html
+   python3 $SITE_DIR/scripts/validate-build.py $SITE_DIR/index.html && bash $SITE_DIR/scripts/screenshot-local.sh && node $SITE_DIR/scripts/mobile-gate.js $SITE_DIR/index.html && node $SITE_DIR/scripts/audit-contrast.js local $SITE_DIR/index.html && node $SITE_DIR/scripts/visitor-floor.js $SITE_DIR/index.html && bash $SITE_DIR/scripts/andremacedo-slop-tells-check.sh $SITE_DIR/index.html
    ALL must succeed. validate-build.py enforces INVARIANTS.md statically (incl. the
    frozen substrate); screenshot-local.sh writes /tmp/andremacedo-self-desktop.jpg
    and -mobile.jpg; mobile-gate.js is the runtime MOBILE check — it names exact
@@ -554,7 +554,7 @@ HARD RULES (violating any makes the generation FAILED):
   still be running at your final message.
 - Do NOT deploy (no wrangler, no deploy.sh) and do NOT git commit/push. The
   runner deploys only after your OK verdict and ITS gates: validate-build,
-  mobile-gate.js, the contrast gate, and the DUAL adversarial craft judge.
+  mobile-gate.js, visitor-floor.js, andremacedo-slop-tells-check.sh, the contrast gate, and the DUAL adversarial craft judge.
 - Do NOT modify SOUL.md, INVARIANTS.md, HEARTBEAT.md, MISSION.md, TOOLS.md,
   the chat widget, anything under scripts/ or launchd/, deploy.sh, or any file
   outside $SITE_DIR. You write index.html + state/generation-meta.json; fix
@@ -1098,6 +1098,28 @@ if [ "$GATE_EXIT" = "1" ]; then
 elif [ "$GATE_EXIT" = "2" ]; then
     log "Visitor-floor gate ERROR (script issue, non-fatal) - proceeding with deploy"
     cat "$FLOOR_GATE_OUT" >> "$ERROR_LOG"
+fi
+
+# ── AI-slop 20-tells gate — runs BEFORE commit/deploy (Andre 2026-12-08) ──
+# Deterministic check for the 20 AI-slop design and copy tells. Fail-closed:
+# any non-zero exit (hits or checker error) reverts index.html and skips
+# deploy this cycle, keeping the previous deploy live.
+SLOP_GATE_OUT="$SITE_DIR/state/slop-tells-latest.txt"
+set +e
+bash "$SCRIPT_DIR/andremacedo-slop-tells-check.sh" "$SITE_DIR/index.html" > "$SLOP_GATE_OUT" 2>>"$ERROR_LOG"
+GATE_EXIT=$?
+set -e
+
+if [ "$GATE_EXIT" != "0" ]; then
+    log "Slop-tells gate FAIL (exit=$GATE_EXIT) - reverting index.html, skipping deploy this cycle"
+    PICK_REVERT_REASON="the page tripped the 20 AI-slop tells check"
+    echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [gen $GENERATION] slop-tells-fail (exit=$GATE_EXIT): $(head -3 "$SLOP_GATE_OUT" | tr '\n' '; ')" >> "$CHANGELOG"
+    cat "$SLOP_GATE_OUT" >> "$ERROR_LOG"
+    cp "$SITE_DIR/index.html" "/tmp/last-failed-slop-tells-$(date -u +%Y%m%dT%H%M%SZ).html" 2>/dev/null || true
+    cd "$SITE_DIR" && git checkout HEAD -- index.html
+    telegram "andremacedo.com $PULSE_TYPE: slop-tells gate FAILED (exit=$GATE_EXIT) — $(head -1 "$SLOP_GATE_OUT" 2>/dev/null || echo 'AI-slop tells detected'). Deploy skipped, working tree reverted."
+    DEPLOY_SUCCEEDED=1
+    exit 0
 fi
 
 # ── Pre-deploy contrast gate ───────────────────────────────────────

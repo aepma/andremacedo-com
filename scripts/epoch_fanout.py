@@ -353,6 +353,14 @@ def fanout_brief(slot, total, prior, tree, fresh=False, direction=None):
              "desktop size and fail on text that is clipped, overlapping or off screen, and on "
              "screen-fixed marks (a route strip, a dock) closer than 8px to an edge. Both "
              "critics score every scene, and a weak later scene lowers the score.",
+             "", "NO AI-SLOP TELLS: scripts/andremacedo-slop-tells-check.sh runs as a "
+             "deterministic gate on every candidate and rejects any hit among the 20 AI-slop "
+             "tells (CTA arrows/arrow SVGs, · separators, eyebrow/kicker labels, cream/off-white "
+             "page/card backgrounds — drawn 3D scene colours excluded — single italic headline "
+             "words, sparkle icons, everything-in-a-card, visible 'quiet'/'real', 01/02/03 "
+             "numbered sections, pulsing green status dots, hero blur glow blobs, Instrument "
+             "Serif, colored left accent borders, 3-up icon cards, pill badges above headings, "
+             "made-up stats, two-word copy sentences, scroll fade/slide reveals, dithering).",
              "", "Everything in the protocol above still binds you: gates, craft judge, "
              "the verdict line, the files you may write."]
     if prior and direction:
@@ -495,7 +503,8 @@ def deterministic_gates(site, cand, shots, log_path):
         return gates, None
     for name, argv in (("mobile_gate", ["node", os.path.join(sd, "mobile-gate.js"), index]),
                        ("contrast", ["node", os.path.join(sd, "audit-contrast.js"), "local", index]),
-                       ("visitor_floor", ["node", os.path.join(sd, "visitor-floor.js"), index])):
+                       ("visitor_floor", ["node", os.path.join(sd, "visitor-floor.js"), index]),
+                       ("slop_tells", ["bash", os.path.join(sd, "andremacedo-slop-tells-check.sh"), index])):
         gates.append(run_gate(name, argv, env, log_path))
         if not gates[-1]["passed"]:
             return gates, None
