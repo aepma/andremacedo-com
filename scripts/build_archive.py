@@ -64,7 +64,17 @@ def need(ok, why):
 
 
 def git(site, *args, data=None):
-    cp = subprocess.run(["git", "-C", site] + list(args), input=data, capture_output=True, timeout=120)
+    cmd = ["git", "-C", site] + list(args)
+    if data is None:
+        cp = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+    else:
+        # A file, not a pipe: cat-file --batch answers with ~100 MB while we are still
+        # writing revs. On 2026-12-10 both ends blocked in write(), so the timeout could
+        # not fire and two daily runs hung for a day, holding every publish.
+        with tempfile.TemporaryFile() as f:
+            f.write(data)
+            f.seek(0)
+            cp = subprocess.run(cmd, stdin=f, capture_output=True, timeout=120)
     need(cp.returncode == 0, "git %s failed: %s" % (args[0], cp.stderr.decode("utf-8", "replace")[-300:]))
     return cp.stdout
 
