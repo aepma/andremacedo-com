@@ -305,11 +305,11 @@ def render(versions, live, pics, exps, built_at):
     text = sorted((v for v in versions if v not in pics), reverse=True)
     out = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-           '<title>Earlier versions · André Macedo</title>',
+           '<title>Earlier versions, André Macedo</title>',
            '<meta name="description" content="Every version of andremacedo.com, newest first, and every experiment.">',
            '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
            '<style>%s</style>' % CSS.strip(), '</head>', '<body>', '<main>',
-           '<p><a href="/">← Back to the current page</a></p>',
+           '<p><a href="/">Back to the current page</a></p>',
            '<h1>Earlier versions of this page</h1>',
            '<p class="lead">This site is redesigned by TELOS, my personal AI, about once a week. '
            'Here is every version on record, newest first: %d versions, %d of them with a picture, '
@@ -320,7 +320,7 @@ def render(versions, live, pics, exps, built_at):
         info = versions[v]
         web = "%s/%s-web.webp" % (SHOTS, os.path.splitext(name)[0])
         w, h = WEB_WIDTH, int(WEB_WIDTH * CROP_RATIO)
-        label = 'Version %d · %s%s' % (v, fmt(info["date"]), ' · <span class="live">live now</span>' if v == live else "")
+        label = 'Version %d, %s%s' % (v, fmt(info["date"]), ', <span class="live">live now</span>' if v == live else "")
         lazy = 'loading="eager" fetchpriority="high"' if i == 0 else 'loading="lazy"'
         out.append('<li><a href="/%s/%s"><img src="/%s" width="%d" height="%d" %s decoding="async" alt="Version %d of the page, %s"></a>'
                    % (SHOTS, esc(name), esc(web), w, h, lazy, v, fmt(info["date"])))
@@ -333,13 +333,13 @@ def render(versions, live, pics, exps, built_at):
             '<ul class="text">']
     for v in text:
         info = versions[v]
-        label = 'Version %d · %s%s' % (v, fmt(info["date"]), ' · <span class="live">live now</span>' if v == live else "")
+        label = 'Version %d, %s%s' % (v, fmt(info["date"]), ', <span class="live">live now</span>' if v == live else "")
         out.append('<li><strong>%s</strong>%s</li>' % (label, '<p>%s</p>' % esc(info["summary"]) if info["summary"] else ""))
     out += ['</ul>', '<h2>Experiments</h2>',
             '<p class="lead">Small pages the site made along the way, each one a single idea you can play with.</p>',
             '<ul class="exps">']
     for num, title in reversed(exps):
-        out.append('<li><a href="/experiments/%s">%s · %s</a></li>' % (num, num, esc(title)))
+        out.append('<li><a href="/experiments/%s">%s: %s</a></li>' % (num, num, esc(title)))
     out += ['</ul>', '<footer>Rebuilt from the site\'s own records on %s.</footer>' % fmt(built_at),
             '</main>', '</body>', '</html>', '']
     return "\n".join(out)
