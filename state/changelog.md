@@ -948,3 +948,7 @@ Laura's garden only: the lemon-tree pots become small fluted terracotta urns on 
 
 ## gen 293 (weekly, 2026-12-11)
 Andre's night walk with the AI tells removed: no arrows on any link, a dark slate name plate with white letters instead of cream, and clean night air with no lines or dots over the scenes.
+
+## gen 294 (weekly, 2026-12-14)
+Andre's city walk at night, drawn only by light: the ink goes out and lamps, windows, his open door, a gold vault and TELOS's teal workshop carry everything, with bloom, grain, twinkling dust and stars, one large line per scene, and a crane shot down the lit street at the end.
+[2026-12-14T05:03:28Z] [gen 294] slop-tells-fail (exit=1): TELL 1: arrow SVG icon on CTA/link | <a class="go"> Earlier pages and experiments;TELL 1: arrow SVG icon on CTA/link | <button class="ask"> Questions? Ask TELOS;TELL 1: arrow SVG icon on CTA/link | <button class="go back"> Back to the street;
