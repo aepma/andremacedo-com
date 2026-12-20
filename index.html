@@ -331,7 +331,7 @@
   </section>
   <section class="scene-copy" data-copy="5">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0"><svg class="cameo" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="cameoClip"><ellipse cx="50" cy="60" rx="45" ry="55"/></clipPath></defs><g clip-path="url(#cameoClip)"><path id="cameoPath" fill="currentColor" transform="translate(9,14) scale(0.84)"/></g><ellipse cx="50" cy="60" rx="46.5" ry="56.5" fill="none" stroke="currentColor" stroke-width="5"/></svg>For</span> <span class="w k" style="--i:1">Laura.</span></p>
-    <p class="cap">A sunny garden with lemon trees, roses, bougainvillea and a fountain.</p>
+    <p class="cap">A sunny garden with lemon trees, roses, bougainvillea, doves and a fountain.</p>
     <button type="button" class="go back" id="lauraBack">Back to the street</button>
   </section>
 </main>
@@ -1727,9 +1727,10 @@ SC[4]={
    baluster carries a scalloped bowl with gadroons carved under it, a knopped stem carries a smaller
    scalloped bowl, and a carved bud crowns it. A crown of fine jets springs from the bud into the top
    bowl; water spills from every scallop into the bowl below, four small spouts on the basin lip arch
-   in, rings spread where each stream lands, and a few fallen petals float in the water. */
+   in, rings spread where each stream lands, and a few fallen petals float in the water.
+   White doves and a winter robin visit the fountain; they have their own block below. */
 var GARDEN=5;
-var GWZ=10, GWH=2.8;
+var GWZ=10, GWH=2.8, GSUN0=[-34,22,-24];
 var GB={x0:-0.9, x1:0.9, zf:9.0, zb:9.46, ys:0.45};
 var GLAWN=[[-7.1,-2.67,0.4,7.88],[2.67,7.1,0.4,7.88]];
 /* clipped box edging, drawn in this order: the wall bed, then the lawns' back, outer and inner edges */
@@ -2158,6 +2159,152 @@ function gardenWindow(t){
   gwP([[-0.74,1.12],[0.74,1.12],[0.74,W.y0],[-0.74,W.y0]],GWZ-0.1,ST);
   for(sd=-1;sd<=1;sd+=2) gwP([[sd*0.52-0.035,0.972],[sd*0.52+0.035,0.972],[sd*0.52+0.035,1.088],[sd*0.52-0.035,1.088]],GWZ-0.05,SH);
 }
+/* ---------- the birds: winter visitors at the fountain ----------
+   White doves come down out of the sky as the garden opens, land on the gravel, walk and peck, and
+   later fly one wide loop over the wall and land again. Three more keep to the fountain: one bows to
+   drink on the left of the basin, one preens on its front edge, one stands on the lower bowl. A robin,
+   the small red-breasted bird of an Italian winter, hops along the stone, and now and then flies over
+   to the clipped hedge and back. Everything here is a function of the garden's own clock, shared by
+   the lit birds and the painted fallback; with reduced motion the clock stands still and so do they.
+   A body is a row of rings along its spine (z forward, y up, half-width, half-height), tail to beak;
+   piv is where it bends: the foot of the neck, the neck, the head. wf and wo size the folded and open wings */
+var BIRDK={
+  dove:{sp:[[-0.108,0.010,0.008,0.006],[-0.09,0.006,0.024,0.017],[-0.062,0.001,0.039,0.031],[-0.03,-0.003,0.0495,0.042],[0,-0.005,0.0545,0.0475],[0.03,-0.004,0.055,0.049],[0.056,0.003,0.0495,0.046],
+      [0.078,0.015,0.041,0.039],[0.094,0.031,0.0325,0.0325],[0.105,0.047,0.0265,0.027],[0.113,0.063,0.0225,0.0235],[0.121,0.077,0.0212,0.0222],[0.131,0.0875,0.0222,0.0226],[0.142,0.0935,0.0196,0.0196],[0.1505,0.0955,0.0142,0.0145],[0.1565,0.0955,0.008,0.0085],[0.1595,0.095,0.0015,0.002]],
+    piv:[[0.078,0.014],[0.107,0.052],[0.122,0.079]], bk:[0.1535,0.0935,0.0205,0.0058], eye:[0.1385,0.0925,0.0186,0.0046], hip:[0.017,-0.04,-0.006], leg:0.047, tail:[0.005,-0.1,0.118,0.0125,9], wf:1, wo:1, sc:1.06, pp:-0.5},
+  robin:{sp:[[-0.042,0.005,0.004,0.004],[-0.032,0.003,0.013,0.011],[-0.016,-0.002,0.0245,0.0235],[0.002,-0.004,0.0302,0.0302],[0.018,-0.001,0.0302,0.0305],[0.030,0.008,0.0258,0.0268],[0.038,0.018,0.0218,0.0224],[0.0435,0.0275,0.0192,0.0190],[0.0505,0.034,0.0172,0.0168],[0.0575,0.0365,0.0125,0.0124],[0.0625,0.0365,0.0065,0.007],[0.0645,0.036,0.001,0.0012]],
+    piv:[[0.028,0.006],[0.038,0.018],[0.042,0.026]], bk:[0.0612,0.0358,0.0135,0.0026], eye:[0.0535,0.0365,0.0142,0.0034], hip:[0.009,-0.021,-0.002], leg:0.027, tail:[0.003,-0.036,0.056,0.0062,7], wf:0.43, wo:0.34, sc:1.6, pp:-0.78}
+};
+function bSm(x){ x=clamp(x); return x*x*(3-2*x); }
+function bWin(t,a,b,e){ return bSm((t-a)/e)*(1-bSm((t-b)/e)); }
+function bAng(a,b,k){ var d=(b-a)%TAU; if(d>Math.PI) d-=TAU; if(d<-Math.PI) d+=TAU; return a+d*k; }
+/* a bird looks about in quick turns and holds still between them */
+function bLook(t,sd,R0){ var q=t/1.15+sd*7.3, k=Math.floor(q), f=bSm((q-k)/0.1); return ((hsh(k*1.71+sd)-0.5)*(1-f)+(hsh((k+1)*1.71+sd)-0.5)*f)*R0; }
+/* a flight line: a smooth curve through its points, measured by length; v eases off the perch and slows to land */
+function bPath(p,dur){
+  var n=p.length, S=[], T0=[0], i, j, N1=26;
+  function c(i0,u){ var a=p[Math.max(0,i0-1)], b=p[i0], d=p[Math.min(n-1,i0+1)], e=p[Math.min(n-1,i0+2)], o=[]; for(var k=0;k<3;k++) o.push(0.5*(2*b[k]+(d[k]-a[k])*u+(2*a[k]-5*b[k]+4*d[k]-e[k])*u*u+(3*b[k]-a[k]-3*d[k]+e[k])*u*u*u)); return o; }
+  for(i=0;i<n-1;i++) for(j=0;j<N1;j++) S.push(c(i,j/N1)); S.push(p[n-1].slice());
+  for(i=1;i<S.length;i++) T0.push(T0[i-1]+Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1],S[i][2]-S[i-1][2]));
+  var L0=T0[T0.length-1];
+  function at(d){ d=clamp(d,0,L0); var a=0, b=S.length-1; while(b-a>1){ var m=(a+b)>>1; if(T0[m]<=d) a=m; else b=m; } var f=(d-T0[a])/Math.max(1e-6,T0[b]-T0[a]); return [S[a][0]+(S[b][0]-S[a][0])*f,S[a][1]+(S[b][1]-S[a][1])*f,S[a][2]+(S[b][2]-S[a][2])*f]; }
+  var r0=0.1, r1=0.2, V=1/(1-r0/2-r1/2);
+  function way(u){ u=clamp(u); if(u<r0) return V*u*u/(2*r0); if(u<1-r1) return V*(u-r0/2); var w=1-u; return 1-V*w*w/(2*r1); }
+  function dirAt(d){ var A=at(d-0.12), B=at(d+0.12); return [B[0]-A[0],B[1]-A[1],B[2]-A[2]]; }
+  return {dur:dur, h0:(function(){ var q=dirAt(0.3); return Math.atan2(q[0],q[2]); })(), h1:(function(){ var q=dirAt(L0-0.3); return Math.atan2(q[0],q[2]); })(),
+    get:function(tt){ var d=way(tt/dur)*L0, q=dirAt(d), A=dirAt(d-0.5), B=dirAt(d+0.5); return {p:at(d), h:Math.atan2(q[0],q[2]), up:Math.atan2(q[1],Math.hypot(q[0],q[2])), tn:bAng(0,Math.atan2(B[0],B[2])-Math.atan2(A[0],A[2]),1)}; } };
+}
+/* a bird in the air: wings beating, then held out to glide; body level, banked into each turn; on the
+   way in it rears up, fans its tail and brakes */
+function bFly(b,P0,tt,hz){
+  var D=P0.dur, g=P0.get(tt), end=bSm((tt-D+1.15)/0.8), off=1-bSm(tt/0.7), ph=tt*hz*TAU, beat=Math.max(off,end,bWin((tt+b.sd*1.7)%3.1,0,1.75,0.3));
+  b.x=g.p[0]; b.y=g.p[1]; b.z=g.p[2]; b.h=g.h; b.r=clamp(-g.tn*0.85,-0.75,0.75)*(1-end)*(1-off);
+  b.p=-g.up*0.75*(1-end)-0.1-0.75*end-0.35*off;
+  b.n1=0.5-0.3*end; b.n2=0.3-0.2*end; b.hd=-(b.n1+b.n2)-b.p*0.75; b.yw=0;
+  b.fo=bSm(tt/0.16)*(1-bSm((tt-D+0.12)/0.12)); b.air=1;
+  b.w1=0.14+beat*(0.72*Math.sin(ph)+0.06); b.w2=-0.04+beat*0.42*Math.sin(ph-0.95); b.w3=0.06+beat*0.36*Math.sin(ph-1.7);
+  b.sw=beat*0.42*Math.max(0,Math.cos(ph))+0.05; b.y-=0.016*b.K.sc*beat*Math.sin(ph);
+  b.tl=0.62+0.95*Math.max(end,off*0.7); b.tp=0.02+0.4*end; b.lg=Math.max(end,1-bSm(tt/0.3)); b.lp=-b.p-0.35*end;
+  return b;
+}
+function bPerch(b,x,y,z,h){ var K=b.K; b.x=x; b.y=y; b.z=z; b.h=h; b.p=K.pp; b.r=0; b.n1=0; b.n2=0.08; b.hd=0; b.yw=0; b.dn=0; b.fo=0; b.w1=0.1; b.w2=0; b.w3=0; b.sw=0.3; b.tl=0.5; b.tp=0.08; b.lg=1; b.lp=0; b.air=0; b.gy=y; return b; }
+/* settle a standing bird: the head held level whatever the body does, the legs upright */
+function bSet(b){ b.hd=-(b.p+b.n1+b.n2)+(b.dn||0); b.lp=-b.p; return b; }
+function ftAt(a,r){ return [FT.x+Math.cos(a)*r, FT.z+Math.sin(a)*r]; }
+var BIRDS=(function(){
+  var PH=window.innerWidth<window.innerHeight*1.5, o=[], L1=FT.h+0.004, lipR=0.905, A0=Math.PI*1.085, A1=-1.2, A2=-0.26, q;
+  function bird(k,sd,fn){ o.push({K:BIRDK[k], k:k, sd:sd, fn:fn, a:0}); }
+  /* bowing to drink, up again with a look round */
+  function drink(b,t,per,off){ var u=(t+off)%per, d=bWin(u,1.0,3.1,0.45), s=bWin(u,3.5,4.4,0.3);
+    b.p+=d*1.05; b.n1+=d*0.95; b.n2+=d*0.5; b.dn=d*(1.72+0.07*Math.sin(t*9)*bWin(u,1.6,2.9,0.2))-s*0.4; b.yw=bLook(t,b.sd,1.5)*(1-d)*(1-s); }
+  /* on the left of the basin, drinking: seen side on, like the doves of the old mosaics */
+  q=ftAt(A0,lipR*0.985); (function(q){ bird('dove',0.13,function(b,t){ bPerch(b,q[0],L1,q[1],1.45); drink(b,t,7.6,0.6); return bSet(b); }); })(q);
+  /* on the front edge, a little to the right, turned to the sun: looks about, then preens a shoulder */
+  q=ftAt(A1,lipR); (function(q){ bird('dove',0.47,function(b,t){ bPerch(b,q[0],L1,q[1],-2.25); var u=(t+4.5)%12.5, n=bWin(u,6.2,9.6,0.4), w=Math.sin(t*11)*n;
+    b.yw=bLook(t,b.sd,1.7)*(1-n)+n*(2.25+0.1*w); b.n1-=0.14*n; b.n2+=0.1*n; b.dn=n*(0.72+0.1*w); b.p-=0.08*n; b.tp+=0.05*Math.sin(t*1.7); return bSet(b); }); })(q);
+  /* on the lower bowl, to the right, facing the falling water: now and then it opens its wings to the spray */
+  q=ftAt(A2,0.485); (function(q){ bird('dove',0.71,function(b,t){ bPerch(b,q[0],0.611,q[1],-1.9); var u=(t+3.0)%10.4, n=bWin(u,7.6,8.9,0.22), f=Math.sin(t*6.2*TAU);
+    b.yw=bLook(t,b.sd,1.5)*(1-n); b.fo=n; b.w1=0.55+0.5*f; b.w2=0.1+0.35*Math.sin(t*6.2*TAU-0.9); b.w3=0.1; b.sw=0.25; b.tl=0.5+0.8*n; b.p+=0.16*n; b.dn=0.12*n; return bSet(b); }); })(q);
+  /* the pair: down out of the sky, a walk on the gravel, a loop over the garden, and down again */
+  function pair(j,gx,gz,dx,dy,dz){
+    function s(p){ return p.map(function(v,i){ var e=i===0&&p.lp||i===p.length-1?0:1; return [v[0]+dx*e,v[1]+dy*e,v[2]+dz*e]; }); }
+    var W0=0.3, G=9.2, lp=[[gx,0,gz],[gx+0.5,0.62,gz-0.5],[2.15,1.85,4.8],[3.75,3.15,6.1],[4.3,4.35,9.2],[2.6,5.0,11.9],[0.6,5.95,12.5],[-1.35,5.35,11.3],[-2.35,4.45,9.2],[-2.3,3.65,7.2],[-1.35,2.8,5.7],[-0.35,1.7,4.95],[gx-0.42,0.5,gz-0.14],[gx,0,gz]];
+    lp.lp=1; var LP=bPath(s(lp),9.6), AR=bPath(s([[0.9,9.6,16.6],[0.3,7.3,14.2],[-0.9,5.6,11.7],[-2.2,4.6,9.5],[-2.3,3.7,7.3],[-1.35,2.8,5.7],[-0.35,1.7,4.95],[gx-0.42,0.5,gz-0.14],[gx,0,gz]]),6.2), CY=G+LP.dur;
+    bird('dove',0.29+j*0.6,function(b,t){
+      var u=t-0.5-j*0.5, hd=Math.PI/2;
+      if(u<AR.dur){ bFly(b,AR,Math.max(0,u)+0.001,4.4); if(u>AR.dur-0.5) b.h=bAng(b.h,hd,bSm((u-AR.dur+0.5)/0.5)); b.gy=0; return b; }
+      u=(u-AR.dur)%CY;
+      if(u>=G){ bFly(b,LP,u-G,4.4); if(u>CY-0.5) b.h=bAng(b.h,hd,bSm((u-CY+0.5)/0.5)); b.gy=0; return b; }
+      /* on foot: out, a few pecks, back, a few more, a look up, and away */
+      var o1=bSm((u-1.3)/1.5), o2=bSm((u-4.7)/1.5), x=W0*(o1-o2), v=(u>1.3&&u<2.8)||(u>4.7&&u<6.2)?1:0, st=u*2.6*TAU;
+      var tn=bSm((u-4.25)/0.4), t2=bSm((u-7.6)/0.5), pk=bWin(u,2.95,4.15,0.22)+bWin(u,6.35,7.35,0.22), jb=0.5+0.5*Math.sin(u*2.1*TAU);
+      bPerch(b,gx+x,0,gz,bAng(hd+0.25*tn,-hd+0.2,tn)); if(t2>0) b.h=bAng(-hd+0.2,LP.h0,t2);
+      b.p+=0.2*v; if(v){ b.n1+=0.16*Math.sin(st*2); b.n2-=0.2*Math.sin(st*2); b.wk=Math.sin(st); } else b.wk=0;
+      b.p+=pk*0.78; b.n1+=pk*(0.95+0.18*jb); b.n2+=pk*0.5; b.dn=pk*1.35; b.yw=bLook(t,b.sd,1.4)*(1-pk)*(1-v*0.7)*(1-t2);
+      return bSet(b); });
+  }
+  pair(0,0.42,5.62,0,0,0); pair(1,1.0,5.28,0.42,0.22,-0.1);
+  /* the robin: hops along the stone with a bob and a flick; on a wide screen it visits the hedge too, as near as the frame allows */
+  (function(){
+    var sp=[-2.0,-1.83,-1.66,-1.83], hx=2.54, hz=5.9, R1=ftAt(sp[0],lipR), out=bPath([[R1[0],L1,R1[1]],[0.35,0.75,5.8],[1.55,0.98,5.5],[hx,GBH,hz]],1.7), home=bPath([[hx,GBH,hz],[1.7,1.0,5.55],[0.5,0.8,5.8],[R1[0],L1,R1[1]]],1.7);
+    bird('robin',0.83,function(b,t){
+      var u=(t+1.9)%(PH?16.8:19), pq=2.1;
+      if(!PH && u>=10.5 && u<12.2){ b=bFly(b,out,u-10.5,8); b.gy=u-10.5>1.1?GBH:0; return b; }
+      if(!PH && u>=17.3){ b=bFly(b,home,u-17.3,8); b.gy=u-17.3>1.3?L1:0; return b; }
+      var bob=function(c){ return bWin(c,0.5,0.62,0.07)+bWin(c,0.95,1.07,0.07); };
+      if(!PH && u>=12.2){ var c=(u-12.2)%1.7; bPerch(b,hx,GBH,hz,-1.95+0.5*bLook(t*0.6,0.3,1)); b.yw=bLook(t,b.sd,1.5); b.p+=0.22*bob(c); b.tp+=0.5*bob(c); return bSet(b); }
+      var k=Math.floor(u/pq), f=u-k*pq, a0=sp[k%4], a1=sp[(k+1)%4], hop=clamp((f-pq+0.2)/0.2), a=a0+(a1-a0)*hop, w=ftAt(a,lipR), c2=f%1.6;
+      if(!PH && k===4){ a=a0; w=ftAt(a,lipR); hop=0; }
+      bPerch(b,w[0],L1+0.05*Math.sin(Math.PI*hop),w[1],k%2?-2.05:2.2); b.gy=L1; b.yw=bLook(t,b.sd,1.5); b.p+=0.24*bob(c2)+0.2*Math.sin(Math.PI*hop); b.tp+=0.5*bob(c2); return bSet(b); });
+  })();
+  return o;
+})();
+/* every bird's pose at the garden's time t; the body hangs from the hips, so feet stay where they stand */
+function birdsAt(t){
+  if(BIRDS.t===t) return BIRDS; BIRDS.t=t;
+  for(var i=0;i<BIRDS.length;i++){ var b=BIRDS[i]; b.wk=0; b.dn=0; b.fn(b,t);
+    var K=b.K, s=K.sc, c=Math.cos(b.p), n=Math.sin(b.p), hy=K.hip[1]*c-K.hip[2]*n, hz=K.hip[1]*n+K.hip[2]*c, cr=b.air?1:1-0.35*clamp((b.p-K.pp)/1.1);
+    b.lc=cr; b.oy=b.y+(K.leg*cr-hy)*s; b.ox=b.x-Math.sin(b.h)*hz*s; b.oz=b.z-Math.cos(b.h)*hz*s; }
+  return BIRDS;
+}
+/* a bird's outline on the drawing: its spine as overlapping discs, beak, tail and wings. Over the lit
+   garden it only cuts the line drawing; without it this is the painted bird */
+function birdInk(b){
+  var K=b.K, s=K.sc, a=1-GLMIX, cp=Math.cos(b.p), sp=Math.sin(b.p), ch=Math.cos(b.h), sh=Math.sin(b.h), cr=Math.cos(b.r||0), sr=Math.sin(b.r||0), i, c;
+  function wp(x,y,z){ var x1=x*cr-y*sr, y1=x*sr+y*cr, y2=y1*cp-z*sp, z2=y1*sp+z*cp; return proj(b.ox+(x1*ch+z2*sh)*s, b.oy+y2*s, b.oz+(-x1*sh+z2*ch)*s); }
+  /* the spine bent at its three joints, with the head's turn */
+  function bend(v){ var y=v[1], z=v[0], x=0, an=[b.n1,b.n2,b.hd], k;
+    for(k=2;k>=0;k--) if(z+0.35*(y-K.piv[k][1])>=K.piv[k][0]-1e-6 && y>=K.piv[k][1]-0.012){ for(var j=k;j>=0;j--){ var P0=K.piv[j], dy=y-P0[1], dz=z-P0[0], cc=Math.cos(an[j]), ss=Math.sin(an[j]); y=P0[1]+dy*cc-dz*ss; z=P0[0]+dy*ss+dz*cc; if(j===2||j===1){ var yy=(b.yw||0)/2, zz=z-P0[0]; x+=Math.sin(yy)*zz; z=P0[0]+Math.cos(yy)*zz; } } break; }
+    return [x,y,z]; }
+  var C0=wp(0,0,0); if(!C0) return; var m=F*s/C0[2], P1=[];
+  for(i=0;i<K.sp.length;i++){ var v=bend(K.sp[i]), q=wp(v[0],v[1],v[2]); if(!q) return; P1.push([q[0],q[1],Math.max(0.4,m*Math.min(K.sp[i][2],K.sp[i][3])*1.02)]); }
+  function discs(){ for(var n=0;n<P1.length;n++){ var d=P1[n]; ctx.moveTo(d[0]+d[2],d[1]); ctx.arc(d[0],d[1],d[2],0,TAU); } }
+  function poly(L0){ for(var n=0;n<L0.length;n++){ if(!L0[n]) return; if(n) ctx.lineTo(L0[n][0],L0[n][1]); else ctx.moveTo(L0[n][0],L0[n][1]); } ctx.closePath(); }
+  var tz=K.tail[1], tl=K.tail[2], tw=K.tail[3]*(1+b.tl*2.2), dv=K===BIRDK.dove, ty=-Math.sin(b.tp)*tl;
+  var tail=[wp(-tw*0.35,0.004,tz+0.02),wp(tw*0.35,0.004,tz+0.02),wp(tw,0.004+ty,tz-tl),wp(-tw,0.004+ty,tz-tl)], wings=[];
+  if(b.fo>0.3) for(i=-1;i<=1;i+=2){ var kw=K.wo, w1=b.w1, w2=b.w1+b.w2, w3=w2+b.w3, ex=0.032+0.103*Math.cos(w1), ey=0.026+0.103*Math.sin(w1), fx=ex+0.08*Math.cos(w2), fy=ey+0.08*Math.sin(w2), gx=fx+0.13*Math.cos(w3), gy=fy+0.13*Math.sin(w3);
+    wings.push([wp(i*0.02*kw,0.026*kw,0.06*kw),wp(i*ex*kw,ey*kw,0.085*kw),wp(i*fx*kw,fy*kw,0.07*kw),wp(i*gx*kw,gy*kw,0.0),wp(i*ex*kw,ey*kw,-0.045*kw),wp(i*0.02*kw,0.026*kw,-0.06*kw)]); }
+  if(GLMIX>0){ ctx.beginPath(); discs(); ctx.fillStyle='#000'; ctx.strokeStyle='#000';
+    var kf=K.wf, hull=[[0.045,0.07],[0.056,0.02],[0.046,-0.06],[0.02,-0.15],[-0.012,-0.2],[-0.028,-0.1],[-0.05,-0.02],[-0.045,0.05]], cuts=[tail].concat(wings); if(b.fo<=0.3) for(i=-1;i<=1;i++) cuts.push(hull.map(function(v){ return wp(i*0.045*kf,v[0]*kf,v[1]*kf); }));
+    ctx.globalCompositeOperation='destination-out'; ctx.fill('nonzero'); ctx.lineWidth=Math.max(1,m*0.012); cuts.forEach(function(q){ ctx.beginPath(); poly(q); ctx.fill(); ctx.stroke(); }); ctx.globalCompositeOperation='source-over'; }
+  if(a<0.01) return;
+  var BK=dv?[0.8,0.78,0.75]:[0.17,0.11,0.06], H0=P1[P1.length-5], bz=K.bk;
+  ctx.globalAlpha=a; ctx.lineCap='round';
+  if(b.lg>0.5&&!b.air){ ctx.strokeStyle=sRGB(dv?[0.5,0.12,0.1]:[0.12,0.06,0.04]); ctx.lineWidth=Math.max(0.8,m*0.005); for(i=-1;i<=1;i+=2){ c=proj(b.x+ch*K.hip[0]*i*s,b.y+K.leg*s*1.1,b.z-sh*K.hip[0]*i*s); var e=proj(b.x+ch*K.hip[0]*i*s,b.y,b.z-sh*K.hip[0]*i*s); if(c&&e){ ctx.beginPath(); ctx.moveTo(c[0],c[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); } } }
+  ctx.fillStyle=sRGB(BK,dv?0.72:0.7); ctx.beginPath(); poly(tail); ctx.fill();
+  /* a stroke in the wing's own colour keeps it from thinning to a line when it is seen edge on */
+  function wing(q,v){ ctx.fillStyle=ctx.strokeStyle=sRGB(BK,v); ctx.lineWidth=m*0.02*K.wo; ctx.lineJoin='round'; ctx.beginPath(); poly(q); ctx.fill(); ctx.stroke(); }
+  if(wings[0]) wing(wings[0],0.8);
+  ctx.fillStyle=sRGB(BK,1.05); ctx.beginPath(); discs(); ctx.fill('nonzero');
+  if(!dv){ ctx.fillStyle=sRGB([0.8,0.19,0.03]); ctx.beginPath(); for(i=4;i<P1.length;i++){ var d=P1[i], lx=Math.sin(b.h)*0.28*d[2]; ctx.moveTo(d[0]+lx+d[2]*0.78,d[1]+d[2]*0.2); ctx.arc(d[0]+lx,d[1]+d[2]*0.2,d[2]*0.78,0,TAU); } ctx.fill('nonzero'); }
+  if(wings[1]) wing(wings[1],1.0);
+  else if(b.fo<=0.3){ ctx.fillStyle=sRGB(BK,0.82); ctx.beginPath(); var sd=Math.cos(b.h)*0+(Math.sin(b.h)>0?1:-1), k1=K.wf, A=wp(sd*0.04*k1,0.03*k1,0.07*k1), B=wp(sd*0.03*k1,0.02*k1,-0.19*k1), D=wp(sd*0.05*k1,-0.028*k1,0.0); if(A&&B&&D){ ctx.moveTo(A[0],A[1]); ctx.quadraticCurveTo(D[0],D[1],B[0],B[1]); ctx.closePath(); ctx.fill(); } }
+  var t0=bend([bz[0],bz[1]]), t1=bend([bz[0]+bz[2],bz[1]-0.002]), u0=wp(t0[0],t0[1],t0[2]), u1=wp(t1[0],t1[1],t1[2]), ev=bend([K.eye[0],K.eye[1]]), eq=wp(ev[0],ev[1],ev[2]);
+  if(u0&&u1){ ctx.strokeStyle=sRGB(dv?[0.5,0.28,0.2]:[0.05,0.04,0.035]); ctx.lineWidth=Math.max(0.8,m*bz[3]*1.3); ctx.beginPath(); ctx.moveTo(u0[0],u0[1]); ctx.lineTo(u1[0],u1[1]); ctx.stroke(); }
+  if(eq){ ctx.fillStyle='#1a1210'; ctx.beginPath(); ctx.arc(eq[0],eq[1],Math.max(0.6,m*K.eye[3]),0,TAU); ctx.fill(); }
+  ctx.globalAlpha=1;
+}
+function gardenBirds(t,z0,z1){ var B=birdsAt(t); for(var i=0;i<B.length;i++) if(B[i].z>=z0 && B[i].z<z1) birdInk(B[i]); }
 SC[GARDEN]={
   name:'Garden',
   idle:function(t){ var u=RM?0.5:eout(t/14); return pose(-0.15+0.1*Math.sin(t*0.23), 1.6, -0.6+0.7*u, {pitch:0.05,cx:0.6,cy:0.52,mx:0.5,my:0.57}); },
@@ -2167,6 +2314,7 @@ SC[GARDEN]={
     gardenSky();
     for(i=0;i<GHOUSE.length;i++) house(GHOUSE[i]);
     for(i=0;i<GCYP.length;i++) cypress(GCYP[i]);
+    gardenBirds(t,10.3,99);
     /* the walls: warm ochre plaster under a stone coping */
     P([-7.98,GWH+0.16,GWZ-0.07, 7.98,GWH+0.16,GWZ-0.07, 7.98,GWH,GWZ-0.07, -7.98,GWH,GWZ-0.07],'~'+sRGB(GC.cream,1.1),null);
     P([-7.5,GWH,GWZ, 7.5,GWH,GWZ, 7.5,0,GWZ, -7.5,0,GWZ],'~'+sRGB(GC.ochre,1.05),null);
@@ -2191,7 +2339,9 @@ SC[GARDEN]={
     for(i=4;i<GBOX.length;i++) hedge(GBOX[i]);
     gardenDots(function(x,y,z){ return z>6.7 && z<7.95 && Math.abs(x)>2.7 && Math.abs(x)<=7 && y<1.2; });
     /* the far pair of lemon trees, the pool between the pairs, then the near pair */
-    for(i=0;i<GPOTS.length;i++){ if(i===2) gardenPool(); lemonTree(GPOTS[i][0],GPOTS[i][1]); }
+    gardenBirds(t,7.3,10.3);
+    for(i=0;i<GPOTS.length;i++){ if(i===2){ gardenPool(); gardenBirds(t,6.2,7.3); } lemonTree(GPOTS[i][0],GPOTS[i][1]); }
+    gardenBirds(t,-9,6.2);
     /* the painted fallback carries the near shade itself */
     if(GLMIX<1){ var sg=ctx.createLinearGradient(0,H*0.55,0,H); sg.addColorStop(0,'rgba(18,40,16,0)'); sg.addColorStop(1,'rgba(18,40,16,0.5)'); ctx.globalAlpha=1-GLMIX; ctx.fillStyle=sg; ctx.fillRect(0,H*0.55,W,H*0.45); ctx.globalAlpha=1; }
   }
@@ -2619,6 +2769,9 @@ var GLSL_MAIN=[
 /* 14: small carved stone (sills, cornices, keystones, boxes): one soft weathering, cheap for thousands of pieces */
 '#elif MK==14',
 '  mo=(vn(uv*2.6)-0.5)*0.7+(hs(floor(uv*7.0))-0.5)*0.12;',
+/* 20: feathers, left plain so no pattern swims over a moving bird */
+'#elif MK==20',
+'  jt=0.0;',
 /* 15: the front door's brick in Flemish bond: stretchers and burnt headers by turns, each brick its own shade, worn arrises, pitted faces, lime mortar, soot from above and salt near the ground */
 '#elif MK==15',
 '  vec2 bc=vec2(0.1125,0.075); float rw=floor(uv.y/bc.y); float fy=fract(uv.y/bc.y);',
@@ -4471,6 +4624,112 @@ function initGL(T){
     cloud(g5,MOB?24:40,function(qq,o){ var V=fjet(FJ[Math.floor(PR()*FJ.length)],1), a=PR()*TAU, rr=PR()*0.03; o.x=V[0]+Math.cos(a)*rr; o.z=V[2]+Math.sin(a)*rr; o.y=V[1]+0.01+PR()*0.05; col(o,[1,1,1],0.45+0.6*PR()); o.s=0.004+0.005*PR(); o.d=0.01+0.02*PR(); o.v=1.0+2.5*PR(); });
   })();
 
+  /* the birds: each is one skinned mesh. A body of rings along the spine carries the neck and head, so
+     they bend as one; folded wings lie along the back with their feather rows drawn in; open wings are
+     built of separate quills, ten primaries and ten secondaries under two rows of coverts, jointed at
+     shoulder, wrist and tip. Whichever pair of wings is not in use shrinks to nothing inside the body */
+  var FLOCK=(function(){
+    var g5=G[5], BM=mat(20,'w',{tr:0.24}), birds=BIRDS, list=[], i;
+    var BN={B:0,N1:1,N2:2,H:3,T:4,L0:5,L1:6,F:7,R1:8,R2:9,R3:10,S1:11,S2:12,S3:13};
+    function geoOf(kind){
+      var K=BIRDK[kind], dove=kind==='dove', P=[], Cl=[], I=[], SI=[], SW=[], i, j, q, NR=MOB?30:46, NS=MOB?16:24;
+      function v(x,y,z,c,w){ P.push(x,y,z); Cl.push(c[0],c[1],c[2]); var a=w||[0,1]; SI.push(a[0],a[2]||0,0,0); SW.push(a[1],a[3]||0,0,0); return P.length/3-1; }
+      function mul(c,k){ return [c[0]*k,c[1]*k,c[2]*k]; }
+      function mix(a,b,k){ return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]; }
+      var WH=[0.9,0.885,0.86], SHD=[0.66,0.69,0.74], OR=[0.74,0.105,0.014], BR=[0.2,0.135,0.075], BR2=[0.26,0.185,0.105], GY=[0.32,0.35,0.37], BE=[0.8,0.77,0.7];
+      /* the spine, smoothed */
+      var S=K.sp, n=S.length; function cat(u){ var f=u*(n-1), i0=Math.min(n-2,Math.floor(f)), t=f-i0, a=S[Math.max(0,i0-1)], b=S[i0], c=S[i0+1], d=S[Math.min(n-1,i0+2)], o=[]; for(var k=0;k<4;k++) o.push(0.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)); return o; }
+      function uOf(p){ var bu=0, bd=1e9; for(var k=0;k<=200;k++){ var c=cat(k/200), d=Math.hypot(c[0]-p[0],c[1]-p[1]); if(d<bd){ bd=d; bu=k/200; } } return bu; }
+      var UP=K.piv.map(uOf), SB=0.045;
+      function wt(u){ /* which joints carry a ring: one blends into the next across each bend */
+        for(var k=2;k>=0;k--){ if(u>=UP[k]+SB) return [k+1,1]; if(u>UP[k]-SB){ var f=(u-UP[k]+SB)/(2*SB); f=f*f*(3-2*f); if(k>0&&u<UP[k-1]+SB) return [k,1-f,k+1,f]; return [k,1-f,k+1,f]; } } return [0,1]; }
+      function skinCol(u,th,x,y,z){ var up=Math.sin(th), nz=hsh(Math.floor(u*60)*3.1+Math.floor(th*5)*7.7)-0.5;
+        if(dove){ var c=mix(WH,SHD,0.32*Math.max(0,-up)*(u<0.6?1:0.4)); c=mix(c,[0.86,0.85,0.88],u>0.52&&u<0.72?0.35:0); return mul(c,1+0.05*nz); }
+        /* the robin: red face and breast edged in blue-grey, olive back, pale belly */
+        var fr=bSm((u-0.27)/0.11), lim=u>0.9?0.8:(u>0.72?0.34:0.3), rd=fr*(1-bSm((up-lim)/0.16)), ed=fr*bWin(up,lim+0.05,lim+0.3,0.12)*(u>0.4&&u<0.94?1:0);
+        var base=mix(BE,BR,bSm((up+0.12)/0.3)); if(u<0.42) base=mix(base,mix(BE,BR2,0.35),0.3*Math.max(0,-up)); base=mix(base,GY,ed*0.85); return mul(mix(base,OR,rd),1+0.12*nz); }
+      for(i=0;i<=NR;i++){ var u=i/NR, c=cat(u), c0=cat(Math.max(0,u-0.01)), c1=cat(Math.min(1,u+0.01)), tz=c1[0]-c0[0], ty=c1[1]-c0[1], tl=Math.hypot(tz,ty)||1; tz/=tl; ty/=tl;
+        for(j=0;j<NS;j++){ var th=j/NS*TAU, co=Math.cos(th), si=Math.sin(th), a=Math.max(0.0004,c[2]), b=Math.max(0.0004,c[3]), x=a*co, o2=b*si; v(x,c[1]+tz*o2,c[0]-ty*o2,skinCol(u,th,x,0,0),wt(u)); } }
+      for(i=0;i<NR;i++) for(j=0;j<NS;j++){ var j2=(j+1)%NS, p0=i*NS+j, p1=i*NS+j2; I.push(p0,p0+NS,p1, p1,p0+NS,p1+NS); }
+      function ball(x,y,z,rx,ry,rz,c,w,m){ var b0=P.length/3, a, d; m=m||8; for(a=0;a<=m;a++) for(d=0;d<m*2;d++){ var la=a/m*Math.PI, lo=d/(m*2)*TAU; v(x+rx*Math.sin(la)*Math.cos(lo),y+ry*Math.cos(la),z+rz*Math.sin(la)*Math.sin(lo),c,w); }
+        for(a=0;a<m;a++) for(d=0;d<m*2;d++){ var d2=(d+1)%(m*2), s0=b0+a*m*2+d, s1=b0+a*m*2+d2; I.push(s0,s1,s0+m*2, s1,s1+m*2,s0+m*2); } }
+      /* a tapering tube through points [x,y,z,r] */
+      function tube(L0,c,w,m){ m=m||6; var b0=P.length/3, a, d; for(a=0;a<L0.length;a++){ var A=L0[Math.max(0,a-1)], B=L0[Math.min(L0.length-1,a+1)], tx=B[0]-A[0], ty2=B[1]-A[1], tz2=B[2]-A[2], l=Math.hypot(tx,ty2,tz2)||1; tx/=l; ty2/=l; tz2/=l;
+          var ax=Math.abs(tx)<0.8?[1,0,0]:[0,1,0], ux=ty2*ax[2]-tz2*ax[1], uy=tz2*ax[0]-tx*ax[2], uz=tx*ax[1]-ty2*ax[0], ul=Math.hypot(ux,uy,uz)||1; ux/=ul; uy/=ul; uz/=ul; var vx=ty2*uz-tz2*uy, vy=tz2*ux-tx*uz, vz=tx*uy-ty2*ux;
+          for(d=0;d<m;d++){ var an=d/m*TAU, cc=Math.cos(an)*L0[a][3], ss=Math.sin(an)*L0[a][3]; v(L0[a][0]+ux*cc+vx*ss,L0[a][1]+uy*cc+vy*ss,L0[a][2]+uz*cc+vz*ss,Array.isArray(c[0])?c[a]:c,w); } }
+        for(a=0;a<L0.length-1;a++) for(d=0;d<m;d++){ var e2=(d+1)%m, s0=b0+a*m+d, s1=b0+a*m+e2; I.push(s0,s1,s0+m, s1,s1+m,s0+m); } }
+      /* beak, with a white cere on the dove; eyes, ringed in coral on the dove */
+      var bk=K.bk, HW=[BN.H,1], BC=dove?[0.62,0.36,0.28]:[0.05,0.04,0.035];
+      tube([[0,bk[1]+bk[3]*0.1,bk[0]-0.006,bk[3]*1.15],[0,bk[1],bk[0]+bk[2]*0.25,bk[3]*0.85],[0,bk[1]-bk[2]*0.05,bk[0]+bk[2]*0.65,bk[3]*0.5],[0,bk[1]-bk[2]*0.16,bk[0]+bk[2]*0.95,bk[3]*0.2],[0,bk[1]-bk[2]*0.2,bk[0]+bk[2],0.0003]],[BC,BC,BC,mul(BC,0.8),mul(BC,0.7)],HW,8);
+      if(dove) for(i=-1;i<=1;i+=2) ball(i*0.0026,bk[1]+0.0042,bk[0]+0.0035,0.0026,0.0024,0.005,[0.92,0.9,0.88],HW,4);
+      for(i=-1;i<=1;i+=2){ var E=K.eye; if(dove) ball(i*(E[2]+0.0004),E[1],E[0],0.0022,E[3]*1.32,E[3]*1.32,[0.75,0.2,0.1],HW,6); ball(i*(E[2]+0.0012),E[1],E[0],E[3]*0.62,E[3],E[3],[0.012,0.008,0.007],HW,6); ball(i*(E[2]+0.0012+E[3]*0.55),E[1]+E[3]*0.4,E[0]+E[3]*0.25,E[3]*0.16,E[3]*0.2,E[3]*0.2,dove?[1.6,1.6,1.6]:[0.7,0.7,0.7],HW,3); }
+      /* legs: shin, three toes forward and one back; small feathered thighs */
+      var LC=dove?[0.62,0.13,0.11]:[0.16,0.085,0.05], lr=dove?0.0034:0.0015, tl2=dove?0.021:0.0115;
+      for(i=-1;i<=1;i+=2){ var hx=i*K.hip[0], hy=K.hip[1], hz=K.hip[2], LW=[i<0?BN.L0:BN.L1,1], fy=hy-K.leg+lr; ball(hx*1.1,hy+0.005*K.leg/0.047,hz,K.leg*0.29,K.leg*0.36,K.leg*0.38,dove?mul(WH,0.9):mul(BE,0.9),[0,1],6);
+        tube([[hx,hy+0.004,hz,lr*1.3],[hx,hy-K.leg*0.5,hz-0.002,lr],[hx,fy,hz,lr*1.05]],LC,LW,6);
+        [[-0.55,1],[0,1.15],[0.55,1],[Math.PI,0.62]].forEach(function(F0){ tube([[hx,fy,hz,lr],[hx+Math.sin(F0[0])*tl2*F0[1]*0.55,fy,hz+Math.cos(F0[0])*tl2*F0[1]*0.55,lr*0.82],[hx+Math.sin(F0[0])*tl2*F0[1],fy-lr*0.6,hz+Math.cos(F0[0])*tl2*F0[1],lr*0.35]],LC,LW,5); }); }
+      /* one quill: a blade with a shaft, broader and darker on its trailing side, rounded at the tip, bending down a little */
+      function quill(x,y,z,an,len,wd,cam,c,wf,round,m){ var b0=P.length/3, dx=Math.cos(an), dz=-Math.sin(an), ex=Math.sin(an), ez=Math.cos(an), q; m=m||6;
+        for(q=0;q<=m;q++){ var t=q/m, pr=t<0.12?0.55+t*3.4:(t>1-round?Math.sqrt(Math.max(0.0,1-Math.pow((t-1+round)/round,2)))*0.97+0.03:1), cx=x+dx*len*t, cz=z+dz*len*t, cy=y-cam*t*t, wl=wd*0.72*pr, wr=wd*1.1*pr, tip=dove?1:0.92;
+          v(cx+ex*wl,cy-0.0008,cz+ez*wl,mul(c,1.04),wf(cx)); v(cx,cy+0.0012,cz,mul(c,0.97*(t>0.8?tip:1)),wf(cx)); v(cx-ex*wr,cy-0.0012,cz-ez*wr,mul(c,0.74),wf(cx)); }
+        for(q=0;q<m;q++){ var s=b0+q*3; I.push(s,s+1,s+3, s+1,s+4,s+3, s+1,s+2,s+4, s+2,s+5,s+4); } }
+      /* tail: a fan of quills, drawn in or spread by its joint */
+      var TL=K.tail, NT=TL[4], TC=dove?WH:BR2;
+      for(i=0;i<NT;i++){ var k0=i-(NT-1)/2; quill(k0*TL[3]*0.18,TL[0]+0.0012*(3-Math.abs(k0)),TL[1]+0.012,Math.PI/2-k0*0.16,TL[2]*(1-0.006*k0*k0)+0.012,TL[3]*1.1,0.004,mul(TC,0.98),function(){ return [BN.T,1]; },0.3,6); }
+      /* the folded wings: a long shield from the shoulder to the crossed tips, its coverts in scalloped
+         rows and its long quills running back as fine lines */
+      (function(){ var kw=K.wf, nu=MOB?26:44, nv=MOB?10:16, FC=dove?WH:BR; 
+        function bodyAt(z){ var b=0, c=null, d, k; for(k=0;k<=60;k++){ var e=cat(k/60*0.62); d=Math.abs(e[0]-z); if(!c||d<b){ b=d; c=e; } } return c; }
+        for(var sd=-1;sd<=1;sd+=2){ var b0=P.length/3;
+          for(i=0;i<=nu;i++){ var u=i/nu, z=(0.086-0.272*Math.pow(u,0.94))*kw, hh=0.1*Math.pow(u+0.004,0.42)*Math.pow(1-u,0.78)*kw, yc=(0.013+0.004*Math.sin(u*3)-0.012*u)*kw, B=bodyAt(Math.max(z,K.sp[0][0]+0.004)), past=clamp((K.sp[2][0]-z)/(0.1*kw));
+            for(j=0;j<=nv;j++){ var w=j/nv*2-1, y=yc+hh*w, dy=clamp((y-B[1])/Math.max(0.004,B[3]),-0.97,0.97), bx=B[2]*Math.sqrt(1-dy*dy), x=Math.max(bx,0.016*kw*(1-0.5*u))*(1-past)+past*(0.017-0.007*u)*kw, bul=0.0075*kw*(1-Math.pow(Math.abs(w),3))*Math.min(1,u*9)+0.0016*kw;
+              /* feathers */
+              var lin=bSm((u-0.3-0.1*w)/0.16), fx=(w+1)*4.2, fk=Math.floor(fx), fs=fx-fk, row=u*9+(fk%2)*0.5+0.5*w*w, rf=row-Math.floor(row), edge=(1-lin)*bSm((rf-0.5)/0.45)*(0.45+0.55*Math.sin(Math.PI*fs)), ln=1-lin*bSm((fs-0.5)/0.4);
+              var sh=1-0.15*edge-0.2*(1-ln)-0.1*bSm((Math.abs(w)-0.82)/0.18), cF=dove?mix(FC,[0.8,0.82,0.86],0.5*bSm((u-0.55)/0.4)):mix(FC,BR2,edge*0.9);
+              if(!dove) sh=1-0.4*(1-ln)+0.35*edge;
+              v(sd*(x+bul+0.0014*kw*edge+0.0012*kw*lin*fs),y,z,mul(cF,sh),[BN.F,1]); } }
+          for(i=0;i<nu;i++) for(j=0;j<nv;j++){ var a0=b0+i*(nv+1)+j; I.push(a0,a0+1,a0+nv+1, a0+1,a0+nv+2,a0+nv+1); } } })();
+      /* the open wings */
+      (function(){ var kw=K.wo, b1=BN.R1, side=1;
+        function wf(x){ x=Math.abs(x)/kw; var o=side>0?0:3; if(x<0.11) return [b1+o,1]; if(x<0.16){ var f=bSm((x-0.11)/0.05); return [b1+o,1-f,b1+1+o,f]; } if(x<0.215) return [b1+1+o,1]; if(x<0.29){ f=bSm((x-0.215)/0.075); return [b1+1+o,1-f,b1+2+o,f]; } return [b1+2+o,1]; }
+        for(side=1;side>=-1;side-=2){ var s0=P.length/3;
+          var C=dove?WH:BR, CU=dove?mix(WH,[0.82,0.84,0.88],0.4):BR2, k;
+          for(k=0;k<11;k++){ var t=k/10; quill((0.036+0.096*t)*kw,(0.024+0.0005*k)*kw,(0.032+0.036*t)*kw,1.72-0.42*t,(0.1+0.012*t)*kw,0.0118*kw,0.006*kw,mul(CU,k%2?1:0.95),wf,0.35,6); }
+          for(k=0;k<10;k++){ t=k/9; quill((0.136+0.062*t)*kw,(0.029+0.0005*k)*kw,(0.068+0.006*t)*kw,1.26-1.2*Math.pow(t,0.92),(0.112+0.04*Math.sin(t*2.3))*kw,(0.0128-0.0042*t)*kw,0.005*kw,mul(CU,k%2?0.99:0.94),wf,0.5-0.1*t,8); }
+          for(k=0;k<14;k++){ t=k/13; quill((0.036+0.15*t)*kw,(0.033+0.0004*k)*kw,(0.046+0.034*Math.sin(t*2.2))*kw,1.7-1.0*t*t-0.2*t,0.062*kw,0.0115*kw,0.004*kw,mul(C,k%2?1:0.955),wf,0.6,4); }
+          for(k=0;k<15;k++){ t=k/14; quill((0.034+0.158*t)*kw,(0.037+0.0003*k)*kw,(0.056+0.033*Math.sin(t*2.2))*kw,1.66-0.9*t*t-0.2*t,0.036*kw,0.0105*kw,0.003*kw,mul(C,k%2?1.01:0.965),wf,0.7,4); }
+          var arm=[[0.02,0.022,0.05,0.013],[0.06,0.029,0.066,0.0125],[0.105,0.033,0.082,0.0105],[0.14,0.035,0.087,0.009],[0.172,0.035,0.082,0.0062],[0.2,0.0345,0.074,0.0035]]; 
+          (function(){ var b2=P.length/3; tube(arm.map(function(p){ return [p[0]*kw,p[1]*kw,p[2]*kw,p[3]*kw]; }),C,[0,1],8); for(var q=b2;q<P.length/3;q++){ var w0=wf(P[q*3]); SI[q*4]=w0[0]; SW[q*4]=w0[1]; SI[q*4+1]=w0[2]||0; SW[q*4+1]=w0[3]||0; } })();
+          if(side<0) for(q=s0;q<P.length/3;q++) P[q*3]*=-1; } })();
+      var geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(P,3)); geo.setAttribute('color',new T.Float32BufferAttribute(Cl,3)); geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4)); geo.setAttribute('skinWeight',new T.Float32BufferAttribute(SW,4)); geo.setIndex(I); geo.computeVertexNormals(); return geo;
+    }
+    /* the joints, at rest */
+    function rig(K){ var b=[], kw=K.wo, p=K.piv; for(var k=0;k<14;k++) b.push(new T.Bone());
+      function at(n,par,x,y,z){ b[n].position.set(x,y,z); if(par>=0) b[par].add(b[n]); }
+      at(0,-1,0,0,0); at(1,0,0,p[0][1],p[0][0]); at(2,1,0,p[1][1]-p[0][1],p[1][0]-p[0][0]); at(3,2,0,p[2][1]-p[1][1],p[2][0]-p[1][0]);
+      at(4,0,0,K.tail[0],K.tail[1]+0.012); at(5,0,-K.hip[0],K.hip[1],K.hip[2]); at(6,0,K.hip[0],K.hip[1],K.hip[2]); at(7,0,0,0,0);
+      for(k=0;k<2;k++){ var s=k?-1:1, o=8+k*3; at(o,0,s*0.032*kw,0.026*kw,0.05*kw); at(o+1,o,s*0.103*kw,0.004*kw,0.025*kw); at(o+2,o+1,s*0.095*kw,0.002*kw,-0.01*kw); }
+      return b; }
+    var GEO={dove:geoOf('dove'), robin:geoOf('robin')};
+    /* a soft shade under each bird, sliding away with the sun as it lifts off the ground */
+    var sc=artCanvas(64,64), sg=sc.getContext('2d'), gr=sg.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.45,'rgba(255,255,255,0.62)'); gr.addColorStop(1,'rgba(255,255,255,0)'); sg.fillStyle=gr; sg.fillRect(0,0,64,64);
+    var ST=new T.CanvasTexture(sc), SG=new T.PlaneGeometry(1,1); SG.rotateX(-Math.PI/2);
+    for(i=0;i<birds.length;i++){ var B=birds[i], K=B.K, bn=rig(K), me=new T.SkinnedMesh(GEO[B.k],BM); me.add(bn[0]); me.updateMatrixWorld(true); me.bind(new T.Skeleton(bn)); me.frustumCulled=false; me.receiveShadow=true; me.castShadow=i<3; me.rotation.order='YXZ'; me.scale.setScalar(K.sc); g5.add(me);
+      var sh=new T.Mesh(SG,new T.MeshBasicMaterial({color:new T.Color(0.025,0.028,0.02), alphaMap:ST, map:null, transparent:true, opacity:0, depthWrite:false, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2})); sh.renderOrder=1; sh.frustumCulled=false; g5.add(sh); list.push([B,me,bn,sh]); }
+    var SX=-GSUN0[0]/GSUN0[1], SZ=(6-GSUN0[2])/GSUN0[1], SA=Math.atan2(SX,SZ);
+    return {set:function(t){ birdsAt(t);
+      for(var k=0;k<list.length;k++){ var B=list[k][0], me=list[k][1], b=list[k][2], sh=list[k][3], e=0.001, f=B.fo, s=B.K.sc;
+        me.position.set(B.ox,B.oy,B.oz); me.rotation.set(B.p,B.h,B.r||0,'YXZ');
+        b[1].rotation.set(B.n1,(B.yw||0)*0.28,0,'YXZ'); b[2].rotation.set(B.n2,(B.yw||0)*0.36,0,'YXZ'); b[3].rotation.set(B.hd,(B.yw||0)*0.36,0,'YXZ');
+        b[4].rotation.set(-B.tp*0.5,0,0); b[4].scale.set(0.35+B.tl,1,1);
+        for(var l=0;l<2;l++){ var w=(B.wk||0)*(l?1:-1); b[5+l].rotation.set(B.lp+w*0.45,0,0); b[5+l].scale.setScalar(B.lg>0.04?1:e); b[5+l].scale.y=B.lg>0.04?Math.max(0.2,B.lg)*B.lc:e; }
+        b[7].scale.setScalar(f>0.22?e:1);
+        for(l=0;l<2;l++){ var d=l?-1:1, o=8+l*3, sp=f>0.22?0.45+0.55*f:e; b[o].scale.setScalar(sp); b[o].rotation.set(0,d*(B.sw*0.45+(1-f)*0.9),d*B.w1,'ZYX'); b[o+1].rotation.set(0,d*(B.sw*0.8+(1-f)*0.9),d*B.w2,'ZYX'); b[o+2].rotation.set(0,d*B.sw*0.35,d*B.w3,'ZYX'); }
+        var h=Math.max(0,B.y-B.gy), al=clamp(1-h/1.7), dv=B.k==='dove'?1:0.55; sh.visible=al>0.01;
+        if(al>0.01){ var sl=B.gy>0.1&&!B.air?0.0:1, r=(0.13+0.22*h)*dv*s; sh.position.set(B.x+SX*(h+0.05*dv*sl),B.gy+0.006,B.z+SZ*(h+0.05*dv*sl)); sh.rotation.y=sl?SA:B.h; sh.scale.set(r*1.15,1,r*(sl?2.0:1.5)); sh.material.opacity=0.62*al*al; } }
+    }};
+  })();
+
   /* her window over the bench: the wall is plaster round a cut for it, lined right through with stone;
      the stone surround, the column and the sill are carved and built in; the view beyond is painted on
      one plane behind the wall as seen from far away, so it slides a little against the frame as you sway */
@@ -4628,7 +4887,7 @@ function initGL(T){
   function pt(n,x,y,z,I,dist,c){ pts[n].position.set(-x,y,z); pts[n].intensity=I; pts[n].distance=dist; pts[n].color.copy(c||CAMB); }
   var FOGS=[[34,110],[30,60],[70,230],[30,60],[30,80],[16,120]];
   /* the afternoon sun over the garden: low on the left, a little behind you */
-  var GSUN={x:-34, y:22, z:-24, i:4.8, hemi:0.62};
+  var GSUN={x:GSUN0[0], y:GSUN0[1], z:GSUN0[2], i:4.8, hemi:0.62};
   var EXP=[1.5,1.25,1.5,1.5,1.35,1.12], GLOW=[[0.035,0.02,0.01],[0,0,0],[0.012,0.014,0.055],[0.01,0.014,0.03],[0.02,0.014,0.008],[0,0,0]];
   var ALB=[PAL.az,PAL.au,PAL.az,PAL.ws,PAL.az,PAL.az];
   function rig(s,t,ex){
@@ -4874,7 +5133,7 @@ function initGL(T){
     shS=s;
     if(rect){ gB=s; gR=rect; } else { gA=s; gB=s; gR=null; }
     for(var n=0;n<G.length;n++) G[n].visible=(n===s);
-    rig(s,t,ex);
+    rig(s,t,ex); if(s===GARDEN) FLOCK.set(t);
     PMAT.uniforms.uT.value=nowS(); PMAT.uniforms.uS.value=F*GDPR;
     var c=C, cy=Math.cos(c.yaw), sy=Math.sin(c.yaw), cp=Math.cos(c.pitch), sq=Math.sin(c.pitch);
     cam.matrix.set(-cy, -sq*sy, cp*sy, -c.x,  0, cp, sq, c.y,  -sy, sq*cy, -cp*cy, c.z,  0,0,0,1);

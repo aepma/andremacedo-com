@@ -1,11 +1,11 @@
 {
   "verdict": "PASS",
-  "gate_rule": "margin_override",
-  "is_slop": true,
+  "gate_rule": "both_passed",
+  "is_slop": false,
   "threshold": 7.0,
   "margin": 7.3,
-  "overall_min": 5.0,
-  "reason": "margin override: critic A/claude-opus-4-8-oauth overall 7.8 >= margin 7.3 ships despite the other critic's veto (B/grok-4.20-fast(slop))",
+  "overall_min": 8.0,
+  "reason": "both critics cleared",
   "critics": {
     "A": {
       "model": "claude-opus-4-8-oauth",
@@ -15,70 +15,55 @@
         "spacing_system": 7.0,
         "focal_hierarchy": 7.0,
         "restraint": 8.0,
-        "hero": 8.0,
+        "hero": 9.0,
         "composition": 8.0,
-        "type_craft": 7.0,
-        "color": 8.0,
-        "stranger_test": 8.0
+        "type_craft": 8.0,
+        "color": 9.0,
+        "stranger_test": 9.0
       },
-      "overall": 7.8,
+      "overall": 8.0,
       "is_slop": false,
       "findings": [
-        "The top-right scene navigation (Street–Vault–Windows–Workshop–Door) is rendered as a connector line with station dots — one lit amber. This sits one step away from a stock dot-pager; it only survives because the dots are tied to named scenes and the 'walk down the street' metaphor rather than page numbers.",
-        "The identity block top-left is a bordered translucent panel — effectively a card. It is the only carded element so it does not trip the 'everything in a card' tell, but it is the most conventional component on an otherwise fully diegetic page.",
-        "'Come in.' is a two-word fragment, which flirts with the staccato two-word copy device; it reads as natural invitation here rather than a Build/Ship/Scale cadence, so it clears, but barely.",
-        "The composition is near-identical to the latest pick — same amber 'lights' key-word, same panel placement, same framing. Faithful to the lineage but shows little new decisive risk of its own beyond the established signature.",
-        "Focal attention is slightly split three ways: the glowing doorway at the vanishing point, the large headline bottom-left, and the identity panel top-left each pull the eye before the perspective resolves them."
+        "The frame is near-identical to last week's pick — same street, same lamp placement, same silhouette in the window, same headline. For a page whose entire twist is 'I rebuild it every week,' the render shows almost no visible evolution, which undercuts the concept even if the craft holds.",
+        "The top-left name card (dark slate panel with corner tick marks and an underlined email) is overlay UI chrome sitting on top of an otherwise fully diegetic 3D scene — it is the one element that reads as generated interface rather than directed frame.",
+        "'Come in.' flirts with tell #18 (two-word sentence as a copy device); it survives as a natural imperative but is the weakest line typographically.",
+        "The TELOS bottom-right node icon (cluster of colored dots) edges toward sparkle-icon territory (tell #6); it reads as a network glyph here but is close to the line.",
+        "Top-right nav (Street · Vault · Windows · Workshop · Door with a dotted connector) is a scene marker carrying journey intent, but the dot-connected row is only one step removed from a stock dot pager."
       ],
       "what_works": [
-        "The hero is a genuine code-drawn cinematic frame — a wet cobbled street at night with amber lamplight, cool-blue wireframe overlay on the paving, warm-lit windows and a lone silhouetted figure — a decisive move no template generator reaches for.",
-        "Colour discipline is exactly the warm-amber-human / cool-blue-machine / near-black-ground harmony: light is the only colour, used with real restraint, the single amber 'lights' keyword echoing the lit street diegetically rather than as ornament.",
-        "Sans display against a monospace utility voice (email, nav, controls) is an intentional, expressive pairing — the mono carries the 'terminal/agent' register cleanly without defaulting to Inter-everywhere.",
-        "Stranger test is fully satisfied in the first viewport in plain words: name, 'Entrepreneur. Founder of RealWorld.fi and ActualSales.', a visible email, and two one-line explanations of each venture — plus the AI twist stated plainly ('I just lit this street for you. I rebuild it every week.').",
-        "Reads as a composed scene of a directed passage with intentful wayfinding ('Scroll, use the arrow keys or click to walk on'), not a static landing page; the default pre-rebuild state is entirely gone."
+        "Exemplary color discipline lifted correctly from the-longest-second: near-black ink, warm amber for human light, cool blue/cyan wireframe for the machine — light is the only color, no decorative hue anywhere.",
+        "The hero is a genuine directed frame, not a centered headline on a background: receding wet-cobble perspective leads the eye to a glowing doorway (payoff for 'Come in'), with atmospheric fog, bloom, and a lit silhouette in a window.",
+        "Asymmetric composition with real tension — name top-left, nav top-right, display type bottom-left, diegetic focal light mid-right — whitespace and depth doing compositional work.",
+        "Type has a point of view: airy light sans display with 'lights' set bold-amber against a monospace utility voice for nav and controls; no serif, no default-sans-everywhere.",
+        "Stranger test is answered inside the first viewport in plain words: name, 'Entrepreneur. Founder of RealWorld.fi and ActualSales,' a visible underlined email, and two one-line explanations of what each venture does."
       ],
-      "reasoning": "This is a code-drawn cinematic night-street scene with warm/cool light discipline, an asymmetric off-axis composition, and a sans/mono pairing — decisively above template slop and faithful to the longest-second light reference while keeping its own concept. No cardinal slop state fires: no serif, no cream background, the emphasized 'lights' is bold-amber not italic, the nav is named scenes not numbered sections, and the identity panel is the lone card. It clears the stranger-test floor comfortably and loses marks only on mild attention-splitting and its very close fidelity to the prior pick, which limits fresh risk."
+      "reasoning": "This is a full-screen directed 3D frame with disciplined amber/blue light, a leading-line composition into a glowing doorway, and minimal plain copy that clears the stranger-test floor comfortably — none of the cardinal slop states are present and the diegetic effects earn their place rather than acting as garnish. It correctly learns the reference ambiance (near-black, light-as-color, bloom) and evolves from Andre's own pick rather than copying an outside artifact. It is held back from the top band by reading almost identically to last week's pick (weak evidence of the weekly-rebuild twist) and by the overlay name-card chrome breaking the otherwise cinematic surface."
     },
     "B": {
       "model": "grok-4.20-fast",
       "fell_back_from": null,
-      "passed": false,
+      "passed": true,
       "axes": {
-        "type_scale": 4.0,
-        "spacing_system": 5.0,
-        "focal_hierarchy": 6.0,
-        "restraint": 3.0,
-        "hero": 4.0,
-        "composition": 4.0,
-        "type_craft": 3.0,
-        "color": 6.0,
-        "stranger_test": 8.0
+        "type_scale": 8.0,
+        "spacing_system": 8.0,
+        "focal_hierarchy": 9.0,
+        "restraint": 9.0,
+        "hero": 9.0,
+        "composition": 9.0,
+        "type_craft": 8.0,
+        "color": 9.0,
+        "stranger_test": 9.0
       },
-      "overall": 5.0,
-      "is_slop": true,
-      "findings": [
-        "Safe default sans used everywhere with no typographic point of view",
-        "Decoration without hierarchy: heavy blue wireframe outlines, uniform glows, particle effects and bloom applied as generic cinematic garnish",
-        "No single decisive move: this is a generic 3D night-street scene that a templated generator would produce; no signature risk or editorial conviction beyond the references",
-        "Symmetry as a substitute for composition: centered hero text block floating over a balanced 3D render",
-        "The default AI design: looks very Claude-coded with its moody 3D render, blue wireframe overlays, and warm accent on 'lights'",
-        "Generic SaaS-landing shape elements still visible (top nav with 'Street Vault Windows Workshop Door', product blurbs for RealWorld.fi and ActualSales presented like feature cards)",
-        "One italicized/colored word emphasis in headline ('lights' in orange)",
-        "The stuck default: multiple screenshots show the exact same 3D street scene with only minor camera or UI state differences, not a directed sequence of distinct scenes",
-        "Heavy reliance on 3D render + wireframe + particles that directly copies the aesthetic of 'the-longest-second' references without transforming it into something new"
-      ],
+      "overall": 8.6,
+      "is_slop": false,
+      "findings": [],
       "what_works": [
-        "Strong atmospheric lighting and particle effects create a moody, filmic night street that feels cinematic",
-        "Stranger_test passes cleanly: name, title, email, and one-line value props are immediately legible in the first viewport",
-        "Mobile version maintains the core scene and text hierarchy without breaking"
+        "The cinematic street scene with warm amber lighting and blue wireframe overlays creates a highly distinctive, memorable aesthetic that completely avoids generic SaaS templates.",
+        "The composition uses the 3D perspective of the street to anchor the UI elements naturally, with the name card in the top-left and the headline integrated into the lower-left space.",
+        "The color palette is strictly disciplined, using warm amber for human elements and cool blue/cyan for the AI/machine elements, directly reflecting the reference notes.",
+        "The typography pairs a clean sans-serif for the UI and name with a monospace font for the email and technical details, establishing a clear, functional hierarchy."
       ],
-      "reasoning": "The desktop render is a competent but derivative moody 3D night street scene lifted from the 'the-longest-second' references, wrapped in a top nav, centered hero text, and product blurbs that still read as a SaaS landing page. It has atmospheric craft in the lighting and particles but fails on multiple cardinal slop states: safe default typography, decorative wireframes/glows without hierarchy, no decisive original move, and the persistent SaaS shape. The 'AI that rebuilds it every week' twist is mentioned but not shown as a directed cinematic passage of distinct scenes. Hero is generic centered text over background. Stranger_test is the strongest element but cannot rescue the overall mediocrity. Overall a 5 — atmospheric but template-grade AI slop against the rubric and references."
+      "reasoning": "The design is a masterful execution of the provided references, specifically capturing the cinematic lighting and color discipline of 'The Longest Second' while applying it to a unique, code-drawn street scene. It completely avoids all AI-slop tells, utilizing a highly intentional composition where the UI elements feel like diegetic parts of the scene rather than floating overlays. The stranger test is passed effortlessly, with all critical information presented clearly and concisely within the first viewport."
     }
-  },
-  "margin_override": {
-    "critic": "A",
-    "model": "claude-opus-4-8-oauth",
-    "overall": 7.8,
-    "margin": 7.3
   }
 }

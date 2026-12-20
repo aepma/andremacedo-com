@@ -952,3 +952,10 @@ Andre's night walk with the AI tells removed: no arrows on any link, a dark slat
 ## gen 294 (weekly, 2026-12-14)
 Andre's city walk at night, drawn only by light: the ink goes out and lamps, windows, his open door, a gold vault and TELOS's teal workshop carry everything, with bloom, grain, twinkling dust and stars, one large line per scene, and a crane shot down the lit street at the end.
 [2026-12-14T05:03:28Z] [gen 294] slop-tells-fail (exit=1): TELL 1: arrow SVG icon on CTA/link | <a class="go"> Earlier pages and experiments;TELL 1: arrow SVG icon on CTA/link | <button class="ask"> Questions? Ask TELOS;TELL 1: arrow SVG icon on CTA/link | <button class="go back"> Back to the street;
+
+## gen 295 (weekly, 2026-12-20)
+Garden: white doves and a winter robin at the fountain. A pair flies in over the wall, lands and walks on the gravel while the others drink and preen on the stone. Her caption now names the doves; the rest of the page is unchanged.
+[2026-12-20T09:06:04Z] [gen 295] craft-fail: could not read the proxy's model list: <urlopen error [Errno 61] Connection refused>
+
+## gen 296 (weekly, 2026-12-20)
+Garden: white doves and a winter robin at the fountain. A pair flies in over the wall, lands and walks on the gravel while the others drink and preen on the stone. Her caption now names the doves; the rest of the page is unchanged.
