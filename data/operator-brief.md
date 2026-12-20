@@ -1,0 +1,2 @@
+<!-- andre-direction request=20261220T124925Z-laura-love -->
+Start from the live page. Change only Laura's garden heading (scene 5, data-copy="5") from "For Laura." to "For Laura, my love." Keep her cameo icon and keep "Laura," in the lemon-yellow highlight (.k), with "my" and "love." using the same .w word-stagger spans (--i:2, --i:3). Keep every other part of Laura's garden (doves, winter robin, fountain, bench, lemon trees, roses, caption) and the rest of the page completely unchanged.
