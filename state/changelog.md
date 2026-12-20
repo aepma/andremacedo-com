@@ -959,3 +959,6 @@ Garden: white doves and a winter robin at the fountain. A pair flies in over the
 
 ## gen 296 (weekly, 2026-12-20)
 Garden: white doves and a winter robin at the fountain. A pair flies in over the wall, lands and walks on the gravel while the others drink and preen on the stone. Her caption now names the doves; the rest of the page is unchanged.
+
+## gen 297 (weekly, 2026-12-20)
+Laura's garden heading now reads "For Laura, my love." with a soft dark shadow behind the two new words so they stay readable over the lemon-tree pot; the rest of the page is unchanged.
