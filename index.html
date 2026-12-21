@@ -131,6 +131,7 @@
   .cap b.as{color:var(--text);margin-right:.2em}
   .cap .n{color:var(--amber-hi);font-weight:600}
   [data-copy="2"] .cap b.as, [data-copy="2"] .cap .n{color:var(--as-blue)}
+  [data-copy="2"] .line, [data-copy="2"] .cap{text-shadow:0 0 18px rgba(4,6,24,.95), 0 0 42px rgba(4,6,24,.8)}
   .cap .mbl{display:none}
   /* the opening line is the poster: two lines at the street's own scale, set after the lamps */
   [data-copy="0"]{max-width:min(1000px, 76vw)}
@@ -319,8 +320,8 @@
     <p class="cap"><b>RealWorld.fi</b> Pay it back and the watch comes home.</p>
   </section>
   <section class="scene-copy" data-copy="2">
-    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Every</span> <span class="w" style="--i:1">window</span> <span class="w" style="--i:2">is</span> <span class="w" style="--i:3">a</span> <span class="w k as" style="--i:4">home.</span></p>
-    <p class="cap"><b class="as">ActualSales</b> finds the <span class="n" id="litN">12</span> of <span id="winN">1,000</span> people ready to buy.</p>
+    <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">Who</span> <span class="w" style="--i:1">here</span> <span class="w" style="--i:2">is</span> <span class="w" style="--i:3">ready</span> <span class="w" style="--i:4">to</span> <span class="w k as" style="--i:5">buy?</span></p>
+    <p class="cap"><b class="as">ActualSales</b> finds them for you: <span class="n" id="litN">12</span> in <span id="winN">1,000</span>.</p>
   </section>
   <section class="scene-copy" data-copy="3">
     <p class="line" role="heading" aria-level="2"><span class="w" style="--i:0">I</span> <span class="w k teal" style="--i:1">redraw</span> <span class="w" style="--i:2">this</span> <span class="w" style="--i:3">page</span> <span class="w" style="--i:4">every</span> <span class="w" style="--i:5">week.</span></p>
@@ -3770,8 +3771,8 @@ function initGL(T){
     var SHOPS=[
       {n:'BELL HARDWARE', c:'#1f2a24', l:0.15, bk:6, md:6},
       {n:'PELL & ROOK TAILORS', c:'#1c2a44', l:0.5, bk:6, md:6},
-      {n:'MARLOW BOOKS', c:'#5a1e1a', l:1.0, bk:1, md:6},
-      {n:'BRAM BAKERY', c:'#d6c39a', ink:'#3a2414', l:1.15, bk:2, md:5},
+      {n:'RealWorld.fi', c:'#162642', ink:'#ffe0a0', l:1.3, bk:5, md:6},
+      {n:'ActualSales', c:'#121a3c', ink:'#b4dcff', l:1.3, bk:6, md:4},
       {n:'CAFÉ LUME', c:'#1d4030', l:1.45, bk:0, md:4, aw:['#1d4030','#e9dcc0'], terrace:true},
       {n:'OKRA & THYME GROCER', c:'#151515', l:1.0, bk:3, md:7, aw:['#5e1a18','#e9dcc0'], crates:true},
       {n:'NETTLE FLOWERS', c:'#2b3f5a', l:1.1, bk:4, md:7, aw:['#203457','#e9dcc0'], buckets:true},
@@ -3782,7 +3783,7 @@ function initGL(T){
       {n:'KITE STATIONERS', c:'#38422c', l:0.6, bk:6, md:6},
       {n:'ARLO BARBER', c:'#20304a', l:0.9, bk:7, md:7},
       {n:'ODA TEA', c:'#5b3a1a', l:0.8, bk:3, md:5}];
-    var FARS=[{n:'PANE', c:'#4a2a1a', l:0.9, bk:2, md:5},{n:'NOOK BOOKS', c:'#1d4030', l:1.1, bk:1, md:6},{n:'OLIVE', c:'#3b4a2a', l:0.7, bk:3, md:7},{n:'WOOL', c:'#20304a', l:0.5, bk:6, md:6}];
+    var FARS=[{n:'PANE', c:'#4a2a1a', l:0.9, bk:2, md:5},{n:'TELOS', c:'#0d1117', ink:'#a8f4f7', l:1.1, bk:7, md:7},{n:'OLIVE', c:'#3b4a2a', l:0.7, bk:3, md:7},{n:'WOOL', c:'#20304a', l:0.5, bk:6, md:6}];
     var SFL=[], tim=[], tcols=[], glz=[], SP=[], signs=[], steps=[];
     for(i=0;i<SF0.length && i<SHOPS.length;i++){ var sf=SF0[i], F6=null; for(j=0;j<FACES.length;j++) if(FACES[j].kind==='side' && FACES[j].b.x===sf.x && FACES[j].u0<=sf.f0 && FACES[j].u1>=sf.f1) F6=FACES[j];
       if(F6) SFL.push({F:F6, u0:sf.f0, u1:sf.f1, s:SHOPS[i], y0:0.3, y1:2.6, fy:2.7, fy1:3.12, door:sf.side<0?0:1}); }
@@ -3870,7 +3871,7 @@ function initGL(T){
     if(bfl.length) insts(new T.OctahedronGeometry(1,0),mW,bfl,function(f){ dmy.position.set(f[0],f[1],f[2]); dmy.scale.setScalar(f[3]); return f[4]; },false);
 
     /* ---- the cat, on the bakery step: sitting in profile, facing the street, its tail round its feet ---- */
-    var bak=null; for(i=0;i<signs.length;i++) if(signs[i].s.n==='BRAM BAKERY') bak=signs[i];
+    var bak=null; for(i=0;i<signs.length;i++) if(signs[i].s.n==='ActualSales') bak=signs[i];
     if(bak){ var Fc=bak.F, du=bak.door?bak.u1-0.49:bak.u0+0.49, cp2=Fc.at(du,0.27,0.32), sh2=new T.Shape(), CAT=[[-0.14,0],[-0.165,0.05],[-0.16,0.12],[-0.12,0.19],[-0.06,0.235],[-0.01,0.262],[0.005,0.3],[0.018,0.352],[0.04,0.322],[0.066,0.326],[0.083,0.36],[0.093,0.312],[0.108,0.292],[0.098,0.268],[0.078,0.256],[0.064,0.22],[0.07,0.13],[0.074,0.02],[0.082,0]];
       sh2.moveTo(CAT[0][0],CAT[0][1]); for(q=1;q<CAT.length;q++) sh2.lineTo(CAT[q][0],CAT[q][1]); sh2.closePath();
       var cg=new T.ExtrudeGeometry(sh2,{depth:0.07,bevelEnabled:true,bevelThickness:0.035,bevelSize:0.022,bevelSegments:3,curveSegments:4}); cg.translate(0,0,-0.035);

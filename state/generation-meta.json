@@ -1,36 +1,22 @@
 {
-  "summary": "Laura's garden heading now reads \"For Laura, my love.\" with a soft dark shadow behind the two new words so they stay readable over the lemon-tree pot; the rest of the page is unchanged.",
-  "idea": "Andre's city walk, unchanged, with a more personal dedication in Laura's garden.",
-  "visual_strategy": "Andre's picked night walk kept as it is. One line changes: the heading in Laura's garden.",
-  "weekly_reflection": "Andre asked for three words, so this run changes one heading and leaves every scene alone. The longer line reaches the terracotta pot on wide screens, so the two new words carry their own dark shadow.",
-  "accent_palette": null,
-  "palette_rationale": "Unchanged from the live page: warm amber against near-black blue night is a complementary pair with white text as the neutral, and Laura's name keeps its lemon yellow.",
+  "generation": 298,
+  "visual_strategy": "Andre's night walk, pushed one step further into its own idea: every business is a place. The two shopfronts that open the street now carry his companies on their fascias, RealWorld.fi in navy with gold letters over a room of clocks and a long counter, ActualSales in deep blue with pale blue letters over a room of people at tables, and the small shop beside his lit door is TELOS in teal. The hero picture itself now says who he is before a word is read. The Windows scene asks Who here is ready to buy? and answers with ActualSales, with a dark halo behind the copy so it holds over the lit towers. Palette, type, scenes, motion and Laura's garden are kept.",
+  "weekly_reflection": "The walk works because a stranger understands a place faster than a sentence, but the street that opens it was a street of other people's shops: a bookshop and a bakery stood where his companies should be. Naming the shops after his businesses makes the opening picture carry the job, and turns the route into a map: the shops you pass are the places you then walk into.",
+  "accent_palette": {"base": "#ffb45e", "dawn": "#ffd59c", "morning": "#ffc27a", "afternoon": "#ffb45e", "evening": "#f29a45", "night": "#e8893a"},
+  "palette_rationale": "Complementary: warm lamp amber as the one dominant accent against the near-black night ground, with the cool blue of the street drawing as its complement and warm grey text as the neutral; each company keeps its own brand colour only inside its own place.",
   "mood": "night",
-  "epoch_name": null,
-  "obsession_update": null,
+  "summary": "Andre's night walk where the street's two lit shops are his companies: RealWorld.fi in navy and gold, ActualSales in blue, TELOS by his door; Windows now asks Who here is ready to buy?",
   "kills": [
-    {
-      "type": "section",
-      "target": "garden heading: For Laura.",
-      "epitaph": "It now says For Laura, my love."
-    }
+    {"type": "section", "target": "street shop: MARLOW BOOKS", "epitaph": "The bookshop's front is RealWorld.fi now."},
+    {"type": "section", "target": "street shop: BRAM BAKERY", "epitaph": "The bakery's front is ActualSales now; the cat keeps its step."},
+    {"type": "section", "target": "far shop: NOOK BOOKS", "epitaph": "The shop by his door is the TELOS workshop."},
+    {"type": "thought", "target": "Windows line: Every window is a home.", "epitaph": "It read as housing; the scene is about buyers."},
+    {"type": "css_rule", "target": "khipu favicon", "epitaph": "The tab icon is his night street front: two lit shops and his door."}
   ],
   "passes": [
-    {
-      "pass": 1,
-      "weakest_scene": "Laura's garden on desktop: the new words cross the terracotta lemon-tree pot, and about half of the word love fell below 4.5:1 contrast at 1280 wide.",
-      "fix": "Gave only the two new words a tight dark shadow. At 1280 and 1440 wide every measured part of both words is now above 4.5:1."
-    },
-    {
-      "pass": 2,
-      "weakest_scene": "Laura's garden again: the heading is now readable, but the route names at the top right are faint where they cross a cypress.",
-      "fix": "No rebuild. The route names are the same on the live page and Andre asked for everything else to stay unchanged."
-    },
-    {
-      "pass": 3,
-      "weakest_scene": "The opening street: one critic finds the lower left text a little dense.",
-      "fix": "No rebuild. Andre asked for this scene to stay unchanged. This pass confirmed the final page renders in every scene at desktop and phone size."
-    }
+    {"pass": 1, "weakest_scene": "Windows: the new headline sits over the busiest part of the lit towers and a pale lobby box, so 'ready' fights the facade", "fix": "Dark navy halo (text-shadow) behind the Windows headline and caption"},
+    {"pass": 2, "weakest_scene": "Street: the new company signs read, but dimly, inside the mist", "fix": "Brighter sign letters and brighter shop rooms for RealWorld.fi, ActualSales and TELOS"},
+    {"pass": 3, "weakest_scene": "Windows: the pale lobby box near the headline remains", "fix": "Left for the next run; all gates and the craft judge pass"}
   ],
-  "self_note": "Laura's heading is For Laura, my love. The words my and love have their own shadow rule (.w:nth-child(n+3) in data-copy 5) because they cross the pot on wide screens. The gates never open her garden: check it with #laura. Phone landscape overlap there predates this run."
+  "self_note": "Gen 298 cand 2: the shop list SHOPS[2] and SHOPS[3] in the lit-city build are now RealWorld.fi and ActualSales (FARS[1] is TELOS); the cat lookup keys on the name 'ActualSales'. Next: draw the Windows lobby lights as glass doors, and consider sending the walk from the Street into the RealWorld.fi shop door instead of the end door."
 }

@@ -962,3 +962,6 @@ Garden: white doves and a winter robin at the fountain. A pair flies in over the
 
 ## gen 297 (weekly, 2026-12-20)
 Laura's garden heading now reads "For Laura, my love." with a soft dark shadow behind the two new words so they stay readable over the lemon-tree pot; the rest of the page is unchanged.
+
+## gen 298 (weekly, 2026-12-21)
+Andre's night walk where the street's two lit shops are his companies: RealWorld.fi in navy and gold, ActualSales in blue, TELOS by his door; Windows now asks Who here is ready to buy?
