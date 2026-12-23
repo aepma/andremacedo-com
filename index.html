@@ -6,6 +6,22 @@
 <title>André Macedo, founder of RealWorld.fi and ActualSales</title>
 <meta name="description" content="André Macedo is a Portuguese entrepreneur. He co-founded RealWorld.fi, which gives loans against valuables, and ActualSales, which finds sales leads.">
 <meta name="theme-color" content="#06070a">
+<script>
+(function(){
+  var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(c && c.saveData) return;
+  var probe=document.createElement('canvas'), ok=false;
+  try{ ok=!!(window.WebGL2RenderingContext && probe.getContext('webgl2')); }catch(e){ ok=false; }
+  if(!ok) return;
+  /* warm the module graph now; the later import reuses it without evaluating it early */
+  var link=document.createElement('link');
+  link.rel='modulepreload'; link.href='./assets/three/three.module.js';
+  document.head.appendChild(link);
+  var core=document.createElement('link');
+  core.rel='modulepreload'; core.href='./assets/three/three.core.js';
+  document.head.appendChild(core);
+})();
+</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   /* the city at night, drawn only by light. Near-black ground; light is the only colour.
