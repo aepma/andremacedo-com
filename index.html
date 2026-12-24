@@ -155,7 +155,9 @@
   .scene-copy[data-copy="0"]::before{height:82vh;background:radial-gradient(ellipse 66% 74% at 16% 84%, rgba(4,5,8,.8), rgba(4,5,8,.5) 52%, rgba(4,5,8,0) 100%)}
   [data-copy="0"] .line{font-size:min(var(--s8), 8vw, 13vh);line-height:.84;letter-spacing:-0.028em;margin-bottom:calc(var(--u) * 3)}
   [data-copy="0"] .line .k{font-weight:600;text-shadow:0 0 26px rgba(255,150,50,.6), 0 0 80px rgba(255,140,40,.4)}
-  body.opening .scene-copy[data-copy="0"].on .line .w{animation-duration:.7s;animation-delay:calc(var(--i) * 70ms + 1.72s)}
+  body.opening .scene-copy[data-copy="0"].on .line .w{animation:none}
+  [data-copy="0"] .tag{transition:opacity .6s}
+  body.opening:not(.plain) [data-copy="0"] .tag{opacity:0}
   @media (min-width:701px){ .line{font-size:min(var(--s7), 6.7vw, 10.6vh);line-height:.98} }
   /* TELOS's own voice, by its brand guide: its living mark and its wordmark, then words in
      system sans; mono only for a figure. Teal on slate, never gold */
@@ -420,15 +422,23 @@ function hsh(s){ var x=Math.sin(s*12.9898+78.233)*43758.5453; return x-Math.floo
 function nowS(){ return performance.now()/1000; }
 /* GLMIX: 0 = the flat ink drawing alone, 1 = ink laid over the lit three.js city */
 var GLMIX=0, GLR=null;
-/* the lamplighter. The plain page is wiped away onto a dark street: only the windows are lit.
+/* the lamplighter. The plain page is wiped away onto a dark street: a drawing holds no light, so lamps,
+   windows, shops and door stay dark until the paint reaches them (IGN0 is PEND until then).
    Then TELOS's teal spark, the tip of the pen that wiped the page, hops down the street from
    lamp to lamp, left, right, left, and each lamp strikes as it lands, flares and settles. The
    last hop is to Andre's door at the end, which opens its light. Then the line arrives: come
    in, the lights are on. Any input lights every lamp at once. Reduced motion: lit from the start. */
-var IGN0=RM?-1e3:nowS()+1.45, IGL=0.15, IGS=0.1, IGD=IGL+8*IGS+0.08;
+var LOAD0=nowS(), PEND=1e9, SKIP=false, IGN0=RM?-1e3:PEND, IGL=0.12, IGS=0.065, IGD=IGL+8*IGS+0.08;
 function ignK(n){ var e=nowS()-IGN0-IGL-n*IGS; if(e<=0) return 0; if(e<0.07) return e/0.07*1.7; return 1+0.7*Math.exp(-(e-0.07)*7); }
 function ignDoor(){ var e=nowS()-IGN0-IGD; return e<=0?0:ease(e/0.45); }
+/* a window or a shop comes on at its own moment, by its seed */
+function winK(sd){ return clamp((nowS()-IGN0-sd*0.9)*6); }
+function winD(sd){ return winK(sd)*(GLR && !RM?GLMIX:1); }
 function ignNow(){ IGN0=-1e3; body.classList.remove('opening'); }
+/* the lights are given their moment once; the lit city gives it, or the clock if the city never comes */
+function ignAt(t){ if(IGN0===PEND) IGN0=t; }
+/* an input during the drawing asks for the finished street: the paint and the lights start at once */
+function skipOpen(){ SKIP=true; if(IGN0<-1) return; if(GLR && GLMIX<1){ GLR.t0=Math.min(GLR.t0,nowS()); IGN0=Math.min(IGN0,nowS()+0.1); } else if(IGN0!==PEND) ignNow(); }
 
 var body=document.body, floorEl=document.getElementById('floor');
 var cv=document.getElementById('world'), ctx=cv.getContext('2d');
@@ -649,7 +659,7 @@ var LWM=[], LWL=(function(){
 })();
 var LOPEN=0, LHOV=0;
 function lauraWin(){
-  if(!LOPEN) lauraPane(0,1);
+  if(!LOPEN){ var w=winK(0.35); if(w<1) P(paneQ(0),INK,null); if(w>0) lauraPane(0,w); }
   segs(LWL); flush(); masses(LWM);
 }
 /* the window swings in on its left hinge, her profile with it */
@@ -765,21 +775,22 @@ SC[0]={
     /* once the lit city is up its own light lies on the stones: the drawing's spills fade almost away */
     var sk=0.3+0.7*fl; if(kd>0) spill(SPILL,[5,0,END],[5,0,END-10],0.85*sk*kd);
     for(i=0;i<SHOP0.length;i++){
-      s=SHOP0[i];
-      if(s.end) spill([s.x0,0,END, s.x1,0,END, s.x1+0.8,0,END-4, s.x0-0.8,0,END-4],[(s.x0+s.x1)/2,0,END],[(s.x0+s.x1)/2,0,END-4],0.7*sk);
-      else spill([s.x,0,s.f0, s.x,0,s.f1, s.x-s.side*3,0,s.f1+0.6, s.x-s.side*3,0,s.f0-0.6],[s.x,0,(s.f0+s.f1)/2],[s.x-s.side*3,0,(s.f0+s.f1)/2],0.75*sk);
-      glowQ(s.q,1.3);
+      s=SHOP0[i]; var ws=winD(hsh(i*3.7+0.2)); if(ws<=0) continue;
+      if(s.end) spill([s.x0,0,END, s.x1,0,END, s.x1+0.8,0,END-4, s.x0-0.8,0,END-4],[(s.x0+s.x1)/2,0,END],[(s.x0+s.x1)/2,0,END-4],0.7*sk*ws);
+      else spill([s.x,0,s.f0, s.x,0,s.f1, s.x-s.side*3,0,s.f1+0.6, s.x-s.side*3,0,s.f0-0.6],[s.x,0,(s.f0+s.f1)/2],[s.x-s.side*3,0,(s.f0+s.f1)/2],0.75*sk*ws);
+      if(fl>0.01) glowQ(s.q,1.3,0.6*ws*fl);
     }
-    for(i=0;i<LIT0.length;i++) glowQ(LIT0[i],1.5,0.5);
-    if(!LOPEN) glowQ(LWQ,LHOV?1.9:1.4,LHOV?0.7:0.4);
+    for(i=0;i<LIT0.length;i++){ var wl=winD(hsh(i*5.3+0.7)); if(wl>0 && fl>0.01) glowQ(LIT0[i],1.5,0.5*wl*fl); }
+    var wL=winK(0.35); if(!LOPEN && wL>0) glowQ(LWQ,LHOV?1.9:1.4,(LHOV?0.7:0.4)*wL);
     /* the drawing's flat masses and lit panes stand in until the lit city's facades, rooms and shops replace them */
     PA=fl; masses(MS0); PA=oPA;
     segs(S0); flush();
-    PA=fl; for(i=0;i<SHOP0.length;i++) lightQ(SHOP0[i].q,1);
-    for(i=0;i<LIT0.length;i++) lightQ(LIT0[i],1); PA=oPA;
+    function pane(q,w){ if(w<1){ PA=fl; P(q,INK,1); } if(w>0){ PA=fl*w; lightQ(q,1); } }
+    for(i=0;i<SHOP0.length;i++) pane(SHOP0[i].q,winD(hsh(i*3.7+0.2)));
+    for(i=0;i<LIT0.length;i++) pane(LIT0[i],winD(hsh(i*5.3+0.7))); PA=oPA;
     lauraWin();
-    PA=fl; awning(); PA=oPA;
-    for(i=0;i<LAMP0.length;i++){ L0=LAMP0[i]; PA=fl; P(hoodQ(L0),COPPER,GLMIX>0.5?null:1); PA=oPA; var kb=Math.min(1,ignK(i)); if(kb>0){ ctx.globalAlpha=fl*kb; bulb(L0[0],L0[1],L0[2],0.09); } ctx.globalAlpha=1; }
+    var aw=winD(0.3); if(aw>0){ PA=fl*aw; awning(); PA=oPA; }
+    for(i=0;i<LAMP0.length;i++){ L0=LAMP0[i]; var kb=Math.min(1,ignK(i)); PA=fl; if(kb<1) P(hoodQ(L0),INK,1); if(kb>0){ PA=fl*kb; P(hoodQ(L0),COPPER,GLMIX>0.5?null:1); } PA=oPA; if(kb>0){ ctx.globalAlpha=fl*kb; bulb(L0[0],L0[1],L0[2],0.09); } ctx.globalAlpha=1; }
     if(!ex){ if(kd<1){ PA=fl; P(DOOR,INK,1); PA=oPA; } if(kd>0){ var oP2=PA; PA=kd; P(DOOR,WHITE,1); PA=oP2; } }
     PA=fl; masses(BOLM); if(CAT2) P(CAT2,INK); PA=oPA;
   },
@@ -2567,7 +2578,7 @@ function leaveGarden(){
 }
 
 /* a walk that starts while the street is still being shaded finishes the street first */
-function arrive(i,at){ if(GLR && GLMIX<1) GLR.t0=Math.min(GLR.t0,nowS()-RVD-0.5); if(SEEN[i]){ SKT[i]=null; return; } SEEN[i]=1; SKT[i]=at; SDT[i]=[nowS()+(at-nowS()>1.2?0.35:0.05),at-nowS()+(at-nowS()>1.2?0.2:0.4)]; }
+function arrive(i,at){ if(nowS()-IGN0<IGD+0.5) ignNow(); if(GLR && GLMIX<1) GLR.t0=Math.min(GLR.t0,nowS()-RVD-0.5); if(SEEN[i]){ SKT[i]=null; return; } SEEN[i]=1; SKT[i]=at; SDT[i]=[nowS()+(at-nowS()>1.2?0.35:0.05),at-nowS()+(at-nowS()>1.2?0.2:0.4)]; }
 function go(d){
   if(cur===GARDEN) return leaveGarden();
   if(trans) return false;
@@ -2592,7 +2603,7 @@ function go(d){
 var plainEl=document.getElementById('plain'), penEl=document.getElementById('pen');
 var B0=nowS()+0.45, buildStarted=false;
 function finishBuild(nat){
-  if(!nat) ignNow();
+  if(!nat) skipOpen();
   if(built) return;
   built=true; BUILD=1;
   body.classList.remove('plain'); body.classList.remove('building');
@@ -2612,8 +2623,8 @@ function buildTick(t){
 if(RM){ built=true; body.classList.remove('plain'); }
 /* the rebuild always lands by two seconds, even when frames are slow to come */
 else setTimeout(function(){ if(!built) finishBuild(1); }, 2050);
-/* the line waits for the lamps; after the opening it comes in at its usual pace */
-setTimeout(function(){ body.classList.remove('opening'); }, 4200);
+/* the line waits for the lamps (see frame); if the lit city is slow to come, the lamps no longer wait for it */
+setTimeout(function(){ ignAt(nowS()); }, 6000);
 
 /* on a phone the name block sits on clean ground: the drawing begins below it */
 var headLast=0, HEADB=0;
@@ -2656,6 +2667,7 @@ function lamplighter(){
 
 var frLast=0;
 function frame(ms){
+  if(IGN0!==PEND && nowS()>IGN0+0.5 && body.classList.contains('opening')) body.classList.remove('opening');
   var t=ms/1000, gap=frLast>0?t-frLast:0, fdt=Math.min(0.1,Math.max(0,gap)); frLast=t;
   /* a page that stalled (a busy machine, a hidden tab) does not count the stall as time spent in a place */
   if(gap>1) holdT0+=gap;
@@ -2794,7 +2806,7 @@ function setAuto(on){ auto=on; body.classList.toggle('auto', on); playBtn.textCo
 /* the lock is read against when each input happened, not when it is handled, so a scroll
    queued behind a busy frame never takes a second step */
 function step(d, ts){
-  if(!built || nowS()-IGN0<IGD+0.45){ finishBuild(); return; }
+  if(!built || (!SKIP && nowS()-IGN0<IGD+0.45)){ finishBuild(); return; }
   var now=performance.now(), t=(ts>0 && ts<=now)?ts:now;
   /* an input that was queued while a cut was still playing, or lands just after it, belongs to that cut */
   if(t<lockUntil || t-trEnd<450) return;
@@ -2812,7 +2824,7 @@ document.addEventListener('keydown', function(e){
   if(e.target.closest && e.target.closest('a,button') && (k===' '||k==='Enter')) return;
   if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){ e.preventDefault(); step(1, e.timeStamp); }
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); step(-1, e.timeStamp); }
-  else if((!built || nowS()-IGN0<IGD) && k!=='Tab' && k!=='Shift'){ finishBuild(); }
+  else if((!built || (!SKIP && nowS()-IGN0<IGD)) && k!=='Tab' && k!=='Shift'){ finishBuild(); }
 });
 var wheelAcc=0, wheelTimer=0;
 window.addEventListener('wheel', function(e){
@@ -2913,6 +2925,8 @@ var GLSL_MAIN=[
 /* 14: small carved stone (sills, cornices, keystones, boxes): one soft weathering, cheap for thousands of pieces */
 '#elif MK==14',
 '  mo=(vn(uv*2.6)-0.5)*0.7+(hs(floor(uv*7.0))-0.5)*0.12;',
+'  vec3 sm=texture2D(tSm,uv/mix(1.3,1.7,uWd)).rgb; float sg=mix(sm.r,mix(0.5,sm.g,0.55),uWd)*2.0; tn=mix(tn,vec3(sg)*mix(vec3(1.0,0.985,0.96),vec3(1.0),uWd),uTx);',
+'  mo=mix(mo,(fbm(uv*vec2(1.3,0.7))-0.5)*0.9+(vn(vec2(uv.x*2.3,uv.y*0.14))-0.5)*0.7*(1.0-uWd),uTx);',
 /* 20: feathers, left plain so no pattern swims over a moving bird */
 '#elif MK==20',
 '  jt=0.0;',
@@ -2947,8 +2961,14 @@ var GLSL_MAIN=[
 '#endif',
 'float alb=max(0.06,(1.0+0.34*mo)*(1.0-0.62*jt));',
 'vec3 col=outgoingLight*uAlb*alb;',
-'#if MK==10 || MK==15 || MK==16',
+'#if MK==10 || MK==14 || MK==15 || MK==16',
 'col*=tn;',
+'#endif',
+/* gloss paint: every lantern, the lit shops and the open door leave a soft streak on it, more at a glancing angle */
+'#if MK==14 && defined(MISTY)',
+'if(uWd>0.5){ vec3 pv=normalize(cameraPosition-vWP); vec3 pn=normalize(nn+vec3(vn(uv*9.0)-0.5,vn(uv*7.0+4.0)-0.5,vn(uv*8.0+9.0)-0.5)*0.07+(sg-1.0)*0.05); if(dot(pn,pv)<0.0) pn=-pn; float pf=0.05+0.95*pow(1.0-clamp(dot(pn,pv),0.0,1.0),5.0); vec3 ps=vec3(0.0);',
+' for(int i=0;i<uNL;i++){ vec3 l=uLmp[i].xyz-vWP; float d2=dot(l,l); l*=inversesqrt(d2); ps+=uLmpC[i]*uLmp[i].w*pow(max(dot(pn,normalize(l+pv)),0.0),90.0)*max(dot(pn,l),0.0)*26.0/(1.0+0.35*d2); }',
+' col+=(ps+vec3(0.02,0.014,0.009))*pf*mix(0.6,1.0,sg*0.5); }',
 '#endif',
 'float dist=length(vWP-cameraPosition), hz=smoothstep(uFog.x,uFog.y,dist);',
 'col=mistC(col,vWP,dist);',
@@ -2989,12 +3009,12 @@ function* initGL(T){
   /* photographed surfaces (public domain, Poly Haven): the road's setts as slope and brightness, the
      facades' brick as colour and slope. They come after the street is up and fade in over the drawn ones;
      if they never come, or the visitor asked to save data, the drawn ones stay */
-  var TXU={on:{value:0}, st:{value:null}, bk:{value:null}, bn:{value:null}}, TXT=0;
-  (function(){ var nc=navigator.connection, B=new T.DataTexture(new Uint8Array([128,128,90,255]),1,1); B.needsUpdate=true; TXU.st.value=TXU.bk.value=TXU.bn.value=B;
+  var TXU={on:{value:0}, st:{value:null}, bk:{value:null}, bn:{value:null}, pv:{value:null}, sm:{value:null}}, TXT=0;
+  (function(){ var nc=navigator.connection, B=new T.DataTexture(new Uint8Array([128,128,90,255]),1,1); B.needsUpdate=true; TXU.st.value=TXU.bk.value=TXU.bn.value=TXU.pv.value=TXU.sm.value=B;
     if((nc&&nc.saveData)||!window.createImageBitmap||!window.fetch) return;
     function get(n){ return fetch(n).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}); }).then(function(m){
       var t=new T.Texture(m); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=Math.min(MOB?4:8,R.capabilities.getMaxAnisotropy()); t.minFilter=T.LinearMipmapLinearFilter; t.needsUpdate=true; R.initTexture(t); return t; }); }
-    Promise.all([get(MOB?'./assets/tex/setts-512.webp':'./assets/tex/setts-1024.webp'),get(MOB?'./assets/tex/brick-512.webp':'./assets/tex/brick-1024.webp'),get('./assets/tex/brick-n-512.webp')]).then(function(a){ TXU.st.value=a[0]; TXU.bk.value=a[1]; TXU.bn.value=a[2]; TXT=nowS(); }).catch(function(){});
+    Promise.all([get(MOB?'./assets/tex/setts-512.webp':'./assets/tex/setts-1024.webp'),get(MOB?'./assets/tex/brick-512.webp':'./assets/tex/brick-1024.webp'),get('./assets/tex/brick-n-512.webp'),get(MOB?'./assets/tex/pavers-512.webp':'./assets/tex/pavers-1024.webp'),get('./assets/tex/stone-512.webp')]).then(function(a){ TXU.st.value=a[0]; TXU.bk.value=a[1]; TXU.bn.value=a[2]; TXU.pv.value=a[3]; TXU.sm.value=a[4]; TXT=nowS(); }).catch(function(){});
   })();
   var scene=new T.Scene(), cam=new T.PerspectiveCamera(); cam.matrixAutoUpdate=false;
   var mats={};
@@ -3009,9 +3029,11 @@ function* initGL(T){
       :new T.MeshLambertMaterial(o?{color:0xffffff, side:T.DoubleSide, vertexColors:true}:{color:0xffffff}), alb=a?ACC[a]:SCP;
     var main=o?GLSL_MAIN.replace('vec3 col=outgoingLight*uAlb*alb;','vec3 col=(outgoingLight+diffuseColor.rgb*'+o.tr.toFixed(3)+')*uAlb*alb;'):GLSL_MAIN;
     m.onBeforeCompile=function(s){
-      s.uniforms.uDpr=U.uDpr; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog; s.uniforms.uAlb=alb; mistU(s); if(k===10){ s.uniforms.uTx=TXU.on; s.uniforms.tBk=TXU.bk; s.uniforms.tBn=TXU.bn; }
+      s.uniforms.uDpr=U.uDpr; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog; s.uniforms.uAlb=alb; mistU(s); if(k===14){ s.uniforms.uTx=TXU.on; s.uniforms.tSm=TXU.sm; s.uniforms.uWd={value:a==='wd'?1:0}; } if(k===10){ s.uniforms.uTx=TXU.on; s.uniforms.tBk=TXU.bk; s.uniforms.tBn=TXU.bn; }
       s.vertexShader='varying vec3 vWP;\nvarying vec3 vWN;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wpI=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwpI=instanceMatrix*wpI;\n#endif\nvWP=(modelMatrix*wpI).xyz;\nvWN=normalize(mat3(modelMatrix)*objectNormal);');
-      s.fragmentShader='#define MK '+k+'\nuniform float uDpr;\nuniform vec3 uHaze;\nuniform vec2 uFog;\nuniform vec3 uAlb;\nvarying vec3 vWP;\nvarying vec3 vWN;\n'+GLSL_FUN+'\n'+(mf?GLSL_MISTU+GLSL_MIST:GLSL_MIST0)+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',main);
+      s.fragmentShader=(mf?'#define MISTY\n':'')+'#define MK '+k+'\nuniform float uDpr;\nuniform vec3 uHaze;\nuniform vec2 uFog;\nuniform vec3 uAlb;\nvarying vec3 vWP;\nvarying vec3 vWN;\n'+GLSL_FUN+'\n'+(mf?GLSL_MISTU+GLSL_MIST:GLSL_MIST0)+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',main);
+      if(k===14) s.fragmentShader='uniform float uTx, uWd;\nuniform sampler2D tSm;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',[
+        'if(uTx>0.001 && uWd<0.5){ vec3 wn=normalize(vWN), wa=abs(wn); if(wa.y<0.6){ float sl=(texture2D(tSm,(wa.x>wa.z?vWP.zy:vWP.xy)/1.3).b*2.0-1.0)*1.3*uTx; normal=normalize((viewMatrix*vec4(normalize(wn+vec3(0.0,sl,0.0)),0.0)).xyz); } }'].join('\n'));
       /* the brick's own relief turns the light that rakes it */
       if(k===10) s.fragmentShader='uniform float uTx;\nuniform sampler2D tBk, tBn;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',[
         'if(uTx>0.001){ vec3 wn=normalize(vWN), wa=abs(wn); if(wa.y<0.6){ vec2 bu=(wa.x>wa.z?vWP.zy:vWP.xy)/1.5; vec2 sl=(texture2D(tBn,bu).rg*2.0-1.0)*1.5*uTx;',
@@ -3740,11 +3762,11 @@ function* initGL(T){
   function streetDetail(g){
     var dmy=new T.Object3D(), i, j, k, q, cc=new T.Color(), ANI=Math.min(8,R.capabilities.getMaxAnisotropy());
     ACC.lime2={value:new T.Vector3(0.6,0.56,0.5)}; ACC.brk2={value:new T.Vector3(0.5,0.27,0.19)}; ACC.plas={value:new T.Vector3(0.56,0.5,0.43)};
-    ACC.fe2={value:new T.Vector3(1,1,1)};
+    ACC.fe2={value:new T.Vector3(1,1,1)}; ACC.wd=ACC.w;
     /* few programs, so the first frame on a slow device builds few pipelines: carved stone, timber, fabric and fruit share one
        instanced kind, every piece of iron, copper and zinc another, the shutters a third; each instance carries its colour */
-    var mFe=mat(5,'fe2'), mW=mat(14,'w'), mSh=mat(12,'w'), IRON=[0.045,0.05,0.05], COPPER=[0.5,0.27,0.15], ZINC=[0.36,0.37,0.38];
-    mFe.side=T.DoubleSide; mW.shadowSide=T.DoubleSide; mSh.shadowSide=T.DoubleSide;
+    var mFe=mat(5,'fe2'), mW=mat(14,'w'), mWd=mat(14,'wd'), mSh=mat(12,'w'), IRON=[0.045,0.05,0.05], COPPER=[0.5,0.27,0.15], ZINC=[0.36,0.37,0.38];
+    mFe.side=T.DoubleSide; mW.shadowSide=T.DoubleSide; mWd.shadowSide=T.DoubleSide; mSh.shadowSide=T.DoubleSide;
     var XV=new T.Vector3(1,0,0), e3=new T.Euler();
     function put(parts,geo,x,y,z,sx,sy,sz,rx,ry,rz){ e3.set(rx||0,ry||0,rz||0); parts.push([geo,new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(e3),new T.Vector3(sx,sy,sz))]); }
     function bx(parts,x0,y0,z0,x1,y1,z1){ put(parts,BOXG,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,Math.max(1e-3,Math.abs(x1-x0)),Math.max(1e-3,Math.abs(y1-y0)),Math.max(1e-3,Math.abs(z1-z0))); }
@@ -3905,10 +3927,27 @@ function* initGL(T){
       var np=Nn.F.at(Nn.u,Nn.door?0.33:0.065,Nn.y); aplane(APL.num,np[0],np[1],np[2],Nn.door?0.34:0.26,Nn.door?0.25:0.19,Nn.F.r,[0,1,0],atl(nc,true)); }
 
     /* ---- every window is a room: the city of windows' own rooms, seen from the street ---- */
-    function roomMat(tA,tE,shop){ var vs=ROOMVS.replace('varying float vD;','varying float vD;\nvarying vec3 vWQ;').replace('vD=distance(wp.xyz,cameraPosition);','vD=distance(wp.xyz,cameraPosition); vWQ=wp.xyz;');
+    var UIG={value:0};
+    function roomMat(tA,tE,shop){ var vs=ROOMVS.replace('varying float vD;','varying float vD;\nvarying vec3 vWQ;').replace('vD=distance(wp.xyz,cameraPosition);','vD=distance(wp.xyz,cameraPosition); vWQ=wp.xyz;').replace('vL=aL;','vLit=clamp((uIg-fract(aS.w)*0.9)*6.0,0.0,1.0); vL=aL*vLit;').replace('attribute vec4 aS;','uniform float uIg; varying float vLit; attribute vec4 aS;');
       var fs=ROOMFS.replace('float LOD; vec3 Lc, Lp, AMB;',GLSL_FUN+'\n'+GLSL_MISTU+GLSL_MIST+'\nvarying vec3 vWQ;\nfloat LOD; vec3 Lc, Lp, AMB;').replace(' col=mix(col,uHaze,smoothstep(uFog.x,uFog.y,vD));',' col=mistC(col,vWQ,vD);');
-      fs='uniform float uShop;\n'+fs.replace('float RW=w*2.4, yF=-h*0.5-0.95, yC=h*0.5+0.55','float RW=mix(w*2.4,w*1.25+0.5,uShop), yF=mix(-h*0.5-0.95,-h*0.5-0.15,uShop), yC=mix(h*0.5+0.55,h*0.5+0.6,uShop)').replace('float mr=1.0-smoothstep(0.024,0.024+fw.y,abs(p.y-0.04));','float mr=(1.0-smoothstep(0.024,0.024+fw.y,abs(p.y-0.04)))*(1.0-uShop);');
-      var un={uShop:{value:shop?1:0}, tA:{value:tA}, tE:{value:tE}, uT:{value:0}, uCalm:{value:1}, uFpx:{value:F*GDPR}, uCs:{value:MOB?128:256}, uCB:{value:new T.Vector3(0.06,0.38,0.98)}, uCP:{value:new T.Vector3(0.133,0.093,0.965)}, uHaze:U.uHaze, uFog:U.uFog};
+      fs='uniform float uShop; varying float vLit;\n'+fs.replace('float RW=w*2.4, yF=-h*0.5-0.95, yC=h*0.5+0.55','float RW=mix(w*2.4,w*1.25+0.5,uShop), yF=mix(-h*0.5-0.95,-h*0.5-0.15,uShop), yC=mix(h*0.5+0.55,h*0.5+0.6,uShop)').replace('float mr=1.0-smoothstep(0.024,0.024+fw.y,abs(p.y-0.04));','float mr=(1.0-smoothstep(0.024,0.024+fw.y,abs(p.y-0.04)))*(1.0-uShop);');
+      if(shop){ var fr0=fs; fs=fs.replace('alb=tx(tA,0.0,vV.x,vec2(d.x>0.0?0.99:0.01,uv.y)).rgb*(q.y-yF<0.1?0.55:1.0); }','vec2 su=vec2(fract((q.z-RV)/RW+(d.x>0.0?0.0:0.37)),uv.y); alb=tx(tA,0.0,vV.x,su).rgb; em=tx(tE,0.0,vV.x,su).b*hall*0.7*vLit; }')
+        .replace(' Lc=vL; Lp=vec3(0.0,yC-0.35,RV+D*0.5);',' Lc=vL*2.1; Lp=vec3(0.0,yC-0.35,RV+D*0.5);')
+        .replace('  float fr=0.05+0.45*pow(1.0-d.z,4.0);',['  vec3 GN=normalize(cross(dFdx(vWQ),dFdy(vWQ))), rd=normalize(vWQ-cameraPosition); if(dot(GN,rd)>0.0) GN=-GN;',
+          '  float pid=floor(p.x/0.75+0.5)+step(0.0,p.y-h*0.3)*7.0; vec3 wv=vec3(vn(p.xy*2.3+sd*9.0)-0.5,vn(p.xy*1.7+sd*5.0+3.0)-0.5,vn(p.yx*2.1+7.0)-0.5)*0.035+(vec3(hs(vec2(pid,sd*31.0)),hs(vec2(pid+3.1,sd*17.0)),hs(vec2(pid+8.7,sd*23.0)))-0.5)*0.03;',
+          '  vec3 gn=normalize(GN+wv), rr=reflect(rd,gn); float fr=0.08+0.92*pow(1.0-clamp(-dot(gn,rd),0.0,1.0),5.0); fr=min(fr,0.82);'].join('\n'))
+        .replace('  col=col*(1.0-fr)+rf*fr;',['  { float ox=abs(GN.x)>0.5?(sign(rr.x)*8.2-vWQ.x)/(abs(rr.x)<1e-3?1e-3:rr.x):(-3.0-vWQ.z)/min(rr.z,-1e-3); vec3 H=vWQ+rr*ox; vec2 hu=abs(GN.x)>0.5?H.zy:H.xy;',
+          '   float gd=step(H.y,0.05); vec3 wl=vec3(0.05,0.026,0.014)*(0.7+0.6*fbm(hu*0.5)); vec2 wc=vec2(hu.x/2.0,(hu.y-4.4)/2.6), wi=floor(wc), wf=fract(wc); float inw=step(0.2,wf.x)*step(wf.x,0.75)*step(wf.y,0.62)*step(4.4,hu.y);',
+          '   float lt=step(0.72,hs(wi+3.3)); wl=mix(wl,mix(vec3(0.012,0.014,0.03),vec3(0.75,0.43,0.18),lt),inw);',
+          '   vec2 sc2=vec2(floor(hu.x/5.0),2.0); float shw=step(0.12,fract(hu.x/5.0))*step(fract(hu.x/5.0),0.86)*step(0.5,hu.y)*step(hu.y,2.6)*step(0.06,fract(hu.x/0.75)); wl=mix(wl,vec3(0.85,0.5,0.22)*(0.25+0.9*hs(sc2)),shw);',
+          '   wl*=1.0-smoothstep(16.0,19.0,H.y); float tg=vWQ.y/max(-rr.y,1e-3); vec3 gp=vWQ+rr*tg; wl=mix(wl,vec3(0.055,0.036,0.022)*(0.5+fbm(gp.xz*1.5)),gd);',
+          '   rf=mix(wl,uMistC*1.5,1.0-exp(-min(ox,60.0)*0.03));',
+          '   for(int i=0;i<uNL;i++){ vec3 lv=uLmp[i].xyz-vWQ; float tt=max(dot(lv,rr),0.0); vec3 dv=lv-rr*tt; float dd=dot(dv,dv); rf+=uLmpC[i]*min(uLmp[i].w,1.4)*(step(0.5,tt)*(3.2*(1.0-smoothstep(0.03,0.07,dd))+0.05/(dd+0.09))); } }',
+          '  col=col*(1.0-fr)+rf*fr;',
+          /* breath and dust on the panes: a pale bloom along the foot and in the corners */
+          '  float dst=smoothstep(0.35,0.0,p.y+h*0.5)*0.5+0.25*fbm(p.xy*3.0+sd*7.0); col+=vL*vec3(0.05,0.045,0.04)*dst*0.45;'].join('\n'));
+        if(fs===fr0) throw new Error('shop glass'); }
+      var un={uShop:{value:shop?1:0}, uIg:UIG, tA:{value:tA}, tE:{value:tE}, uT:{value:0}, uCalm:{value:1}, uFpx:{value:F*GDPR}, uCs:{value:MOB?128:256}, uCB:{value:new T.Vector3(0.06,0.38,0.98)}, uCP:{value:new T.Vector3(0.133,0.093,0.965)}, uHaze:U.uHaze, uFog:U.uFog};
       ['uMistOn','uMT','uMD','uMistC','uLmp','uLmpC','uNL'].forEach(function(k2){ un[k2]=U[k2]; });
       return new T.ShaderMaterial({uniforms:un, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2, vertexShader:vs, fragmentShader:fs}); }
     function panes(m,list){ var n=list.length, qg=new T.PlaneGeometry(1,1), aS=new Float32Array(n*4), aR=new Float32Array(n*4), aV=new Float32Array(n*4), aL=new Float32Array(n*3), im=new T.InstancedMesh(qg,m,n);
@@ -3968,13 +4007,13 @@ function* initGL(T){
       /* the sign: painted by hand on the fascia, or on the awning's valance */
       signs.push(S);
     }
-    boxes(tim,mW,false,tcols); boxes(glz,mFe,false,cols(glz,[0.05,0.045,0.04])); boxes(steps,mW,true,stoneCols(steps));
+    boxes(tim,mWd,false,tcols); boxes(glz,mFe,false,cols(glz,[0.05,0.045,0.04])); boxes(steps,mW,true,stoneCols(steps));
     var SHA=paintShops(MOB?128:256);
     panes(roomMat(SHA.a,SHA.e,true),SP);
     function signCanvas(S,wM,hM,onVal,bgc){ var pw=448, ph=Math.max(24,Math.round(pw*hM/wM)), c=artCanvas(pw,ph), x=c.getContext('2d'), ink=S.s.ink||'#f0dcae';
       if(!onVal){ x.fillStyle=bgc||S.s.c; x.fillRect(0,0,pw,ph); var gr=x.createLinearGradient(0,0,0,ph); gr.addColorStop(0,'rgba(255,255,255,0.07)'); gr.addColorStop(1,'rgba(0,0,0,0.18)'); x.fillStyle=gr; x.fillRect(0,0,pw,ph);
-        x.strokeStyle=ink; x.globalAlpha=0.55; x.lineWidth=Math.max(1.5,ph*0.035); x.strokeRect(ph*0.12,ph*0.12,pw-ph*0.24,ph-ph*0.76); x.globalAlpha=1; }
-      var fs=ph*(onVal?0.42:0.56), txt=S.s.n; x.font='600 '+fs+'px '+SANS; var tw=x.measureText(txt).width, sp=Math.min(fs*0.18,(pw*0.86-tw)/Math.max(1,txt.length-1));
+        x.strokeStyle=ink; x.globalAlpha=0.55; x.lineWidth=Math.max(1.5,ph*0.035); x.strokeRect(ph*0.1,ph*0.1,pw-ph*0.2,ph*0.8); x.globalAlpha=1; }
+      var fs=ph*(onVal?0.42:0.52), txt=S.s.n; x.font='600 '+fs+'px '+SANS; var tw=x.measureText(txt).width, sp=Math.min(fs*0.18,(pw*0.86-tw)/Math.max(1,txt.length-1));
       if(sp<0){ fs*=pw*0.86/tw; x.font='600 '+fs+'px '+SANS; tw=x.measureText(txt).width; sp=0; }
       var tot=tw+sp*(txt.length-1), xx=(pw-tot)/2, yy=onVal?ph*0.36:ph*0.54; x.textBaseline='middle';
       for(var q=0;q<txt.length;q++){ var ch=txt.charAt(q); x.fillStyle='rgba(0,0,0,0.45)'; x.fillText(ch,xx+fs*0.035,yy+fs*0.05); x.fillStyle=ink; x.fillText(ch,xx,yy); xx+=x.measureText(ch).width+sp; }
@@ -4089,10 +4128,10 @@ function* initGL(T){
     var WU={tR:{value:rtW.texture}, uRM:{value:new T.Matrix4()}, uRT:{value:new T.Vector2(0.002,0.002)}, uWet:{value:new T.Vector4(0.75,0.45,1.0,0)}};
     /* one wet stone program: small setts in the road, broad flagstones on the pavements (cell size per material) */
     function wetMat(cs,road){ var gm=new T.MeshStandardMaterial({color:0xffffff, roughness:0.5, metalness:0}), urd={value:road?1:0}, ucs={value:new T.Vector2(cs[0],cs[1])};
-    gm.onBeforeCompile=function(s){ mistU(s); s.uniforms.uCS=ucs; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog; s.uniforms.uAlb=SCP; s.uniforms.tR=WU.tR; s.uniforms.uRM=WU.uRM; s.uniforms.uRT=WU.uRT; s.uniforms.uWet=WU.uWet; s.uniforms.uTx=TXU.on; s.uniforms.tSt=TXU.st; s.uniforms.uRd=urd;
+    gm.onBeforeCompile=function(s){ mistU(s); s.uniforms.uCS=ucs; s.uniforms.uHaze=U.uHaze; s.uniforms.uFog=U.uFog; s.uniforms.uAlb=SCP; s.uniforms.tR=WU.tR; s.uniforms.uRM=WU.uRM; s.uniforms.uRT=WU.uRT; s.uniforms.uWet=WU.uWet; s.uniforms.uTx=TXU.on; s.uniforms.tSt=road?TXU.st:TXU.pv; s.uniforms.uRd=urd;
       s.vertexShader='uniform mat4 uRM;\nvarying vec3 vWP;\nvarying vec3 vWN;\nvarying vec4 vRP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWN=normalize(mat3(modelMatrix)*objectNormal);\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;\nvRP=uRM*vec4(vWP,1.0);');
       s.fragmentShader='uniform float uTx, uRd;\nuniform sampler2D tSt;\nuniform vec2 uCS;\nuniform vec3 uHaze;\nuniform vec2 uFog;\nuniform vec3 uAlb;\nuniform sampler2D tR;\nuniform vec2 uRT;\nuniform vec4 uWet;\nvarying vec3 vWP;\nvarying vec3 vWN;\nvarying vec4 vRP;\n'+GLSL_FUN+'\n'+GLSL_MISTU+GLSL_MIST+'\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',[
-        'vec2 uv=vWP.xz; vec2 cs=uCS; float ph=uTx*uRd;',
+        'vec2 uv=vWP.xz; vec2 cs=uCS; float ph=uTx;',
         'vec3 st=texture2D(tSt,uv/2.0).rgb; vec2 sl=(st.rg*2.0-1.0)*ph;',
         /* puddles: two shaped ones where the eye falls (mid street and before the door), smaller ones by noise, water along both gutters */
         'vec2 p1=(uv-vec2(-0.9,10.5))/vec2(2.0,4.6), p2=(uv-vec2(-3.4,33.6))/vec2(1.6,3.2), p3=(uv-vec2(1.9,21.0))/vec2(1.3,2.6);',
@@ -4100,14 +4139,14 @@ function* initGL(T){
         'float pm=max(max(1.0-length(p1),1.0-length(p2)),1.0-length(p3))+(nz-0.5)*0.55;',
         'float pd=smoothstep(0.08,0.16,pm); pd=max(pd,smoothstep(0.6,0.66,fbm(uv*vec2(0.21,0.14)+vec2(9.1,2.7))));',
         'float gt=smoothstep(0.55,0.05,abs(abs(vWP.x)-4.66)); pd=max(pd,gt*smoothstep(0.35,0.55,nz+0.2));',
-        'float gn=vn(uv*37.0); roughnessFactor=mix(mix(0.62,0.4+0.22*gn,uRd),mix(0.5,0.24+0.3*(1.0-clamp(st.b*1.6,0.0,1.0))+0.1*gn,uRd),uTx); roughnessFactor=mix(roughnessFactor,0.12,pd);',
+        'float gn=vn(uv*37.0); roughnessFactor=mix(mix(0.62,0.4+0.22*gn,uRd),mix(0.36,0.24,uRd)+0.3*(1.0-clamp(st.b*1.6,0.0,1.0))+0.1*gn,uTx); roughnessFactor=mix(roughnessFactor,0.12,pd);',
         'sl*=1.0-pd; vec3 gN=normalize(vec3(sl.x*1.25,1.0,sl.y*1.25)); if(vWN.y>0.6) normal=normalize((viewMatrix*vec4(gN,0.0)).xyz);'].join('\n')).replace('#include <opaque_fragment>',[
         'float jt=joints(uv,cs,0.5,0.03); vec2 cq=uv/cs; cq.x+=0.5*mod(floor(cq.y),2.0); vec2 cid=floor(cq), cf=fract(cq)-0.5;',
         'float dome=clamp(1.0-dot(cf,cf)*2.2,0.0,1.0);',
         'float mo=(hs(cid)-0.5)*0.75+(fbm(uv*0.3)-0.5)*0.8;',
         'float wet=uWet.x;',
         'float alb=max(0.04,(1.0+0.34*mo)*(1.0-0.62*jt)); alb=mix(alb,max(0.03,st.b/0.35)*(1.0+0.3*(fbm(uv*0.3)-0.5)),ph); alb*=(1.0-0.38*wet)*(1.0-0.55*pd); jt=mix(jt,1.0-smoothstep(0.1,0.3,st.b),ph); dome=mix(dome,clamp(st.b*2.2,0.0,1.0),ph);',
-        'vec3 col=totalDiffuse*uAlb*alb+totalSpecular*(0.75+0.25*dome)*(1.0-0.55*jt)*(1.0-pd)*mix(0.35,1.0,uRd);',
+        'vec3 col=totalDiffuse*uAlb*alb+totalSpecular*(0.75+0.25*dome)*(1.0-0.55*jt)*(1.0-pd)*mix(mix(0.35,0.8,uTx),1.0,uRd);',
         'vec3 V=normalize(cameraPosition-vWP); float cv=clamp(V.y,0.0,1.0); float fz=0.025+0.975*pow(1.0-cv,5.0);',
         'vec2 rq=vRP.xy/vRP.w; vec2 rip=vec2(vn(uv*6.0+vec2(uMT*0.35,0.0)),vn(uv*6.0+vec2(7.3,-uMT*0.3)))-0.5;',
         'rq+=rip*mix(0.014*(0.4+dome),0.0035,pd)+sl*vec2(0.03,0.05); vec2 bo=uRT*mix(6.0,1.2,pd);',
@@ -4133,7 +4172,7 @@ function* initGL(T){
     }
     function size(w,h){ var rw=Math.max(2,Math.round(w*WRS)), rh=Math.max(2,Math.round(h*WRS)); rtW.setSize(rw,rh); WU.uRT.value.set(1.1/rw,1.1/rh); }
     /* the lights the mist holds: every lantern, the open door, the lit shops; mirrored like the world */
-    var FINE=[]; g.traverse(function(o){ if((o.isMesh && (o.material===mW||o.material===mSh||o.material===mRl||(o.material===mFe && !o.userData.keepR))) ) FINE.push(o); }); var FPT=false;
+    var FINE=[]; g.traverse(function(o){ if((o.isMesh && (o.material===mW||o.material===mWd||o.material===mSh||o.material===mRl||(o.material===mFe && !o.userData.keepR))) ) FINE.push(o); }); var FPT=false;
     var LS=[]; for(i=0;i<LPOS.length;i++){ var hx=LPOS[i][0]-LPOS[i][2]*1.3; LS.push([hx,(LT+LBt)/2,LPOS[i][1],1.0,1.0,0.6,0.28]); }
     LS.push([5,1.7,END-0.4,2.6,1.0,0.68,0.4]);
     for(i=0;i<SP.length && LS.length<10;i++){ var sl=SFL[i]; if(sl.far || sl.s.l<1.0) continue; var lp=sl.F.at((sl.u0+sl.u1)/2,0.5,1.5); LS.push([lp[0],lp[1],lp[2],0.32*sl.s.l,1.0,0.64,0.34]); }
@@ -4143,7 +4182,7 @@ function* initGL(T){
     /* the lamplighter in the lit city: each lantern's glass and its light in the mist strike in turn, the door last */
     var LSW=LS.map(function(l){ return l[3]; }), NLP=LPOS.length;
     function ign(){ var sm=0, kq, q; for(q=0;q<NLP;q++){ kq=ignK(q); sm+=kq; U.uLmp.value[q].w=LSW[q]*Math.min(1.3,kq); }
-      var kd=ignDoor(); U.uLmp.value[NLP].w=LSW[NLP]*kd; sm/=NLP; glass.color.setRGB(3.4*sm,1.95*sm,0.85*sm); dlm.color.setRGB(2.6*kd,1.7*kd,0.95*kd); }
+      var kd=ignDoor(); U.uLmp.value[NLP].w=LSW[NLP]*kd; UIG.value=Math.min(9,Math.max(-1,nowS()-IGN0)); for(q=NLP+1;q<LS.length;q++) U.uLmp.value[q].w=LSW[q]*winK(0.5); sm/=NLP; glass.color.setRGB(3.4*sm,1.95*sm,0.85*sm); dlm.color.setRGB(0.07+2.53*kd,0.04+1.66*kd,0.025+0.925*kd); }
     return {reflect:reflect, size:size, bak:bakS, ign:ign};
   }
   /* ---------- the front door, in detail ----------
@@ -4506,7 +4545,7 @@ function* initGL(T){
     if(s===0){ var i0=Math.min(1,ignK(0.5)), i1=Math.min(1,ignK(2.5)); hemi.intensity=0.16; sp(5,2.6,39.4, 5,0,25, 160*ignDoor(),44,0.9,0.6,CDOOR); dl(-40,46,70, 0,0,18, 0.06,40);
       pt(0,-5,5.4,3,14*i0,9); pt(1,5,5.4,3,14*i0,9); pt(2,-5,5.4,13,14*i1,9); pt(3,5,5.4,13,14*i1,9); if(SDX && SDX.ign) SDX.ign();
       /* the mist, and the bakery's light on its step and the cat */
-      U.uMistOn.value=1; U.uMT.value=t; if(SDX){ var bk=SDX.bak; pt(4,bk[0],bk[1],bk[2],5,5,CWARM); } }
+      U.uMistOn.value=1; U.uMT.value=t; if(SDX){ var bk=SDX.bak; pt(4,bk[0],bk[1],bk[2],5*winK(0.5),5,CWARM); } }
     else if(s===1){ hemi.intensity=0.1; sp(1.0,2.92,7.22, 1.2,0,8.1, 34,12,0.85,0.75,CGOLD); dl(0,40,0, 0,0,7, 0,12);
       pt(0,-2.5,2.4,11.2,1.7,9,CGOLD); pt(1,3.9,2.5,11.4,1.9,7,CGOLD); pt(2,-4,2.6,3,0.6,8,CGOLD); pt(3,0,0,-50,0,1); }
     else if(s===2){ hemi.intensity=0.14; hemi.color.setHex(0x26306a);
@@ -4757,8 +4796,8 @@ function* initGL(T){
   /* the city of windows too: its rooms' sheets upload and its shadows compile here, not on the way in */
   var warmN=0;
   function warm(){ if(cur!==0 || trans) return; try{ var keep=C0; setCam(SC[1].idle(4.6)); pass(1,4.6,0,null); setCam(SC[2].idle(4.6)); pass(2,4.6,0,[0,0,W,H]); setCam(keep); gR=null; }catch(e){} }
-  /* the real place is drawn over the ink first; the shading waits for that, and for the spark to open the door */
-  function go(){ if(GLD && (cur!==0||trans)) GLD(); api.r0=nowS(); api.t0=Math.max(api.r0+(RM?0:1.15),IGN0+IGD+0.3); GLR=api; }
+  /* the real place is drawn over the ink first; the shading waits for that, and the lights come on in it */
+  function go(){ if(GLD && (cur!==0||trans)) GLD(); api.r0=nowS(); api.t0=RM?api.r0:SKIP?api.r0+0.3:Math.max(api.r0+1.15,LOAD0+2.2); ignAt(api.t0+0.1); GLR=api; }
   if(R.compileAsync) R.compileAsync(scene,cam).then(go, go); else setTimeout(go,0);
   /* a place's shaders are asked for as soon as it is built, and are ready long before it is reached */
   function soon(o,sc){ if(!R.compileAsync) return; var v=o.visible; o.visible=true; try{ R.compileAsync(o,cam,sc||scene).catch(function(){}); }catch(e){} o.visible=v; }
@@ -5590,16 +5629,16 @@ function loadGL(){
   if(!glWanted) return;
   var probe=document.createElement('canvas'), ok=false;
   try{ ok=!!(window.WebGL2RenderingContext && probe.getContext('webgl2')); }catch(e){ ok=false; }
-  if(!ok) return;
+  if(!ok){ ignAt(LOAD0+1.45); return; }
   /* the module is parsed only once the rebuild has landed, so it never stalls the opening */
   (function wait(){ if(!built){ setTimeout(wait,120); return; }
     import('./assets/three/three.module.js').then(function(T){ 
-      var it=initGL(T); function off(){ GLD=null; GLR=null; GLMIX=0; }
+      var it=initGL(T); function off(){ GLD=null; GLR=null; GLMIX=0; ignAt(nowS()); }
       function finish(){ GLD=null; try{ while(!it.next().done); }catch(e){ off(); } }
       function step1(){ if(!GLD) return; if(!GLR || trans){ setTimeout(step1,60); return; } try{ if(it.next().done){ GLD=null; return; } }catch(e){ off(); return; } setTimeout(rest,30); }
       function rest(){ if(window.requestIdleCallback) requestIdleCallback(step1,{timeout:250}); else setTimeout(step1,30); }
       GLD=finish; try{ if(it.next().done) GLD=null; else rest(); }catch(e){ off(); }
-     }).catch(function(){});
+     }).catch(function(){ ignAt(nowS()); });
   })();
 }
 
