@@ -387,12 +387,22 @@ var SLATE='#0d1117', TEAL='#39d0d8', TEALHI='#c6f6f8', TBLUE='#58a6ff', TSLATE='
 var WARM='#ffc98a';
 /* the scene being drawn sets the ground, the ink and the colour of its light.
    The drawing is TELOS's: fine cool lines, the plan of the city. It opens the page, and
-   when the lit city loads under it the lines stay on, as the structure the light sits in.
-   INKGL is how strongly they read over the lit city: this version draws them at medium. */
-var BG=NIGHT, INK=BLACK, LIGHTC='255,170,90', LINEC='#5d7fb8', LINEA=0.55, INKGL=1.0;
+   when the lit city loads under it the light is shaded in over the drawing, from Andre's door
+   out to the visitor, and the lines then subside: the drawing becomes the place.
+   INKGL is how strongly they still read once a place is finished. */
+var BG=NIGHT, INK=BLACK, LIGHTC='255,170,90', LINEC='#5d7fb8', LINEA=0.55, INKGL=0;
 /* every halo is drawn at half the size it had */
 var GLOWK=0.5;
-function inkA(){ return LINEA*(1-GLMIX*(1-INKGL)); }
+/* each place is drawn first and finished after. INKT[i] is when place i's lines start to subside, never
+   before the light has been shaded in (RVD). The far lines go first and the near ones last. Without
+   WebGL there is no lit city, so the drawing stays */
+var INKT=[], DS=0, RVD=2.3, LINGER=1.9;
+function inkD(b){
+  if(!GLR) return 1; if(RM) return 1-GLMIX*(1-INKGL);
+  var t0=Math.max(INKT[DS]||-1e3, GLR.t0+RVD*0.78);
+  return 1-(1-INKGL)*smooth(0,LINGER,nowS()-t0-0.13*(NB-1-b));
+}
+function inkA(){ return LINEA*inkD(2); }
 /* the pointer leans the camera; eased, so it drifts rather than follows */
 var PTX=0, PTY=0, PSX=0, PSY=0, C0=null;
 /* where a cut zooms from, and how hard */
@@ -480,12 +490,12 @@ function inkSeg(x1,y1,x2,y2,w,seed,cls){
 /* flush(): the plan's fine cool lines, over the drawing and over the lit city alike.
    flush(colour, alpha, weight): lines that are themselves light (TELOS drawing in teal). */
 function flush(col, al, wk){
-  var la=col?(al==null?1:al):inkA();
+  var la=col?(al==null?1:al):LINEA*Math.max(inkD(0),inkD(NB-1));
   if(la<0.01){ for(var c0=0;c0<3;c0++) for(var b0=0;b0<NB;b0++) BK[c0][b0].length=0; return; }
   ctx.fillStyle=col||LINEC;
   for(var c=0;c<3;c++) for(var b=0;b<NB;b++){
     var a=BK[c][b]; if(!a.length) continue;
-    ctx.globalAlpha=BA[b]*la*(col?1:(c===2?0.55:1)); var w=Math.max(0.75, CW[c]*DW[b]*(col?(wk||0.8):(c===0?0.55:0.6))); ctx.beginPath();
+    ctx.globalAlpha=BA[b]*(col?la:LINEA*inkD(b)*(c===2?0.55:1)); var w=Math.max(0.75, CW[c]*DW[b]*(col?(wk||0.8):(c===0?0.55:0.6))); ctx.beginPath();
     for(var i=0;i<a.length;i+=5) inkSeg(a[i],a[i+1],a[i+2],a[i+3],w,a[i+4],c);
     ctx.fill(); a.length=0;
   }
@@ -2370,7 +2380,7 @@ SC[GARDEN]={
 var N=5; /* the walk has five places; the garden is off it */
 /* each place has a ground, an ink and a light. The vault is RealWorld.fi's: gold, navy, warm */
 var GROUND=[[NIGHT,BLACK,'255,168,86','#ffd49a','#5d7fb8'],['#0b0805','#070503','255,196,110','#ffe3a8','#1f2d52'],['#0a0a14','#05050c','85,126,252','#d6e0ff','#5563d8'],['#06080d','#0d1117','57,208,216','#c6f6f8','#55708f'],[NIGHT,BLACK,'255,176,98','#ffe2b5','#5d7fb8'],['#b8ccda','#1d2b1a','255,236,196','#fff6e2','#26432e']];
-function useScene(i){ var g=GROUND[i]; BG=g[0]; INK=g[1]; LIGHTC=g[2]; WHITE=g[3]; LINEC=g[4]; }
+function useScene(i){ DS=i; var g=GROUND[i]; BG=g[0]; INK=g[1]; LIGHTC=g[2]; WHITE=g[3]; LINEC=g[4]; }
 function hexRGB(h){ return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]; }
 var headC=hexRGB(NIGHT), headTo=hexRGB(NIGHT);
 var HOLD=[15,8.4,8.6,8.2,14,12];
@@ -2433,7 +2443,7 @@ function openLaura(){
   else { T.appr=fp; var m=Math.min(W,H); T.apS=[W*0.5,H*0.5,m*0.16,m*0.23]; }
   LT=T;
   if(RM){ cur=GARDEN; sceneT0=holdT0=t; showCopy(GARDEN); return; }
-  T.t0=t; T.dur=2.1; T.shown=false; trans=T; hideCopy();
+  T.t0=t; T.dur=2.1; T.shown=false; INKT[GARDEN]=t+1.8; trans=T; hideCopy();
 }
 function leaveGarden(){
   if(cur!==GARDEN || trans) return false;
@@ -2461,7 +2471,7 @@ function go(d){
     T.fromPose=SC[T.outer].idle(0); T.innerPose=SC[T.inner].idle(T.tInner);
   }
   if(RM){ cur=T.target; sceneT0=holdT0=t; showCopy(cur); return true; }
-  T.t0=t; T.dur=1.7; T.shown=false; trans=T; hideCopy();
+  T.t0=t; T.dur=1.7; T.shown=false; if(T.dir>0) INKT[T.inner]=t+1.45; trans=T; hideCopy();
   return true;
 }
 
@@ -2493,13 +2503,13 @@ else setTimeout(function(){ if(!built) finishBuild(1); }, 2050);
 setTimeout(function(){ body.classList.remove('opening'); }, 4200);
 
 /* on a phone the name block sits on clean ground: the drawing begins below it */
-var headLast=0;
+var headLast=0, HEADB=0;
 function headBand(){
   var now=nowS(), dt=Math.min(0.1,now-headLast), kk=RM?1:Math.min(1,dt*6); headLast=now;
   for(var c=0;c<3;c++) headC[c]+= (headTo[c]-headC[c])*kk;
   if(!MOB) return;
   var hc='rgb('+headC.map(Math.round).join(',')+')', hc0='rgba('+headC.map(Math.round).join(',')+',0)';
-  var fb=floorEl.getBoundingClientRect().bottom+12;
+  var fb=HEADB=floorEl.getBoundingClientRect().bottom+12;
   ctx.fillStyle=hc; ctx.fillRect(0,0,W,fb);
   var g=ctx.createLinearGradient(0,fb,0,fb+46); g.addColorStop(0,hc); g.addColorStop(1,hc0);
   ctx.fillStyle=g; ctx.fillRect(0,fb,W,46);
@@ -2542,7 +2552,7 @@ function frame(ms){
   ZOOM=0; OQ=null;
   if(!RM){ var pk=1-Math.exp(-fdt*1.6); PSX+=(PTX-PSX)*pk; PSY+=(PTY-PSY)*pk; if(Math.abs(PSX)<1e-4 && Math.abs(PSY)<1e-4 && !PTX && !PTY){ PSX=0; PSY=0; } }
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  if(GLR && GLMIX<1) GLMIX=Math.min(1,(nowS()-GLR.t0)/0.9);
+  if(GLR && GLMIX<1) GLMIX=RM?Math.min(1,(nowS()-GLR.t0)/0.9):clamp((nowS()-GLR.t0-RVD)/0.7);
   useScene(trans?trans.outer:cur);
   clearBG();
   if(trans){
@@ -3936,6 +3946,10 @@ function initGL(T){
     var dk=new T.Mesh(new T.PlaneGeometry(0.4,0.64),new T.MeshBasicMaterial({color:0x010101, side:T.DoubleSide})); dk.rotation.x=-Math.PI/2; dk.position.set(-4.55,0.002,16.4); g.add(dk); var dk2=dk.clone(); dk2.position.set(4.55,0.002,27.2); g.add(dk2);
     var mh=[]; put(mh,new T.CylinderGeometry(0.6,0.6,0.02,28),-0.6,0.008,9.5,1,1,1); for(q=-4;q<=4;q++) bx(mh,-0.6+q*0.12-0.02,0.012,9.5-Math.sqrt(Math.max(0,0.3-q*q*0.012)),-0.6+q*0.12+0.02,0.022,9.5+Math.sqrt(Math.max(0,0.3-q*q*0.012)));
     put(mh,new T.TorusGeometry(0.55,0.02,4,28),-0.6,0.02,9.5,1,1,1,Math.PI/2,0,0); solo(merge(mh),mFe,IRON,false);
+    /* the cover's cast face: worn studs in a ring, catching the street's light. The drawn lines no longer stand in for it */
+    var mcv=artCanvas(256,256), mcg=mcv.getContext('2d'), mcx, mcy; mcg.fillStyle='#1c1511'; mcg.fillRect(0,0,256,256); mcg.strokeStyle='#5a4230'; mcg.lineWidth=7; mcg.beginPath(); mcg.arc(128,128,119,0,TAU); mcg.stroke(); mcg.strokeStyle='#33261c'; mcg.lineWidth=4; mcg.beginPath(); mcg.arc(128,128,101,0,TAU); mcg.stroke();
+    for(mcx=-6;mcx<=6;mcx++) for(mcy=-6;mcy<=6;mcy++){ if(mcx*mcx+mcy*mcy>34) continue; mcg.fillStyle='#0c0907'; mcg.fillRect(122+mcx*15,123+mcy*15,12,12); mcg.fillStyle=hsh(mcx*3.1+mcy*7.7)>0.5?'#5c4431':'#483526'; mcg.fillRect(122+mcx*15,121+mcy*15,11,10); }
+    var mct=new T.CanvasTexture(mcv); mct.colorSpace=T.SRGBColorSpace; mct.anisotropy=8; var mcm=new T.Mesh(new T.CircleGeometry(0.6,40),new T.MeshBasicMaterial({map:mct, color:0x8a8a8a, side:T.DoubleSide})); mcm.rotation.x=-Math.PI/2; mcm.position.set(-0.6,0.045,9.5); g.add(mcm);
 
     /* ---- the wet setts: a mirror of the street, held sharp in the puddles and soft on wet stone ---- */
     /* the same samples as the main pass, so the mirror and the street share every pipeline a device builds */
@@ -5091,18 +5105,24 @@ function initGL(T){
   var ODPR=Math.min(2,Math.max(GDPR,window.devicePixelRatio||1)), rtO=new T.WebGLRenderTarget(1,1,{type:RTT, samples:MOB?2:4}), oHas=false;
   for(i=0;i<LV;i++){ rtD.push(new T.WebGLRenderTarget(1,1,{type:RTT, depthBuffer:false})); rtU.push(new T.WebGLRenderTarget(1,1,{type:RTT, depthBuffer:false})); }
   var tex2=new T.CanvasTexture(cv); tex2.minFilter=T.LinearFilter; tex2.magFilter=T.LinearFilter; tex2.generateMipmaps=false;
+  var RVU=new T.Vector4(0,0,1,1), RCU=new T.Vector2(0.5,0.5), RKU=new T.Vector4(2,2,2,2), RHU=new T.Vector2(2,1);
   var qS=new T.Scene(), qC=new T.OrthographicCamera(-1,1,1,-1,0,1), quad=new T.Mesh(new T.PlaneGeometry(2,2)); quad.frustumCulled=false; qS.add(quad);
   var QV='varying vec2 vU;\nvoid main(){ vU=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
   var SCN='uniform sampler2D tS;\nuniform sampler2D t2;\nuniform vec4 uRect;\nvarying vec2 vU;\n'+
     'float inR(vec2 p){ return step(uRect.x,p.x)*step(p.x,uRect.z)*step(uRect.y,p.y)*step(p.y,uRect.w); }\n'+
     'uniform vec4 uQa, uQb;\nuniform float uQon;\nfloat qe(vec2 a, vec2 b, vec2 p){ return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x); }\n'+
     'float inQ(vec2 p){ if(uQon<0.5) return 1.0; float e0=qe(uQa.xy,uQa.zw,p), e1=qe(uQa.zw,uQb.xy,p), e2=qe(uQb.xy,uQb.zw,p), e3=qe(uQb.zw,uQa.xy,p); return (min(min(e0,e1),min(e2,e3))>=0.0||max(max(e0,e1),max(e2,e3))<=0.0)?1.0:0.0; }\n'+
-    'vec3 scn(vec2 uv, float bo){ vec3 s=texture2D(tS,uv).rgb; vec4 c=texture2D(t2,uv); vec3 l=pow(max(c.rgb,vec3(0.0)),vec3(2.2)); float y=dot(l,vec3(0.2126,0.7152,0.0722));'+
-    ' l*=1.0+bo*smoothstep(0.28,0.85,y)*smoothstep(0.86,1.0,c.a); return mix(s,l,c.a); }\n';
+    'uniform vec4 uRv;\nuniform vec2 uRc;\nuniform vec4 uRk;\nuniform vec2 uRh;\n'+
+    /* the shading: the light spreads from the door in slanted pencil strokes. uRv is front, on, aspect, hand-over */
+    'float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }\n'+
+    'float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h1(i),h1(i+vec2(1.0,0.0)),f.x),mix(h1(i+vec2(0.0,1.0)),h1(i+vec2(1.0,1.0)),f.x),f.y); }\n'+
+    'float RV(vec2 uv){ if(uRv.y<0.5) return 1.0; vec2 q=(uv-uRc)*vec2(uRv.z,1.0); vec2 k=vec2(q.x*0.8+q.y*0.6,q.y*0.8-q.x*0.6); float n=0.65*vn(k*vec2(7.0,150.0))+0.35*vn(k*vec2(3.0,34.0)+9.0); return smoothstep(0.0,0.16,uRv.x-length(q)-0.42*n); }\n'+
+    'float gRV=1.0;\nvec3 scn(vec2 uv, float bo){ vec3 s=texture2D(tS,uv).rgb; vec4 c=texture2D(t2,uv); float rv=gRV; if(uRv.y>0.5){ float ln=clamp((c.b-max(c.r,c.g)-0.018)/0.206,0.0,1.0), lw=step(uRk.x,uv.x)*step(uv.x,uRk.z)*step(uRk.y,uv.y)*step(uv.y,uRk.w), kp=max(max(uRv.w,lw),clamp((uv.y-uRh.x)*uRh.y,0.0,1.0)); c.rgb=mix(c.rgb,vec3(0.365,0.498,0.722),step(0.02,ln)*rv*(1.0-kp)); c.a*=mix(1.0,max(ln,kp),rv); } vec3 l=pow(max(c.rgb,vec3(0.0)),vec3(2.2)); float y=dot(l,vec3(0.2126,0.7152,0.0722));'+
+    ' l*=1.0+bo*rv*smoothstep(0.28,0.85,y)*smoothstep(0.86,1.0,c.a); return mix(s,l,c.a); }\n';
   function sm(fs,un){ return new T.ShaderMaterial({uniforms:un, vertexShader:QV, fragmentShader:fs, depthTest:false, depthWrite:false}); }
-  var mB=sm(SCN+'uniform vec2 uTx;\nuniform vec2 uBA, uBB;\nuniform sampler2D tO;\nuniform float uOn, uOB;\nvoid main(){ vec2 g=mix(uBA,uBB,inR(vU)); float uTh=g.y; vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y),g.x)+scn(vU+vec2(uTx.x,-uTx.y),g.x)+scn(vU+vec2(-uTx.x,uTx.y),g.x)+scn(vU+vec2(uTx.x,uTx.y),g.x))*0.25; vec4 ob=texture2D(tO,vU)*uOn*inQ(vU); c=c*(1.0-ob.a)+ob.rgb*uOB;'+
+  var mB=sm(SCN+'uniform vec2 uTx;\nuniform vec2 uBA, uBB;\nuniform sampler2D tO;\nuniform float uOn, uOB;\nvoid main(){ float rv=RV(vU); gRV=rv; vec2 g=mix(uBA,uBB,inR(vU)); float uTh=g.y; vec3 c=(scn(vU+vec2(-uTx.x,-uTx.y),g.x)+scn(vU+vec2(uTx.x,-uTx.y),g.x)+scn(vU+vec2(-uTx.x,uTx.y),g.x)+scn(vU+vec2(uTx.x,uTx.y),g.x))*0.25; vec4 ob=texture2D(tO,vU)*uOn*rv*inQ(vU); c=c*(1.0-ob.a)+ob.rgb*uOB;'+
     ' float br=max(c.r,max(c.g,c.b)); float kn=uTh*0.6; float so=clamp(br-uTh+kn,0.0,2.0*kn); so=so*so/(4.0*kn+1e-4); float w=max(so,br-uTh)/max(br,1e-4); gl_FragColor=vec4(min(c*w,vec3(30.0)),1.0); }',
-    {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, uTx:{value:new T.Vector2()}, uBA:{value:new T.Vector2(0.6,0.8)}, uBB:{value:new T.Vector2(0.6,0.8)}, tO:{value:null}, uOn:{value:0}, uOB:{value:0.55}, uQa:{value:new T.Vector4()}, uQb:{value:new T.Vector4()}, uQon:{value:0}});
+    {uRv:{value:RVU}, uRc:{value:RCU}, uRk:{value:RKU}, uRh:{value:RHU}, tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, uTx:{value:new T.Vector2()}, uBA:{value:new T.Vector2(0.6,0.8)}, uBB:{value:new T.Vector2(0.6,0.8)}, tO:{value:null}, uOn:{value:0}, uOB:{value:0.55}, uQa:{value:new T.Vector4()}, uQb:{value:new T.Vector4()}, uQon:{value:0}});
   var mD=sm('uniform sampler2D tI;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec3 c=texture2D(tI,vU).rgb*4.0; c+=texture2D(tI,vU+vec2(-uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,-uTx.y)).rgb; c+=texture2D(tI,vU+vec2(-uTx.x,uTx.y)).rgb; c+=texture2D(tI,vU+vec2(uTx.x,uTx.y)).rgb; gl_FragColor=vec4(c*0.125,1.0); }',
     {tI:{value:null}, uTx:{value:new T.Vector2()}});
   var mU=sm('uniform sampler2D tI;\nuniform sampler2D tA;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ vec2 o=uTx; vec3 c=texture2D(tI,vU+vec2(-2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(2.0*o.x,0.0)).rgb+texture2D(tI,vU+vec2(0.0,-2.0*o.y)).rgb+texture2D(tI,vU+vec2(0.0,2.0*o.y)).rgb;'+
@@ -5114,17 +5134,17 @@ function initGL(T){
     'const vec3 LW=vec3(0.2126,0.7152,0.0722);\n'+
     'vec3 roll(vec3 m, float cap, float kn, float rk, vec3 tint){ float L=dot(m,LW); float Lc=L<kn?L:kn+(cap-kn)*(1.0-exp(-(L-kn)/(cap-kn)));'+
     ' vec3 o=m*(Lc/max(L,1e-5)); float k=smoothstep(0.2,cap,Lc); return mix(o, tint*(Lc/dot(tint,LW)), rk*k); }\n'+
-    'vec3 full(vec2 uv, float bo){ return scn(uv,bo)+texture2D(tB,uv).rgb*uBloom*uPost; }\n'+
+    'vec3 full(vec2 uv, float bo){ return scn(uv,bo)+texture2D(tB,uv).rgb*uBloom*uPost*gRV; }\n'+
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }\n'+
-    'void main(){ vec2 uv=vU, d=uv-0.5; float w=inR(uv); vec4 G=mix(uGA,uGB,w), H=mix(uHA,uHB,w); vec3 tint=mix(uTA,uTB,w); float bo=mix(uGA.w,uGB.w,w); vec3 c; vec4 ob=vec4(0.0);\n'+
+    'void main(){ vec2 uv=vU, d=uv-0.5; float w=inR(uv); vec4 G=mix(uGA,uGB,w), H=mix(uHA,uHB,w); vec3 tint=mix(uTA,uTB,w); float bo=mix(uGA.w,uGB.w,w); vec3 c; vec4 ob=vec4(0.0); gRV=RV(uv); float up=uPost*gRV;\n'+
     ' if(uZoom>0.003){ vec3 acc=vec3(0.0); float ws=0.0; for(int i=0;i<14;i++){ float f=float(i)/13.0, wt=1.0-0.6*f; vec2 zu=uZC+(uv-uZC)*(1.0-uZoom*f); acc+=full(zu,bo)*wt; ob+=texture2D(tO,zu)*(wt*inQ(zu)); ws+=wt; } c=acc/ws; ob/=ws; }\n'+
-    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*H.y*uPost; c=vec3(full(uv+off,bo).r, full(uv,bo).g, full(uv-off,bo).b); ob=texture2D(tO,uv)*inQ(uv); }\n'+
-    ' c=mix(pow(clamp(c,0.0,1.0),vec3(1.0/2.2)), pow(roll(aces(c*G.x),G.y,H.w,G.z,tint),vec3(1.0/2.2)), uPost);\n'+
+    ' else { vec2 off=d*length(d*vec2(uAsp,1.0))*H.y*up; c=vec3(full(uv+off,bo).r, full(uv,bo).g, full(uv-off,bo).b); ob=texture2D(tO,uv)*inQ(uv); }\n'+
+    ' c=mix(pow(clamp(c,0.0,1.0),vec3(1.0/2.2)), pow(roll(aces(c*G.x),G.y,H.w,G.z,tint),vec3(1.0/2.2)), up);\n'+
     /* the objects: a clean filmic grade of their own, highlights easing to a warm white */
-    ' ob*=uOn; if(ob.a>0.002){ vec3 oc=ob.rgb/ob.a; oc=roll(aces(oc*uOE),0.95,0.62,0.12,uOT); c=mix(c,pow(oc,vec3(1.0/2.2)),clamp(ob.a,0.0,1.0)); }\n'+
-    ' float v=smoothstep(1.55,0.42,length(d*2.0)); c*=mix(1.0,0.3+0.7*v,H.x*uPost);\n'+
+    ' ob*=uOn*gRV; if(ob.a>0.002){ vec3 oc=ob.rgb/ob.a; oc=roll(aces(oc*uOE),0.95,0.62,0.12,uOT); c=mix(c,pow(oc,vec3(1.0/2.2)),clamp(ob.a,0.0,1.0)); }\n'+
+    ' float v=smoothstep(1.55,0.42,length(d*2.0)); c*=mix(1.0,0.3+0.7*v,H.x*up);\n'+
     ' gl_FragColor=vec4(c,1.0); }',
-    {tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)},
+    {uRv:{value:RVU}, uRc:{value:RCU}, uRk:{value:RKU}, uRh:{value:RHU}, tS:{value:null}, t2:{value:tex2}, uRect:{value:new T.Vector4(0,0,1,1)}, tB:{value:null}, uT:{value:0}, uBloom:{value:0.9}, uZoom:{value:0}, uPost:{value:0}, uAsp:{value:1}, uZC:{value:new T.Vector2(0.5,0.5)},
      uGA:{value:new T.Vector4()}, uGB:{value:new T.Vector4()}, uHA:{value:new T.Vector4()}, uHB:{value:new T.Vector4()}, uTA:{value:new T.Vector3(1,0.5,0.17)}, uTB:{value:new T.Vector3(1,0.5,0.17)}, tO:{value:null}, uOn:{value:0}, uOE:{value:1.0}, uOT:{value:new T.Vector3(1,0.84,0.64)}, uQa:{value:new T.Vector4()}, uQb:{value:new T.Vector4()}, uQon:{value:0}});
   var TINT=[[1,0.5,0.17],[0.92,0.6,0.2],[0.33,0.49,0.99],[0.224,0.816,0.847],[1,0.5,0.17],[1,0.86,0.62]];
   /* each place grades its own light. The night places roll every highlight under a low
@@ -5188,10 +5208,17 @@ function initGL(T){
   var shown=false;
   function post(t){
     tex2.needsUpdate=true;
-    var mix=GLMIX;
+    /* while the light is being shaded in, each pixel is graded by the front, not by one global mix */
+    var rvOn=!RM && GLMIX<1, mix=rvOn?1:GLMIX, rf=clamp((nowS()-api.t0)/RVD), asp=W/Math.max(1,H);
+    if(rvOn && !trans){ var dq=proj(0,2.4,END); if(dq) RCU.set(clamp(dq[0]/W),1-clamp(dq[1]/H));
+      /* Laura's window is the same pane and profile before and after: the shading never lifts it */
+      var lk=cur===0?quadScreen(LWQ):null; if(lk) RKU.set(Math.min(lk[0],lk[6])/W,1-Math.max(lk[5],lk[7])/H,Math.max(lk[2],lk[4])/W,1-Math.min(lk[1],lk[3])/H); else RKU.set(2,2,2,2); }
+    /* on a phone the clean ground behind his name and the route stays put */
+    if(MOB) RHU.set(1-(HEADB+46)/H,H/46); else RHU.set(2,1);
+    RVU.set(rf*rf*(1.6-0.6*rf)*(Math.hypot(Math.max(RCU.x,1-RCU.x)*asp,Math.max(RCU.y,1-RCU.y))+0.6), rvOn?1:0, asp, Math.pow(GLMIX,4));
     var RC=gR?[gR[0]/W, 1-gR[3]/H, gR[2]/W, 1-gR[1]/H]:[0,0,1,1];
     mB.uniforms.uRect.value.fromArray(RC); mB.uniforms.uBA.value.set(BOOSTB[gA],THR[gA]); mB.uniforms.uBB.value.set(BOOSTB[gB],THR[gB]);
-    mB.uniforms.tO.value=rtO.texture; mB.uniforms.uOn.value=oHas?GLMIX:0;
+    mB.uniforms.tO.value=rtO.texture; mB.uniforms.uOn.value=oHas?mix:0;
     [mB,mF].forEach(function(m){ var U2=m.uniforms; U2.uQon.value=OQ?1:0;
       if(OQ){ U2.uQa.value.set(OQ[0]/W,1-OQ[1]/H,OQ[2]/W,1-OQ[3]/H); U2.uQb.value.set(OQ[4]/W,1-OQ[5]/H,OQ[6]/W,1-OQ[7]/H); } });
     quad.material=mB; mB.uniforms.tS.value=rtS.texture; mB.uniforms.uTx.value.set(1/rtS.width,1/rtS.height);
@@ -5206,7 +5233,7 @@ function initGL(T){
     u.uGA.value.set(EXP[gA],CAPS[gA],RMIX[gA],BOOSTF[gA]); u.uGB.value.set(EXP[gB],CAPS[gB],RMIX[gB],BOOSTF[gB]);
     u.uHA.value.set(VIGS[gA],FRS[gA],0,KNEE[gA]); u.uHB.value.set(VIGS[gB],FRS[gB],0,KNEE[gB]);
     u.uTA.value.fromArray(TINT[gA]); u.uTB.value.fromArray(TINT[gB]);
-    u.tO.value=rtO.texture; u.uOn.value=oHas?GLMIX:0; u.uOE.value=1.1;
+    u.tO.value=rtO.texture; u.uOn.value=oHas?mix:0; u.uOE.value=1.1;
     R.setRenderTarget(null); R.render(qS,qC);
     if(!shown){ shown=true; body.classList.add('lit'); }
     if(warmN<240 && ++warmN===240) warm();
@@ -5219,7 +5246,8 @@ function initGL(T){
   /* the city of windows too: its rooms' sheets upload and its shadows compile here, not on the way in */
   var warmN=0;
   function warm(){ if(cur!==0 || trans) return; try{ var keep=C0; setCam(SC[1].idle(4.6)); pass(1,4.6,0,null); setCam(SC[2].idle(4.6)); pass(2,4.6,0,null); setCam(keep); }catch(e){} }
-  function go(){ api.t0=nowS(); GLR=api; }
+  /* the shading waits for the spark to reach the door and open it */
+  function go(){ api.t0=Math.max(nowS(),IGN0+IGD+0.3); GLR=api; }
   if(R.compileAsync){ Promise.all([R.compileAsync(scene,cam), R.compileAsync(VO.scene,cam), R.compileAsync(VD.scene,cam)]).then(go, go); } else go();
 }
 var glWanted=true;
