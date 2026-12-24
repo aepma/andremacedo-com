@@ -2992,9 +2992,9 @@ function* initGL(T){
   var TXU={on:{value:0}, st:{value:null}, bk:{value:null}, bn:{value:null}}, TXT=0;
   (function(){ var nc=navigator.connection, B=new T.DataTexture(new Uint8Array([128,128,90,255]),1,1); B.needsUpdate=true; TXU.st.value=TXU.bk.value=TXU.bn.value=B;
     if((nc&&nc.saveData)||!window.createImageBitmap||!window.fetch) return;
-    function get(n){ return fetch('./assets/tex/'+n+'.webp').then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}); }).then(function(m){
+    function get(n){ return fetch(n).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}); }).then(function(m){
       var t=new T.Texture(m); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=Math.min(MOB?4:8,R.capabilities.getMaxAnisotropy()); t.minFilter=T.LinearMipmapLinearFilter; t.needsUpdate=true; R.initTexture(t); return t; }); }
-    Promise.all([get(MOB?'setts-512':'setts-1024'),get(MOB?'brick-512':'brick-1024'),get('brick-n-512')]).then(function(a){ TXU.st.value=a[0]; TXU.bk.value=a[1]; TXU.bn.value=a[2]; TXT=nowS(); }).catch(function(){});
+    Promise.all([get(MOB?'./assets/tex/setts-512.webp':'./assets/tex/setts-1024.webp'),get(MOB?'./assets/tex/brick-512.webp':'./assets/tex/brick-1024.webp'),get('./assets/tex/brick-n-512.webp')]).then(function(a){ TXU.st.value=a[0]; TXU.bk.value=a[1]; TXU.bn.value=a[2]; TXT=nowS(); }).catch(function(){});
   })();
   var scene=new T.Scene(), cam=new T.PerspectiveCamera(); cam.matrixAutoUpdate=false;
   var mats={};
