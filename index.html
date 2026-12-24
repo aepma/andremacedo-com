@@ -1380,7 +1380,7 @@ var S3=(function(){
   return o.done();
 })();
 /* where the lamp hung, TELOS's living logo hangs now: a point in the room, and the size of its square */
-var LG={x:-0.46,y:1.79,z:4.45,s:0.98};
+var LG={x:-0.46,y:1.83,z:4.45,s:1.12};
 var BASK=(function(){ var o=mk(), i, n=14, cx=0.0, cz=3.3, r0=0.13, r1=0.16, h=0.3;
   for(i=0;i<n;i++){ var a0=i/n*TAU, a1=(i+1)/n*TAU; o.h(cx+r1*Math.cos(a0),h,cz+r1*Math.sin(a0)*0.5, cx+r1*Math.cos(a1),h,cz+r1*Math.sin(a1)*0.5); if(i%2===0) o.f(cx+r0*Math.cos(a0),0,cz+r0*Math.sin(a0)*0.5, cx+r1*Math.cos(a0),h,cz+r1*Math.sin(a0)*0.5); }
   o.h(cx-r0,0,cz,cx-r1,h,cz); o.h(cx+r0,0,cz,cx+r1,h,cz);
@@ -1475,56 +1475,6 @@ var AGENTS=(function(){ var a=[], r=rng(4242), used={};
     a.push({wk:wk, l:TPAL[q%TPAL.length].map(function(v){ return Math.pow(v/255,2.2); }), c:TPAL[q%TPAL.length].join(','), per:5+r()*6, ph:r(), duty:0.45+r()*0.35, fl:7+r()*9}); }
   return a; })();
 function agentAt(wk){ for(var q=0;q<AGENTS.length;q++) if(AGENTS[q].wk===wk) return AGENTS[q]; return null; }
-/* TELOS in his own room. The logo's particles stop being a flat cloud and hold a form: a turning sphere of
-   nodes joined to their neighbours, a smaller one inside it, three thin orbits and a white-hot core, with
-   thoughts running along the links. A calm dark ground is laid behind it first, so nothing in the room
-   competes; teal leads and the logo's warm colours are kept for a few nodes */
-var ORB=null;
-function makeOrb(n){
-  var r=rng(4113), P=[], E=[], i, j, k, GA=Math.PI*(3-Math.sqrt(5)), m=Math.round(n*0.28);
-  for(i=0;i<n+m;i++){ var inn=i>=n, q=inn?i-n:i, c=inn?m:n, y=1-2*(q+0.5)/c, s=Math.sqrt(1-y*y), a=q*GA+(inn?1.3:0), rr=inn?0.5+0.05*r():0.93+0.1*r();
-    var h=r(); P.push({x:s*Math.cos(a)*rr,y:y*rr,z:s*Math.sin(a)*rr,inn:inn,sz:inn?0.6+0.5*r():(h<0.16?1.75:0.7+0.6*r()),ph:r()*TAU,c:inn?1:(h<0.07?[255,122,92]:h<0.11?[236,96,140]:h<0.16?[178,120,255]:h<0.5?[110,231,237]:[57,208,216]),X:0,Y:0,Z:0}); if(inn) P[i].c=[190,248,250]; }
-  for(i=0;i<P.length;i++){ var D=[]; for(j=0;j<P.length;j++) if(j!==i && P[j].inn===P[i].inn){ D.push([Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y,P[i].z-P[j].z),j]); } D.sort(function(a,b){ return a[0]-b[0]; });
-    for(k=0;k<3;k++) if(i<D[k][1] || !E.some(function(e){ return e[0]===D[k][1] && e[1]===i; })) E.push([i,D[k][1],0]); }
-  for(i=0;i<m;i++){ var bd=9, bj=0; for(j=0;j<n;j++){ var d=Math.hypot(P[n+i].x*1.9-P[j].x,P[n+i].y*1.9-P[j].y,P[n+i].z*1.9-P[j].z); if(d<bd){ bd=d; bj=j; } } E.push([n+i,bj,1]); }
-  return {p:P,e:E,n:n};
-}
-function orbStep(O,t,cx,cy,R){
-  var a=t*0.16, b=0.36+0.1*Math.sin(t*0.13), ca=Math.cos(a), sa=Math.sin(a), cb=Math.cos(b), sb=Math.sin(b), i, p;
-  O.m=[ca,sa,cb,sb];
-  for(i=0;i<O.p.length;i++){ p=O.p[i]; var w=1+0.022*Math.sin(t*0.9+p.ph), s=p.inn?-1:1, x=p.x*ca+p.z*sa*s, z=-p.x*sa*s+p.z*ca, y=p.y*cb-z*sb; z=p.y*sb+z*cb; var k=(1+0.16*-z)*w; p.X=cx+x*R*k; p.Y=cy-y*R*k; p.Z=-z; }
-}
-function orbGrad(g,x,y,r,st){ var gr=g.createRadialGradient(x,y,0,x,y,r); for(var i=0;i<st.length;i+=2) gr.addColorStop(st[i],st[i+1]); g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); }
-function orbDraw(g,O,t,cx,cy,R,A,br){
-  var i, j, e, p, q, d, mi=O.mini, lw=mi?R/30:Math.max(0.7,R/150), nk=mi?3.4:1;
-  g.save(); g.globalAlpha=A; g.lineCap='round';
-  if(!mi) orbGrad(g,cx,cy,R*2.05,[0,'rgba(3,8,14,.9)',0.42,'rgba(3,8,14,.82)',0.62,'rgba(3,8,14,.5)',1,'rgba(3,8,14,0)']);
-  orbGrad(g,cx,cy,R*1.5,[0,'rgba(57,208,216,'+(0.3+0.12*br).toFixed(3)+')',0.45,'rgba(37,144,160,.16)',0.72,'rgba(37,144,160,.07)',1,'rgba(37,144,160,0)']);
-  function links(front){ for(i=0;i<O.e.length;i++){ e=O.e[i]; p=O.p[e[0]]; q=O.p[e[1]]; d=(p.Z+q.Z)/2; if((d>0)!==front) continue; var al=e[2]?0.12+0.1*d:front?0.34+0.4*d:0.2+0.14*d;
-      g.strokeStyle=front?'rgba(120,236,242,'+al.toFixed(3)+')':'rgba(57,150,176,'+al.toFixed(3)+')'; g.lineWidth=lw*(front?1.15:0.8); g.beginPath(); g.moveTo(p.X,p.Y); g.lineTo(q.X,q.Y); g.stroke(); } }
-  function nodes(front){ for(i=0;i<O.p.length;i++){ p=O.p[i]; if((p.Z>0)!==front) continue; var s=p.sz*nk*R*0.0125*(1+0.45*p.Z), c=p.c.join(','), a2=front?1:0.42+0.3*(1+p.Z);
-      if(front && !mi && p.sz>1.1) orbGrad(g,p.X,p.Y,s*4.2,[0,'rgba('+c+',.55)',0.35,'rgba('+c+',.16)',1,'rgba('+c+',0)']);
-      g.fillStyle='rgba('+c+','+a2.toFixed(2)+')'; g.beginPath(); g.arc(p.X,p.Y,Math.max(0.6,s),0,TAU); g.fill();
-      if(front){ g.fillStyle='rgba(255,255,255,.85)'; g.beginPath(); g.arc(p.X,p.Y,Math.max(0.35,s*0.42),0,TAU); g.fill(); } } }
-  /* the orbits: great circles tilted three ways, each with one bright runner */
-  function orbit(k,front){ var tl=[0.42,-0.7,1.32][k], az=t*[0.11,-0.08,0.06][k]+k*1.9, rr=[1.2,1.29,1.13][k]*R, n=72, pv=null;
-    for(i=0;i<=n;i++){ var an=i/n*TAU, x=Math.cos(an), z=Math.sin(an), y=z*Math.sin(tl); z*=Math.cos(tl); var x2=x*Math.cos(az)+z*Math.sin(az), z2=-x*Math.sin(az)+z*Math.cos(az), c=[cx+x2*rr,cy-y*rr,z2];
-      if(pv && ((c[2]+pv[2])>0)===front){ var hd=((t*[0.09,0.07,0.12][k]+k*0.37)%1)*n, df=(hd-i+n)%n, tr=Math.exp(-df/7); g.strokeStyle='rgba('+Math.round(lerp(88,235,tr))+','+Math.round(lerp(200,255,tr))+','+Math.round(lerp(214,255,tr))+','+((front?0.42:0.16)+0.55*tr).toFixed(3)+')'; g.lineWidth=lw*(1+1.7*tr); g.beginPath(); g.moveTo(pv[0],pv[1]); g.lineTo(c[0],c[1]); g.stroke(); }
-      pv=c; } }
-  for(j=0;j<(mi?0:3);j++) orbit(j,false);
-  links(false); nodes(false);
-  /* the core */
-  var cr=R*(0.36+0.06*br); g.globalCompositeOperation='lighter';
-  orbGrad(g,cx,cy,cr*1.9,[0,'rgba(120,240,245,.5)',0.4,'rgba(57,208,216,.2)',1,'rgba(57,208,216,0)']);
-  orbGrad(g,cx,cy,cr,[0,'rgba(255,255,255,1)',0.2,'rgba(236,255,255,.95)',0.42,'rgba(126,240,245,.6)',1,'rgba(57,208,216,0)']);
-  g.globalCompositeOperation='source-over';
-  links(true); nodes(true);
-  for(j=0;j<(mi?0:3);j++) orbit(j,true);
-  /* thoughts: points of light that run along the links */
-  for(j=0;j<(mi?0:18);j++){ var T1=t*(0.55+0.25*hsh(j*3.1))+hsh(j*7.7)*9, st=Math.floor(T1), f=ease(T1-st); e=O.e[Math.floor(hsh(j*11.3+st*1.7)*O.e.length)]; p=O.p[e[0]]; q=O.p[e[1]]; if(p.Z+q.Z<-0.5) continue; var hx=lerp(p.X,q.X,f), hy=lerp(p.Y,q.Y,f), ha=Math.sin(Math.PI*f);
-    orbGrad(g,hx,hy,R*0.055,[0,'rgba(255,255,255,'+ha.toFixed(2)+')',0.3,'rgba(150,244,248,'+(0.5*ha).toFixed(2)+')',1,'rgba(57,208,216,0)']); }
-  g.restore();
-}
 SC[3]={
   name:'Workshop',
   idle:function(t){ var u=RM?0.4:eout(t/12); return pose(-0.5+0.2*Math.sin(t*0.3), 1.78, 0.1+1.0*u, {pitch:0.16,cx:0.63,cy:0.4,mx:0.5,my:0.42}); },
@@ -1541,7 +1491,7 @@ SC[3]={
       if(wk>WEEK) break;
       var col=(wk-1)%13, row=3-Math.floor((wk-1)/13), x0=-4.4+col*0.3, y0=1.5+row*0.33, wq=[x0+0.04,y0+0.29,8.97, x0+0.26,y0+0.29,8.97, x0+0.26,y0+0.04,8.97, x0+0.04,y0+0.04,8.97];
       var ag=agentAt(wk);
-      if(wk===WEEK){ TILE[wk]=[0.3,0.9,0.95,0.7]; glowQ(wq,2.2,0.06+0.4*flt); if(flt>0.01){ ctx.globalAlpha=flt; P(wq,TEALHI); ctx.globalAlpha=1; } }
+      if(wk===WEEK){ TILE[wk]=[0.3,0.9,0.95,0.12]; glowQ(wq,2.2,0.04+0.06*flt); if(flt>0.01){ ctx.globalAlpha=flt; P(wq,TEALHI); ctx.globalAlpha=1; } }
       else if(ag){
         var ph=((RM?0.3:t)/ag.per+ag.ph)%1, on=RM?1:smooth(0,0.08,ph)*(1-smooth(ag.duty,ag.duty+0.08,ph));
         var fl=RM?1:0.78+0.22*Math.sin(t*ag.fl+ag.per*3)*Math.sin(t*ag.fl*0.37+ag.ph*9);
@@ -1564,25 +1514,28 @@ SC[3]={
     if(full<n && f>0){ var fr=m-full, u0=DRAW[full*4], v0=DRAW[full*4+1], u1=lerp(u0,DRAW[full*4+2],fr), v1=lerp(v0,DRAW[full*4+3],fr); p0=onSheet(u0,v0); p1=onSheet(u1,v1); L(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],1,full*1.3); tip=p1; }
     flush(TEAL,0.95,0.75);
     /* TELOS's living logo, hanging where the lamp was */
-    if(!ORB) ORB=makeOrb(MOB?92:120);
+    if(!NET) NET=makeNet(MOB?140:180, MOB?32:40, 4113);
     var lc=proj(LG.x,LG.y,LG.z);
     if(lc){
       var tt=RM?0:t, br=breathAt(t), S=F*LG.s/lc[2], kk=0.94+0.12*br, A=1-smooth(0.15,0.75,ex||0);
-      var OR=S*0.41*kk; orbStep(ORB,tt,lc[0],lc[1],OR);
+      netStep(NET,tt);
+      /* a calm dark ground behind it, the logo's own, so nothing in the room competes with it */
+      var gR=S*0.72, gd=ctx.createRadialGradient(lc[0],lc[1],0,lc[0],lc[1],gR); gd.addColorStop(0,'rgba(6,8,13,'+(0.94*A).toFixed(3)+')'); gd.addColorStop(0.5,'rgba(6,8,13,'+(0.86*A).toFixed(3)+')'); gd.addColorStop(0.72,'rgba(6,8,13,'+(0.5*A).toFixed(3)+')'); gd.addColorStop(1,'rgba(6,8,13,0)');
+      ctx.fillStyle=gd; ctx.beginPath(); ctx.arc(lc[0],lc[1],gR,0,TAU); ctx.fill();
       /* on the out-breath it lets fine lines fall onto the part of the city already drawn */
-      var down=(0.1+0.3*(1-br))*A, NP=ORB.p;
+      var down=(0.1+0.3*(1-br))*A, NP=NET.p;
       ctx.lineWidth=MOB?0.65:0.85;
-      for(i=0;i<ORB.n;i+=2){ if(NP[i].Y<lc[1]) continue;
+      for(i=0;i<NP.length;i+=3){
         var si=Math.floor(hsh(i*3.17+0.5)*n); if(si>=full && !(ex>0)) continue;
         var e=hsh(i*1.9)<0.5?0:2, tg=onSheet(DRAW[si*4+e],DRAW[si*4+e+1]), ts=proj(tg[0],tg[1],tg[2]); if(!ts) continue;
-        var pq=[NP[i].X,NP[i].Y], da=down*(0.55+0.45*NP[i].Z);
-        var lg=ctx.createLinearGradient(pq[0],pq[1],ts[0],ts[1]), cc=NP[i].c.join(',');
+        var pq=netXY(NP[i],lc[0],lc[1],S,kk), da=down*(NP[i].tier===0?1:(NP[i].tier===1?0.7:0.45));
+        var lg=ctx.createLinearGradient(pq[0],pq[1],ts[0],ts[1]), cc=TPAL[NP[i].ci].join(',');
         lg.addColorStop(0,'rgba('+cc+','+da.toFixed(3)+')'); lg.addColorStop(1,'rgba(57,208,216,'+(da*0.55).toFixed(3)+')');
         ctx.strokeStyle=lg; ctx.beginPath(); ctx.moveTo(pq[0],pq[1]); ctx.lineTo(ts[0],ts[1]); ctx.stroke();
       }
       /* and one steady line from its core to the pen */
       if(tip && !ex){ var tq=proj(tip[0],tip[1]+0.005,tip[2]); if(tq){ ctx.lineWidth=MOB?0.8:1.1; ctx.strokeStyle='rgba(110,231,237,'+(0.32+0.2*(1-br)).toFixed(3)+')'; ctx.beginPath(); ctx.moveTo(lc[0],lc[1]); ctx.lineTo(tq[0],tq[1]); ctx.stroke(); } }
-      orbDraw(ctx,ORB,tt,lc[0],lc[1],OR,A,br);
+      netDraw(ctx,NET,tt,lc[0],lc[1],S,{k:kk, a:A, sm:1.6, mesh:4.6, conv:6, lw:Math.max(0.9,S/340), glow:2.2, pulse:0.6+0.5*br});
     }
     if(GLMIX<0.5) P([-0.13,0,3.3, 0.13,0,3.3, 0.16,0.3,3.3, -0.16,0.3,3.3],INK);
     segs(BASK); flush();
@@ -1593,7 +1546,7 @@ SC[3]={
 
 /* ---------- TELOS's small living mark: on its line, on Ask TELOS and on the help button ----------
    One small network breathes off screen and is stamped into every mark that can be seen */
-var MNET=null, MORB=null, moCv=null, moG=null, mkCv=null, mkG=null, fabDone=false;
+var MNET=null, mkCv=null, mkG=null, fabDone=false;
 function markTick(t){
   if(!fabDone){ var fab=document.getElementById('telos-chat-fab');
     if(fab){ fabDone=true; fab.textContent=''; var fm=document.createElement('canvas'); fm.className='tmark fmark'; fm.setAttribute('aria-hidden','true'); fab.appendChild(fm);
@@ -1603,15 +1556,13 @@ function markTick(t){
   if(!vis.length) return;
   var M=128, tt=RM?0:t, br=breathAt(t);
   if(!MNET) MNET=makeNet(40,12,733);
-  if(!MORB){ MORB=makeOrb(24); MORB.mini=1; moCv=document.createElement('canvas'); moCv.width=moCv.height=M; moG=moCv.getContext('2d'); }
-  orbStep(MORB,tt*1.6,M/2,M/2,M*0.42); moG.clearRect(0,0,M,M); orbDraw(moG,MORB,tt,M/2,M/2,M*0.42,1,br);
   if(!mkCv){ mkCv=document.createElement('canvas'); mkCv.width=mkCv.height=M; mkG=mkCv.getContext('2d'); }
   netStep(MNET,tt);
   mkG.clearRect(0,0,M,M);
   netDraw(mkG,MNET,tt,M/2,M/2,M*1.1,{k:0.95+0.07*br, sm:4.2, lw:1.5, th:0.14, mesh:2.6, conv:4, glow:1.8, pulse:0.6+0.5*br});
   for(q=0;q<vis.length;q++){ var cvm=vis[q], w=Math.round(cvm.clientWidth*DPR), h=Math.round(cvm.clientHeight*DPR); if(!w||!h) continue;
     if(cvm.width!==w || cvm.height!==h){ cvm.width=w; cvm.height=h; }
-    var g2=cvm.getContext('2d'); g2.clearRect(0,0,w,h); g2.drawImage(cvm.classList.contains('fmark')?mkCv:moCv,0,0,w,h); }
+    var g2=cvm.getContext('2d'); g2.clearRect(0,0,w,h); g2.drawImage(mkCv,0,0,w,h); }
 }
 
 /* ---------- scene 4: the front door ----------
