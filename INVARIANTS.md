@@ -56,7 +56,7 @@ substrate — overlay-center present, visible, non-empty — is enforced by INV-
 **Rule:** The literal text "André Macedo" appears in the rendered page markup
 (outside scripts, styles, and comments).
 
-**Why:** SOUL.md constraint: "Andre's name always visible." His name on the
+**Why:** SOUL.md constraint: "Andre's name and contact show on the opening page and on the last scene." His name on the
 site is the entire extent of self-presentation; losing it breaks the premise.
 
 **Checked by:** `check_name_visible` (static).
@@ -338,9 +338,13 @@ scripts, styles, and comments). The `name` element carries the text
 characters; the `contact` element is an `<a>` whose `href` is
 `mailto:me@andremacedo.com` and whose visible text is `me@andremacedo.com`.
 Each must be visible in the first viewport with no interaction, at 390x844 and
-1280x800, at first paint and at three seconds, unclipped, opacity 1, at least
-14px at phone width, and at contrast >= 4.5:1 against the rendered pixels
-behind it.
+1280x800, at first paint and at three seconds of page time, unclipped, opacity
+1, at least 14px at phone width, and at contrast >= 4.5:1 against the rendered
+pixels behind it. In a multi-scene piece, the three floor elements show on the
+opening page and on the last scene, and in no scene between them (Andre's order,
+2026-12-25): the last scene must pass the same floor checks, and every middle
+scene between the opening and the last scene must show none of the three floor
+elements.
 
 **Why:** SOUL.md Visitor floor (Andre's ruling, 2026-09-06): the site is a
 business surface. The gen-242 page passed every gate and still told a stranger
@@ -401,3 +405,7 @@ enforcement — is itself a violation of the contract.
 - 2026-11-27 — INV-6 made optional: a page without `#swarmPanel` passes; a
   page with one must still drive it. Reason: Andre's ruling on the directed
   piece (SOUL.md, The form).
+- 2026-12-25 — INV-17 updated: the visitor floor shows on the opening page
+  (first paint and 3s of page time) and on the last scene, and in no scene
+  between them; middle scenes must hide all three floor elements. Reason:
+  Andre's order of 2026-12-25 (SOUL.md, The form).

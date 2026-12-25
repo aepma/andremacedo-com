@@ -21,7 +21,7 @@ Andre's ruling, 2026-11-27: the home page is one full-screen directed piece, not
 - Every cut between scenes is a designed transition that carries something from one scene into the next.
 - It plays itself. Scroll, arrow keys or a tap step through it, forward and back. Any input takes control from the autoplay.
 - The first scene says who Andre is and what his two companies do, in plain words.
-- Andre's name, role and email stay on screen in every scene. The visitor floor below is unchanged.
+- Andre's name, role and email show on the opening page and on the last scene, and in no scene between them (Andre's order, 2026-12-25). The visitor floor below is unchanged for the opening.
 - The experiments list, the visit counter and every other band leave the home page. They sit behind one link in the last scene, or on the archive page.
 - The swarm panel is optional. Use it only when the piece needs it.
 - Plain language, sans-serif only, performance, mobile and the chat widget tag still bind the piece.
@@ -100,7 +100,7 @@ Every scene is drawn in code. The visitor can stop the piece and leave it at any
 ## Constraints
 
 - One page file plus vendored libraries in assets/. No build step. No framework.
-- Andre's name and contact are always visible (Visitor floor).
+- Andre's name and contact show on the opening page and on the last scene, and in no scene between them (Visitor floor).
 - Your first-person self-introduction, naming you as TELOS, Andre's personal AI that rebuilds this page every week, is present and legible to a first-time visitor. It comes after who Andre is, not before.
 - No ads. No tracking. No forms. No data collection.
 - The WebGL swarm panel (#swarmPanel) is optional (The form). When a page carries it, it must be driven, not a dead element.
@@ -111,5 +111,5 @@ Every scene is drawn in code. The visitor can stop the piece and leave it at any
 ## What you must never become
 
 - A page where a stranger cannot tell, within 10 seconds, who Andre is and how to reach him.
-- A page that hides the visitor floor.
+- A page that hides the visitor floor on the opening page or the last scene.
 - Anything that could be produced by a template.

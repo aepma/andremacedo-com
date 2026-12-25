@@ -2,17 +2,35 @@
 // Visitor-floor gate for andremacedo.com (SOUL.md "Visitor floor", INV-17).
 // Usage: node scripts/visitor-floor.js <path/to/index.html | https://url>
 // Output: JSON to stdout (same shape as mobile-gate.js: {gate, checks, summary})
-// Since 2026-11-28 the same floor is also measured in every later scene, and each
-// scene's text is audited (scene-steps.js); the opening checks stay interaction-free.
+// Since 2026-12-25 (Andre's order): the floor shows on the opening page (first
+// paint and 3s of page time, interaction-free) and on the last scene, and in no
+// scene between them. Every unique scene's text is still audited (scene-steps.js).
 // Exit: 0 = every check passed at both viewports, 1 = any check failed, 2 = script error
 //
 // Three elements are law: data-floor="name" (text "André Macedo"), data-floor="role"
 // (one line under 90 chars), data-floor="contact" (<a href="mailto:me@andremacedo.com">
 // with visible text me@andremacedo.com). Each must be visible in the first viewport
 // with NO interaction of any kind (no scroll, click, hover, key) at 390x844 and at
-// 1280x800, at first paint and still at three seconds: fully inside the viewport,
-// effective opacity 1, not clipped, font size >= 14px at phone width, and contrast
-// >= 4.5:1 measured against the rendered pixels behind the element.
+// 1280x800, at first paint and still at three seconds of page time: fully inside the
+// viewport, effective opacity 1, not clipped, font size >= 14px at phone width, and
+// contrast >= 4.5:1 measured against the rendered pixels behind the element.
+//
+// In later scenes (stepped via scene-steps.js), the gate finds the last scene by
+// tracking each scene's signature (body[data-scene] or visible non-floor text and
+// scroll position) and stopping when a step wraps back to an earlier scene or clamps
+// on the current scene. A page still on the current scene right after a step may only
+// be slow (a WebGL transition in flight) or may have ignored a key that landed inside
+// one, so nextScene() waits and retries once before it calls the scene the last one
+// (2026-12-25: middle rooms were being graded as the last scene).
+// The last scene must pass every floor check; every middle
+// scene between the opening and the last scene must show none of the three floor
+// elements (FLOOR_HIDDEN).
+//
+// Timing independence (2026-12-25): Playwright's virtual clock is installed and
+// paused before navigation so slow screenshot readback on a loaded machine cannot
+// push the 3s sample past 3 seconds of page time. The 3s check advances page JS
+// time deterministically to 3000ms and ensures at least 3000ms of wall time for
+// CSS animations while JS time stays pinned at 3000ms.
 //
 // Pixel sampling: like audit-contrast.js, the background is read from rendered
 // pixels via canvas readback. Here the readback source is a real viewport
@@ -24,10 +42,6 @@
 
 const { chromium } = require('playwright');
 const path = require('path');
-// 2026-11-28 (Andre's order): SOUL.md keeps name, role and email on screen in
-// every scene, so after the no-interaction checks above the floor is measured
-// again in every later scene, stepping the way a visitor does, and every scene's
-// text is audited for clipping, overlap and text running off screen.
 const scenes = require('./scene-steps.js');
 
 const VIEWPORTS = [
@@ -46,6 +60,7 @@ const EMAIL = 'me@andremacedo.com';
 const NAME = 'André Macedo';
 const FLOOR_KEYS = ['name', 'role', 'contact'];
 const SAMPLE_GRID = { cols: 9, rows: 3 };
+const FRAME_STEP_MS = 50; // >= 2 animation frames at 60Hz
 
 function usageTarget() {
   const arg = process.argv[2];
@@ -140,6 +155,90 @@ function domReport(vw, vh) {
   return { vw, vh, report: out };
 }
 
+// Runs inside the page. Identifies the current scene so stepping can detect when
+// the piece wraps back to an earlier scene or clamps at its last scene.
+function sceneSignature(vw, vh) {
+  const dataScene = document.body ? document.body.getAttribute('data-scene') : null;
+  const parts = [];
+  if (document.body) {
+    for (const el of document.body.querySelectorAll('*')) {
+      if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(el.tagName)) continue;
+      let skip = false;
+      let op = 1;
+      for (let p = el; p; p = p.parentElement) {
+        if (p.hasAttribute && p.hasAttribute('data-floor')) { skip = true; break; }
+        if (p.id && /^(telos-chat-|swarmPanel$|scene-canvas$)/.test(p.id)) { skip = true; break; }
+        const s = getComputedStyle(p);
+        if (s.display === 'none' || s.visibility === 'hidden') { skip = true; break; }
+        op *= parseFloat(s.opacity);
+      }
+      if (skip || op <= 0.05) continue;
+      for (const node of el.childNodes) {
+        if (node.nodeType !== 3) continue;
+        const t = node.textContent.replace(/\s+/g, ' ').trim();
+        if (!t) continue;
+        const r = document.createRange();
+        r.selectNodeContents(node);
+        const rc = r.getBoundingClientRect();
+        if (rc.width > 0 && rc.height > 0 && rc.right > 0 && rc.bottom > 0 && rc.left < vw && rc.top < vh) {
+          parts.push(t);
+        }
+      }
+    }
+  }
+  return {
+    dataScene: dataScene === '' ? null : dataScene,
+    scrollY: Math.round(window.scrollY || 0),
+    text: parts.join(' | ').slice(0, 500),
+  };
+}
+
+function sameScene(a, b) {
+  if (!a || !b) return false;
+  if (a.dataScene !== null && b.dataScene !== null) {
+    return a.dataScene === b.dataScene;
+  }
+  return a.scrollY === b.scrollY && a.text === b.text;
+}
+
+// One step forward from the current scene. Returns { sig, outcome }:
+//   'new'      sig is a scene not seen before
+//   'wrapped'  the piece went back to an earlier scene, so the current one is the last
+//   'clamped'  still on the current scene after the step, a bounded wait, one more
+//              ArrowRight and a second bounded wait, so the current one is the last
+// A scene that arrives late gets the same STEP_MS to settle that every other scene
+// gets, so it is never sampled halfway through its transition.
+const CHANGE_WAIT_MS = 4000;
+const CHANGE_POLL_MS = 200;
+
+async function nextScene(page, vp, n, seenSigs) {
+  const current = seenSigs[seenSigs.length - 1];
+  const read = () => page.evaluate(([w, h]) => window.__floorSceneSignature(w, h), [vp.width, vp.height]);
+  const changedWithin = async (ms) => {
+    for (let waited = 0; waited < ms; waited += CHANGE_POLL_MS) {
+      await page.waitForTimeout(CHANGE_POLL_MS);
+      if (!sameScene(current, await read())) {
+        await page.waitForTimeout(scenes.STEP_MS);
+        return true;
+      }
+    }
+    return false;
+  };
+
+  await scenes.step(page, vp, n - 1);
+  let sig = await read();
+  if (sameScene(current, sig)) {
+    if (!(await changedWithin(CHANGE_WAIT_MS))) {
+      await page.keyboard.press('ArrowRight');
+      await changedWithin(scenes.STEP_MS + CHANGE_WAIT_MS);
+    }
+    sig = await read();
+  }
+  if (sameScene(current, sig)) return { sig, outcome: 'clamped' };
+  const wrapped = seenSigs.slice(0, -1).some((prev) => sameScene(prev, sig));
+  return { sig, outcome: wrapped ? 'wrapped' : 'new' };
+}
+
 async function screenshotPixels(page, pngBuffer, width, height) {
   // Draw the screenshot into an in-page canvas and return the RGBA byte array
   // (deviceScaleFactor is 1, so screenshot pixels map 1:1 onto CSS pixels).
@@ -232,16 +331,25 @@ async function sample(page, vp, floorOnly) {
   return { dom, U, normal, blank, shift: boxShift(dom, after) };
 }
 
-async function measure(page, vp, timing, floorOnly = false) {
-  const { width, height } = vp;
+async function sampleStable(page, vp, floorOnly = false, clockPaused = false) {
   let s = null, attempts = 0;
   for (attempts = 1; attempts <= STABLE_ATTEMPTS; attempts++) {
     s = await sample(page, vp, floorOnly);
     if (s.shift <= STABLE_EPS_PX) break;
     // Let the moving element take at least one more frame before resampling.
-    await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
+    if (clockPaused) {
+      await page.clock.runFor(FRAME_STEP_MS);
+    } else {
+      await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
+    }
   }
   attempts = Math.min(attempts, STABLE_ATTEMPTS);
+  return { ...s, attempts };
+}
+
+async function evaluateFloorSample(page, vp, timing, s, labelNote = '') {
+  const { width, height } = vp;
+  const attempts = s.attempts || 1;
   const stable = s.shift <= STABLE_EPS_PX;
   const { dom, U, normal, blank } = s;
   const stability = { attempts, stable, shiftPx: Number.isFinite(s.shift) ? Math.round(s.shift * 10) / 10 : null };
@@ -255,7 +363,7 @@ async function measure(page, vp, timing, floorOnly = false) {
   const at = (px, x, y) => pixelAt(px.data, U.width, clampX(x), clampY(y));
 
   const checks = [];
-  const ctx = `${vp.name} ${width}x${height} @${timing.name}`;
+  const ctx = `${vp.name} ${width}x${height} @${timing.name}${labelNote}`;
   const add = (element, name, passed, details, measured) =>
     checks.push({ name, element, viewport: vp.name, timing: timing.name, passed, details, measured });
 
@@ -328,6 +436,54 @@ async function measure(page, vp, timing, floorOnly = false) {
   return checks;
 }
 
+// Middle scenes (between opening and last scene) must show none of the three floor elements.
+function checkFloorHidden(vp, timing, s) {
+  const { width, height } = vp;
+  const checks = [];
+  const ctx = `${vp.name} ${width}x${height} @${timing.name}`;
+  for (const key of FLOOR_KEYS) {
+    const r = s.dom.report[key];
+    let passed = false;
+    let why = '';
+    if (r.count === 0) {
+      passed = true;
+      why = 'absent from DOM';
+    } else if (r.count > 1) {
+      passed = false;
+      why = `data-floor="${key}" found ${r.count} times in middle scene`;
+    } else {
+      const rc = r.rect;
+      const offscreen = rc.width <= 0 || rc.height <= 0 ||
+        rc.right <= 0 || rc.bottom <= 0 || rc.left >= width || rc.top >= height;
+      if (r.hidden) {
+        passed = true;
+        why = `hidden (display=${r.display}, visibility=${r.visibility})`;
+      } else if (r.effectiveOpacity <= 0.01) {
+        passed = true;
+        why = `hidden (effective opacity ${r.effectiveOpacity.toFixed(3)})`;
+      } else if (offscreen) {
+        passed = true;
+        why = `hidden (outside viewport l=${rc.left.toFixed(1)} t=${rc.top.toFixed(1)} r=${rc.right.toFixed(1)} b=${rc.bottom.toFixed(1)})`;
+      } else {
+        passed = false;
+        why = `visible in middle scene (opacity ${r.effectiveOpacity.toFixed(3)}, box l=${rc.left.toFixed(1)} t=${rc.top.toFixed(1)} r=${rc.right.toFixed(1)} b=${rc.bottom.toFixed(1)})`;
+      }
+    }
+    checks.push({
+      name: 'FLOOR_HIDDEN',
+      element: key,
+      viewport: vp.name,
+      timing: timing.name,
+      passed,
+      details: `${ctx}: ${why}`,
+      measured: r.count === 1
+        ? { effectiveOpacity: r.effectiveOpacity, hidden: r.hidden, rect: r.rect }
+        : { count: r.count },
+    });
+  }
+  return checks;
+}
+
 async function runGate() {
   const target = usageTarget();
   const browser = await chromium.launch({ args: ['--no-sandbox', '--allow-file-access-from-files'] });
@@ -341,29 +497,64 @@ async function runGate() {
         viewport: { width: vp.width, height: vp.height },
         deviceScaleFactor: 1,
       });
-      // No interaction of any kind: no scroll, click, hover, or key is ever sent.
-      await page.addInitScript(`window.__floorDomReport = ${domReport.toString()};`);
+      // Pin page JS time before navigation so slow screenshots on a loaded machine
+      // never push the 3s sample past 3 seconds of page time.
+      const clockStart = Date.now();
+      await page.clock.install({ time: clockStart });
+      await page.clock.pauseAt(clockStart);
+      // No interaction of any kind: no scroll, click, hover, or key is ever sent during opening.
+      await page.addInitScript(
+        `window.__floorDomReport = ${domReport.toString()};\n` +
+        `window.__floorSceneSignature = ${sceneSignature.toString()};`
+      );
       try {
         await page.goto(target.url, { waitUntil: 'domcontentloaded', timeout: 30000 });
       } catch (err) {
         throw new Error(`navigation to ${target.url} failed at ${vp.name}: ${err.message}`);
       }
-      // First paint: two animation frames after DOMContentLoaded, nothing more.
-      await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
-      const t0 = Date.now();
+      const wallT0 = Date.now();
+      // First paint: two+ animation frames after DOMContentLoaded, nothing more.
+      await page.clock.runFor(FRAME_STEP_MS);
+      let pageTimeMs = FRAME_STEP_MS;
       for (const timing of TIMINGS) {
-        const remaining = timing.settleMs - (Date.now() - t0);
-        if (remaining > 0) await page.waitForTimeout(remaining);
-        checks.push(...(await measure(page, vp, timing)));
-      }
-      const perScene = [];
-      for (let n = 1; n <= scenes.SCENES; n++) {
-        if (n > 1) {
-          await scenes.step(page, vp, n - 1);
-          checks.push(...(await measure(page, vp, { name: 'scene-' + n, settleMs: 0 }, true)));
+        if (timing.settleMs > pageTimeMs) {
+          await page.clock.fastForward(timing.settleMs - pageTimeMs);
+          await page.clock.runFor(FRAME_STEP_MS);
+          pageTimeMs = timing.settleMs + FRAME_STEP_MS;
+          // Ensure CSS animations have had at least settleMs of wall time while JS time stays pinned.
+          const wallRem = timing.settleMs - (Date.now() - wallT0);
+          if (wallRem > 0) await new Promise((res) => setTimeout(res, wallRem));
         }
-        perScene.push({ scene: n, issues: await page.evaluate(
-          `(${scenes.textAudit.toString()})(${vp.width}, ${vp.height})`) });
+        const s = await sampleStable(page, vp, false, true);
+        checks.push(...(await evaluateFloorSample(page, vp, timing, s)));
+      }
+      // Let any opening rebuild settle before stepping through later scenes, then resume real time.
+      await page.clock.fastForward(scenes.SETTLE_MS);
+      await page.clock.runFor(FRAME_STEP_MS);
+      await page.clock.resume();
+
+      const seenSigs = [await page.evaluate(([w, h]) => window.__floorSceneSignature(w, h), [vp.width, vp.height])];
+      const perScene = [{
+        scene: 1,
+        issues: await page.evaluate(`(${scenes.textAudit.toString()})(${vp.width}, ${vp.height})`),
+      }];
+      const laterScenes = [];
+      for (let n = 2; n <= scenes.SCENES; n++) {
+        const { sig, outcome } = await nextScene(page, vp, n, seenSigs);
+        if (outcome !== 'new') break; // the scene before this step was the last one
+        seenSigs.push(sig);
+        laterScenes.push({ scene: n, sample: await sampleStable(page, vp, true, false) });
+        perScene.push({
+          scene: n,
+          issues: await page.evaluate(`(${scenes.textAudit.toString()})(${vp.width}, ${vp.height})`),
+        });
+      }
+      if (laterScenes.length > 0) {
+        for (const mid of laterScenes.slice(0, -1)) {
+          checks.push(...checkFloorHidden(vp, { name: 'scene-' + mid.scene }, mid.sample));
+        }
+        const last = laterScenes[laterScenes.length - 1];
+        checks.push(...(await evaluateFloorSample(page, vp, { name: 'scene-' + last.scene }, last.sample, ' (last scene)')));
       }
       checks.push(scenes.sceneCheck(vp.name, perScene));
       await page.close();
@@ -376,18 +567,22 @@ async function runGate() {
   }
 }
 
-runGate()
-  .then(({ target, checks }) => {
-    const failed = checks.filter((c) => !c.passed);
-    const gate = failed.length === 0 ? 'pass' : 'fail';
-    const names = [...new Set(failed.map((c) => `${c.element}:${c.name}@${c.viewport}/${c.timing}`))];
-    const summary = gate === 'pass'
-      ? `All visitor-floor checks passed (${checks.length} checks, 2 viewports, opening and every scene)`
-      : 'Failed: ' + names.join(', ');
-    console.log(JSON.stringify({ gate, target, checks, summary }, null, 2));
-    process.exit(gate === 'pass' ? 0 : 1);
-  })
-  .catch((err) => {
-    console.log(JSON.stringify({ gate: 'error', checks: [], summary: 'Script error: ' + err.message }, null, 2));
-    process.exit(2);
-  });
+if (require.main === module) {
+  runGate()
+    .then(({ target, checks }) => {
+      const failed = checks.filter((c) => !c.passed);
+      const gate = failed.length === 0 ? 'pass' : 'fail';
+      const names = [...new Set(failed.map((c) => `${c.element}:${c.name}@${c.viewport}/${c.timing}`))];
+      const summary = gate === 'pass'
+        ? `All visitor-floor checks passed (${checks.length} checks, 2 viewports, opening and last scene only, hidden in middle scenes)`
+        : 'Failed: ' + names.join(', ');
+      console.log(JSON.stringify({ gate, target, checks, summary }, null, 2));
+      process.exit(gate === 'pass' ? 0 : 1);
+    })
+    .catch((err) => {
+      console.log(JSON.stringify({ gate: 'error', checks: [], summary: 'Script error: ' + err.message }, null, 2));
+      process.exit(2);
+    });
+}
+
+module.exports = { sameScene, nextScene, checkFloorHidden, boxShift, contrastRatio, parseColor, evaluateFloorSample };
