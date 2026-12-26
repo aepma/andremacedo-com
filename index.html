@@ -3384,8 +3384,8 @@ function* initGL(T){
     if(GTXD) return; GTXD=true;
     function getG(u){ return fetch(u).then(function(r){ return r.ok?r.blob():Promise.reject(); }).then(function(b){ return createImageBitmap(b); }).then(function(m){
       var t=new T.Texture(m); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=Math.min(MOB?4:8,R.capabilities.getMaxAnisotropy()); t.minFilter=T.LinearMipmapLinearFilter; t.needsUpdate=true; R.initTexture(t); return t; }); }
-    var sz=MOB?'512':'1024';
-    Promise.all([getG('./assets/tex/garden-plaster-'+sz+'.webp'),getG('./assets/tex/garden-timber-'+sz+'.webp'),getG('./assets/tex/garden-travertine-'+sz+'.webp'),getG('./assets/tex/garden-terracotta-'+sz+'.webp')])
+    var GURLS=MOB?['./assets/tex/garden-plaster-512.webp','./assets/tex/garden-timber-512.webp','./assets/tex/garden-travertine-512.webp','./assets/tex/garden-terracotta-512.webp']:['./assets/tex/garden-plaster-1024.webp','./assets/tex/garden-timber-1024.webp','./assets/tex/garden-travertine-1024.webp','./assets/tex/garden-terracotta-1024.webp'];
+    Promise.all(GURLS.map(getG))
       .then(function(a){ GTX.pl.value=a[0]; GTX.wd.value=a[1]; GTX.tr.value=a[2]; GTX.tc.value=a[3]; GTXT=nowS(); }).catch(function(){});
   }
   var mats={}, GMT={}, GFOOT=[];
