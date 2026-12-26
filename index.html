@@ -217,7 +217,7 @@
   /* the plain page this one edits itself out of; TELOS's teal pen wipes it away */
   .plain-layer{position:fixed;inset:0;z-index:15;background:#fff;color:#000;font:400 16px/1.25 Arial,sans-serif;padding:120px 8px 0;box-sizing:border-box;display:none}
   .plain-layer p{margin:0 0 16px}
-  .pen{position:fixed;top:0;bottom:0;left:0;width:3px;background:var(--teal);box-shadow:0 0 18px 4px rgba(57,208,216,.7);z-index:16;display:none}
+  .pen{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(var(--px,0px) - 14px),rgba(57,208,216,.38) calc(var(--px,0px) - 2px),var(--teal) var(--px,0px),var(--teal) calc(var(--px,0px) + 3px),rgba(57,208,216,.38) calc(var(--px,0px) + 5px),transparent calc(var(--px,0px) + 18px));z-index:16;display:none}
   html body.plain #telos-chat-fab, html body.building #telos-chat-fab{visibility:hidden}
   body.plain .plain-layer, body.building .plain-layer, body.building .pen{display:block}
   body.plain .floor{top:8px;left:8px;padding:0}
@@ -335,6 +335,19 @@
   body[data-scene="5"]{--plate-glow:rgba(255,190,110,.16)}
   body[data-scene="5"] .route{color:#dfe6f2;text-shadow:0 0 6px rgba(8,14,30,.95), 0 0 16px rgba(8,14,30,.7)}
   body[data-scene="5"] .route li::before, body[data-scene="5"] .route li::after{background:#8391aa}
+  body[data-scene="5"]{cursor:grab}
+  body[data-scene="5"].gdrag{cursor:grabbing}
+  body[data-scene="5"].gwalk .scene-copy[data-copy="5"] .line,
+  body[data-scene="5"].gwalk .scene-copy[data-copy="5"] .cap{opacity:.22;transition:opacity .7s ease}
+  .gpad{position:fixed;right:20px;bottom:74px;z-index:22;width:96px;height:96px;border-radius:50%;
+    background:rgba(14,22,42,.42);border:1px solid rgba(223,230,242,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:none;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;
+    box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .gpad .knob{width:38px;height:38px;border-radius:50%;background:rgba(255,244,220,.82);
+    box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none;transform:translate(0,0)}
+  .gpad .lbl{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;color:rgba(223,230,242,.78);white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+  body[data-scene="5"].has-touch .gpad{display:flex}
   .scene-copy[data-copy="5"]::before{background:radial-gradient(ellipse 60% 66% at 18% 92%, rgba(5,10,24,.72), rgba(5,10,24,.42) 55%, rgba(5,10,24,0) 100%)}
   [data-copy="5"] .line{text-shadow:0 0 24px rgba(4,9,22,.8)}
   [data-copy="5"] .line .k{color:#ffd98a;text-shadow:0 0 18px rgba(255,190,90,.45), 0 0 44px rgba(5,10,24,.6)}
@@ -401,6 +414,7 @@
   <span class="hint" id="hint">Scroll, use the arrow keys or click to walk on.</span>
 </nav>
 <button type="button" class="ask" id="ask" aria-label="Ask TELOS a question"><canvas class="tmark" aria-hidden="true"></canvas><span>Questions? Ask TELOS</span></button>
+<div class="gpad" id="gPad" aria-label="Walk around Laura's garden"><div class="knob" id="gKnob"></div><span class="lbl">Walk</span></div>
 
 <div class="plain-layer" id="plain" aria-hidden="true">
   <p>RealWorld.fi: loans against your valuables.</p>
@@ -482,6 +496,7 @@ var cv=document.getElementById('world'), ctx=cv.getContext('2d');
 var W=0,H=0,DPR=1,F=600,MOB=false;
 /* a phone, held either way: the drawing and the lit city share one density, and it steps down by itself when frames come late */
 var LOW=false, QMAX=1.5, QN=0, QS=0, touch=('ontouchstart' in window) || (navigator.maxTouchPoints>0);
+if(touch) body.classList.add('has-touch');
 function resize(){
   W=window.innerWidth; H=window.innerHeight;
   LOW=W<700 || (touch && Math.min(W,H)<500);
@@ -494,7 +509,7 @@ function resize(){
 /* ---------- camera and projection ---------- */
 var C=null, cyw=1, syw=0, cpt=1, spt=0, PX=0, PY=0, BUILD=1, NEAR=0.15;
 var TX=0, TY=0, TZ=0;
-function setCam(c0){ C0=c0; var c=c0; if(PSX||PSY){ c={x:c0.x+PSX*0.2, y:c0.y-PSY*0.1, z:c0.z, yaw:c0.yaw+PSX*0.03, pitch:c0.pitch-PSY*0.022, cx:c0.cx, cy:c0.cy, mx:c0.mx, my:c0.my}; }
+function setCam(c0){ C0=c0; var c=c0; if((PSX||PSY) && !(cur===GARDEN && GW.active)){ c={x:c0.x+PSX*0.2, y:c0.y-PSY*0.1, z:c0.z, yaw:c0.yaw+PSX*0.03, pitch:c0.pitch-PSY*0.022, cx:c0.cx, cy:c0.cy, mx:c0.mx, my:c0.my}; }
   C=c; cyw=Math.cos(c.yaw); syw=Math.sin(c.yaw); cpt=Math.cos(c.pitch); spt=Math.sin(c.pitch); PX=(MOB?c.mx:c.cx)*W; PY=(MOB?c.my:c.cy)*H; }
 function tr(x,y,z){
   var dx=x-C.x, dy=y*BUILD-C.y, dz=z-C.z;
@@ -2490,9 +2505,68 @@ function birdInk(b){
   ctx.globalAlpha=1;
 }
 function gardenBirds(t,z0,z1){ var B=birdsAt(t); for(var i=0;i<B.length;i++) if(B[i].z>=z0 && B[i].z<z1) birdInk(B[i]); }
+var GW={
+  x:-0.15, y:1.6, z:0.1, yaw:0, pitch:0.05, vx:0, vz:0, vyaw:0, vpitch:0,
+  bob:0, active:false, moving:false, keys:{}, joyX:0, joyY:0, drag:null, wheelV:0
+};
+function gwReset(t){
+  var u=RM?0.5:eout((t||0)/14);
+  GW.x=-0.15; GW.y=1.6; GW.z=-0.6+0.7*u; GW.yaw=0; GW.pitch=0.05;
+  GW.vx=0; GW.vz=0; GW.vyaw=0; GW.vpitch=0; GW.bob=0; GW.active=false; GW.moving=false;
+  GW.keys={}; GW.joyX=0; GW.joyY=0; GW.drag=null; GW.wheelV=0;
+  body.classList.remove('gwalk','gdrag');
+}
+function gwWake(ts){
+  if(GW.active) return;
+  var p=SC[GARDEN].idle(ts);
+  GW.x=p.x; GW.y=1.6; GW.z=p.z; GW.yaw=p.yaw; GW.pitch=p.pitch;
+  GW.active=true;
+  body.classList.add('gwalk');
+}
+function gwCollide(nx,nz){
+  nx=clamp(nx,-6.4,6.4); nz=clamp(nz,-0.8,8.85);
+  var obs=[[FT.x,FT.z,1.35],[XTREE[0],XTREE[1],1.05]];
+  for(var i=0;i<GPOTS.length;i++) obs.push([GPOTS[i][0],GPOTS[i][1],0.65]);
+  for(var j=0;j<obs.length;j++){
+    var ox=obs[j][0], oz=obs[j][1], r=obs[j][2], dx=nx-ox, dz=nz-oz, d=Math.hypot(dx,dz);
+    if(d<r){ if(d<1e-4){ dx=0; dz=-1; d=1; } nx=ox+dx/d*r; nz=oz+dz/d*r; }
+  }
+  if(Math.abs(nx)<1.12 && nz>8.55) nz=8.55;
+  return [clamp(nx,-6.4,6.4), clamp(nz,-0.8,8.85)];
+}
+function gwStep(dt,ts){
+  if(cur!==GARDEN || trans) return;
+  var k=GW.keys, fwd=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0) + GW.joyY + GW.wheelV;
+  var str=(k.d?1:0)-(k.a?1:0) + (k.shift?((k.arrowright?1:0)-(k.arrowleft?1:0)):0) + GW.joyX;
+  var trn=k.shift?0:((k.arrowright?1:0)-(k.arrowleft?1:0));
+  GW.wheelV*=Math.exp(-dt*7); if(Math.abs(GW.wheelV)<0.01) GW.wheelV=0;
+  if(Math.abs(fwd)>0.01 || Math.abs(str)>0.01 || Math.abs(trn)>0.01 || GW.drag) gwWake(ts);
+  if(!GW.active){ GW.moving=false; return; }
+  if(trn) GW.vyaw+=trn*1.8*dt*6;
+  GW.yaw+=GW.vyaw*dt; GW.pitch=clamp(GW.pitch+GW.vpitch*dt,-0.55,0.55);
+  var dk=Math.exp(-dt*9); GW.vyaw*=dk; GW.vpitch*=dk;
+  var mag=Math.hypot(fwd,str); if(mag>1){ fwd/=mag; str/=mag; }
+  var spd=2.45, sy=Math.sin(GW.yaw), cy=Math.cos(GW.yaw);
+  var tvx=(sy*fwd + cy*str)*spd, tvz=(cy*fwd - sy*str)*spd;
+  var ak=1-Math.exp(-dt*8);
+  GW.vx+=(tvx-GW.vx)*ak; GW.vz+=(tvz-GW.vz)*ak;
+  var mv=Math.hypot(GW.vx,GW.vz);
+  if(mv>0.01){
+    var p=gwCollide(GW.x+GW.vx*dt, GW.z+GW.vz*dt);
+    GW.x=p[0]; GW.z=p[1];
+    if(!RM) GW.bob+=mv*dt*3.4;
+  }
+  GW.moving = mv>0.02 || Math.abs(GW.vyaw)>0.02 || Math.abs(GW.vpitch)>0.02 || !!GW.drag;
+}
 SC[GARDEN]={
   name:'Garden',
-  idle:function(t){ var u=RM?0.5:eout(t/14); return pose(-0.15+0.1*Math.sin(t*0.23), 1.6, -0.6+0.7*u, {pitch:0.05,cx:0.6,cy:0.52,mx:0.5,my:0.57}); },
+  idle:function(t){
+    if(GW.active){
+      var b=RM?0:Math.sin(GW.bob)*0.028*clamp(Math.hypot(GW.vx,GW.vz)/2,0,1);
+      return pose(GW.x, GW.y+b, GW.z, {yaw:GW.yaw, pitch:GW.pitch, cx:0.5, cy:0.52, mx:0.5, my:0.55});
+    }
+    var u=RM?0.5:eout(t/14); return pose(-0.15+0.1*Math.sin(t*0.23), 1.6, -0.6+0.7*u, {pitch:0.05,cx:0.6,cy:0.52,mx:0.5,my:0.57});
+  },
   draw:function(t,ex){
     setFog(7,44);
     var i;
@@ -2550,7 +2624,7 @@ document.getElementById('litN').textContent=String(WIN.filter(function(w){return
 document.getElementById('wk').textContent=String(WEEK);
 var hintEl=document.getElementById('hint');
 if(touch || window.innerWidth<700) hintEl.textContent='Swipe to walk on, or back.';
-var HINT0=hintEl.textContent, HINTG=(touch || window.innerWidth<700)?'Tap or swipe to go back.':'Click, scroll or press Esc to go back.';
+var HINT0=hintEl.textContent, HINTG=(touch || window.innerWidth<700)?'Drag to look · Use Walk pad to move · Tap Back to leave.':'WASD or arrows to walk · Drag to look · Esc to leave.';
 
 function showCopy(i){
   headTo=hexRGB(XM&&i===GARDEN?'#12182b':GROUND[i][0]);
@@ -2602,7 +2676,7 @@ function openLaura(){
   if(GLD && GLR) GLD(9);
   setAuto(false);
   var t=nowS(), o=cur, tO=t-sceneT0, fp=SC[o].idle(tO);
-  LORIG=o; LOPEN=1;
+  LORIG=o; LOPEN=1; gwReset(0);
   var T={outer:o, inner:GARDEN, dir:1, target:GARDEN, tOuter:tO, tInner:0, live:true, lau:true, fromPose:fp, innerPose:SC[GARDEN].idle(0)};
   if(o===0){ T.appr=pose((LW.x0+LW.x1)/2,(LW.y0+LW.y1)/2,END-1.4,{cx:0.5,cy:0.5,mx:0.5,my:0.5}); T.ap=LWQ; T.fore=lauraFore; }
   else { T.appr=fp; var m=Math.min(W,H); T.apS=[W*0.5,H*0.5,m*0.16,m*0.23]; }
@@ -2668,9 +2742,8 @@ function undo(t){ var T=trans; trans=null; if(cur===N-1 && T.target===0) LAP--; 
 var plainEl=document.getElementById('plain'), penEl=document.getElementById('pen'), floorEl=document.getElementById('floor');
 /* the plain page stays this long, whatever the visitor does: it has to be believed before it is wiped.
    Meanwhile the lit city is fetched and made ready behind it */
-var PLAINS=5, B0=LOAD0+PLAINS, buildStarted=false;
+var PLAINS=3.15, B0=LOAD0+PLAINS, buildStarted=false;
 function finishBuild(nat){
-  if(!nat && !built && nowS()<B0) return;
   if(!nat) skipOpen();
   if(built) return;
   built=true; BUILD=1;
@@ -2691,7 +2764,7 @@ function buildTick(t){
     body.classList.add('building'); body.classList.remove('plain'); }
   var w=ease(e/1.05)*W;
   plainEl.style.clipPath='inset(0 0 0 '+w.toFixed(1)+'px)';
-  penEl.style.transform='translateX('+w.toFixed(1)+'px)';
+  penEl.style.setProperty('--px', w.toFixed(1)+'px');
   var fr=floorEl.getBoundingClientRect(); floorEl.style.clipPath='inset(-80px '+(fr.right-w).toFixed(1)+'px -80px -80px)';
   if(e>=1.05){ var old=plainEl.querySelector('.was'); if(old) old.remove(); floorEl.style.clipPath=''; }
   BUILD=Math.max(0.001,eout((e-0.05)/1.45));
@@ -2751,7 +2824,7 @@ var frLast=0;
 function frame(ms){
   if(IGN0!==PEND && nowS()>IGN0+0.5 && body.classList.contains('opening')) body.classList.remove('opening');
   /* on a phone a place at rest is drawn at half the rate, so it stays cool and the next swipe has the whole phone */
-  if(LOW && built && !trans && !DRG && !QD && !LET && GLR && GLMIX>=1 && !(SKT[cur]!=null && nowS()<SKT[cur]+RVD+0.3) && ms/1000-frLast<0.029){ requestAnimationFrame(frame); return; }
+  if(LOW && built && !trans && !DRG && !QD && !LET && !(cur===GARDEN && GW.moving) && GLR && GLMIX>=1 && !(SKT[cur]!=null && nowS()<SKT[cur]+RVD+0.3) && ms/1000-frLast<0.029){ requestAnimationFrame(frame); return; }
   if(LOW && GLR && GLMIX>=1) quality(ms/1000-frLast);
   var t=ms/1000, gap=frLast>0?t-frLast:0, fdt=Math.min(0.1,Math.max(0,gap)); frLast=t;
   /* a page that stalled (a busy machine, a hidden tab) does not count the stall as time spent in a place */
@@ -2777,6 +2850,7 @@ function frame(ms){
     }
   } else {
     var ts=RM?8:(t-sceneT0);
+    if(cur===GARDEN) gwStep(fdt,ts);
     setCam(SC[cur].idle(ts)); SC[cur].draw(ts,0); placeLW();
     if(cur===4){ var sp=proj(PB.cx, PB.y1-0.125*PBK, PB.z-PB.r-0.03*PBK); SLOT=sp?[sp[0],sp[1],sp[2]]:null; } else SLOT=null;
     if(GLR) GLR.pass(cur, ts, 0, null);
@@ -2978,10 +3052,17 @@ function step(d, ts){
 }
 playBtn.addEventListener('click', function(e){ e.stopPropagation(); if(!built) finishBuild(); setAuto(!auto); if(auto && cur===GARDEN) leaveGarden(); });
 document.getElementById('ask').addEventListener('click', function(e){ e.stopPropagation(); var fab=document.getElementById('telos-chat-fab'); if(fab) fab.click(); });
-document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a,button,#telos-chat-panel')) return; if(swiped){ swiped=false; return; } step(1, e.timeStamp); });
+document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a,button,#telos-chat-panel,#gPad')) return; if(cur===GARDEN) return; if(swiped){ swiped=false; return; } step(1, e.timeStamp); });
 document.addEventListener('keydown', function(e){
-  var k=e.key;
+  var k=e.key, kl=(k||'').toLowerCase();
   if(e.target.closest && e.target.closest('input,textarea')) return;
+  if(cur===GARDEN && !trans){
+    if(k==='Escape'){ e.preventDefault(); step(-1); return; }
+    if(kl==='w'||kl==='a'||kl==='s'||kl==='d'||kl==='arrowup'||kl==='arrowdown'||kl==='arrowleft'||kl==='arrowright'||kl==='shift'){
+      if(kl.indexOf('arrow')===0) e.preventDefault();
+      GW.keys[kl]=1; return;
+    }
+  }
   if(k && k.length===1 && /[a-z]/i.test(k) && !e.metaKey && !e.ctrlKey && !e.altKey){ typed=(typed+k.toLowerCase()).slice(-5); if(typed==='laura'){ typed=''; openLaura(); return; } }
   if(k==='Escape' && cur===GARDEN){ e.preventDefault(); step(-1); return; }
   if(e.target.closest && e.target.closest('a,button') && (k===' '||k==='Enter')) return;
@@ -2989,25 +3070,90 @@ document.addEventListener('keydown', function(e){
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); step(-1, e.timeStamp); }
   else if((!built || (!SKIP && nowS()-IGN0<IGD)) && k!=='Tab' && k!=='Shift'){ finishBuild(); }
 });
+document.addEventListener('keyup', function(e){ var kl=(e.key||'').toLowerCase(); if(GW.keys[kl]) delete GW.keys[kl]; });
+window.addEventListener('blur', function(){ GW.keys={}; GW.joyX=0; GW.joyY=0; GW.drag=null; body.classList.remove('gdrag'); });
 var wheelAcc=0, wheelTimer=0;
 window.addEventListener('wheel', function(e){
   if(e.target.closest && e.target.closest('#telos-chat-panel')) return;
   e.preventDefault();
+  if(cur===GARDEN && !trans){
+    gwWake(nowS()-sceneT0);
+    GW.wheelV=clamp(GW.wheelV - Math.sign(e.deltaY)*Math.min(1.2,Math.abs(e.deltaY)/60), -1.6, 1.6);
+    return;
+  }
   /* a scroll that lands within 3.2 s of a step is that step's momentum, not a new one */
   if(e.timeStamp>0 && (e.timeStamp-stepAt<3200 || e.timeStamp-trEnd<1700)){ wheelAcc=0; return; }
   wheelAcc+=e.deltaY+e.deltaX; clearTimeout(wheelTimer); wheelTimer=setTimeout(function(){ wheelAcc=0; },220);
   if(Math.abs(wheelAcc)>30){ var d=wheelAcc>0?1:-1; wheelAcc=0; step(d, e.timeStamp); }
 }, {passive:false});
-window.addEventListener('pointermove', function(e){ if(RM || e.pointerType!=='mouse') return; PTX=clamp(e.clientX/Math.max(1,W)*2-1,-1,1); PTY=clamp(e.clientY/Math.max(1,H)*2-1,-1,1); });
-document.addEventListener('mouseleave', function(){ PTX=0; PTY=0; });
+window.addEventListener('pointerdown', function(e){
+  if(cur!==GARDEN || trans || e.pointerType!=='mouse' || e.button!==0) return;
+  if(e.target.closest && e.target.closest('a,button,#telos-chat-panel,#gPad')) return;
+  gwWake(nowS()-sceneT0);
+  GW.drag={id:e.pointerId, x:e.clientX, y:e.clientY};
+  body.classList.add('gdrag');
+});
+window.addEventListener('pointermove', function(e){
+  if(e.pointerType==='mouse' && GW.drag && e.pointerId===GW.drag.id && cur===GARDEN && !trans){
+    var dx=e.clientX-GW.drag.x, dy=e.clientY-GW.drag.y;
+    GW.drag.x=e.clientX; GW.drag.y=e.clientY;
+    GW.yaw-=dx*0.0045; GW.pitch=clamp(GW.pitch+dy*0.0038,-0.55,0.55);
+    return;
+  }
+  if(RM || e.pointerType!=='mouse') return;
+  PTX=clamp(e.clientX/Math.max(1,W)*2-1,-1,1); PTY=clamp(e.clientY/Math.max(1,H)*2-1,-1,1);
+});
+window.addEventListener('pointerup', function(e){ if(GW.drag && e.pointerId===GW.drag.id){ GW.drag=null; body.classList.remove('gdrag'); } });
+window.addEventListener('pointercancel', function(){ GW.drag=null; body.classList.remove('gdrag'); });
+document.addEventListener('mouseleave', function(){ PTX=0; PTY=0; GW.drag=null; body.classList.remove('gdrag'); });
+var gPad=document.getElementById('gPad'), gKnob=document.getElementById('gKnob'), gPadId=null, gLook=null;
+function gPadSet(cx,cy){
+  var r=gPad.getBoundingClientRect(), mx=r.left+r.width/2, my=r.top+r.height/2, rad=r.width*0.36;
+  var dx=cx-mx, dy=cy-my, d=Math.hypot(dx,dy); if(d>rad){ dx=dx/d*rad; dy=dy/d*rad; }
+  gKnob.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';
+  GW.joyX=dx/rad; GW.joyY=-dy/rad;
+}
+function gPadClear(){ gPadId=null; GW.joyX=0; GW.joyY=0; gKnob.style.transform='translate(0,0)'; }
+gPad.addEventListener('touchstart', function(e){
+  if(cur!==GARDEN || trans) return;
+  e.preventDefault(); e.stopPropagation();
+  var p=e.changedTouches[0]; gPadId=p.identifier; gwWake(nowS()-sceneT0); gPadSet(p.clientX,p.clientY);
+}, {passive:false});
+gPad.addEventListener('touchmove', function(e){
+  if(gPadId===null) return;
+  e.preventDefault(); e.stopPropagation();
+  for(var i=0;i<e.changedTouches.length;i++) if(e.changedTouches[i].identifier===gPadId){ gPadSet(e.changedTouches[i].clientX,e.changedTouches[i].clientY); break; }
+}, {passive:false});
+gPad.addEventListener('touchend', function(e){ for(var i=0;i<e.changedTouches.length;i++) if(e.changedTouches[i].identifier===gPadId){ gPadClear(); break; } }, {passive:true});
+gPad.addEventListener('touchcancel', gPadClear, {passive:true});
 var swiped=false;
 function inChat(e){ return e.target.closest && e.target.closest('#telos-chat-panel'); }
 document.addEventListener('touchstart', function(e){
-  touchAt=nowS(); swiped=false; if(DRG) dropped(false); if(inChat(e) || e.touches.length>1) return;
+  touchAt=nowS(); swiped=false;
+  if(cur===GARDEN && !trans){
+    if(inChat(e) || (e.target.closest && e.target.closest('a,button,#gPad'))) return;
+    var tp=e.changedTouches[0]; gLook={id:tp.identifier, x:tp.clientX, y:tp.clientY}; gwWake(nowS()-sceneT0);
+    return;
+  }
+  if(DRG) dropped(false); if(inChat(e) || e.touches.length>1) return;
   var p=e.changedTouches[0]; DRG={x:p.clientX, y:p.clientY, id:p.identifier, ax:0, d:0, m:0, b:0, v:0, lt:touchAt, T:null, wait:0};
 }, {passive:true});
 document.addEventListener('touchmove', function(e){
   if(inChat(e)) return;
+  if(cur===GARDEN && !trans){
+    if(!gLook) return;
+    for(var gi=0;gi<e.changedTouches.length;gi++){
+      var gp=e.changedTouches[gi];
+      if(gp.identifier===gLook.id){
+        e.preventDefault();
+        var gdx=gp.clientX-gLook.x, gdy=gp.clientY-gLook.y;
+        gLook.x=gp.clientX; gLook.y=gp.clientY;
+        GW.yaw-=gdx*0.0055; GW.pitch=clamp(GW.pitch+gdy*0.0045,-0.55,0.55);
+        break;
+      }
+    }
+    return;
+  }
   var D=DRG, p=null, i; for(i=0;i<e.changedTouches.length;i++) if(D && e.changedTouches[i].identifier===D.id) p=e.changedTouches[i];
   if(!(e.target.closest && e.target.closest('a,button')) || (D && D.ax)) e.preventDefault();
   if(!p) return;
@@ -3031,8 +3177,12 @@ function dropped(ok){
   else if(ok && D.wait){ if(D.v>160 || D.m>40){ QD=clamp(QD+D.d,-4,4); hurry(); } }
   else if(ok && (RM || cur===GARDEN) && D.m>36) step(D.d);
 }
-document.addEventListener('touchend', function(e){ touchAt=nowS(); if(DRG) for(var i=0;i<e.changedTouches.length;i++) if(e.changedTouches[i].identifier===DRG.id){ dropped(true); break; } }, {passive:true});
-document.addEventListener('touchcancel', function(){ dropped(false); }, {passive:true});
+document.addEventListener('touchend', function(e){
+  touchAt=nowS();
+  if(gLook) for(var gi=0;gi<e.changedTouches.length;gi++) if(e.changedTouches[gi].identifier===gLook.id){ gLook=null; break; }
+  if(DRG) for(var i=0;i<e.changedTouches.length;i++) if(e.changedTouches[i].identifier===DRG.id){ dropped(true); break; }
+}, {passive:true});
+document.addEventListener('touchcancel', function(){ gLook=null; dropped(false); }, {passive:true});
 
 /* ---------- the lit city: three.js, loaded after first paint ----------
    Every place is solid geometry at night, lit only by its own lights: street lamps, the
@@ -3209,12 +3359,19 @@ function* initGL(T){
      facades' brick as colour and slope. They come after the street is up and fade in over the drawn ones;
      if they never come, or the visitor asked to save data, the drawn ones stay */
   var TXU={on:{value:0}, st:{value:null}, bk:{value:null}, bn:{value:null}, pv:{value:null}, sm:{value:null}}, TXT=0;
-  (function(){ var nc=navigator.connection, B=new T.DataTexture(new Uint8Array([128,128,90,255]),1,1); B.needsUpdate=true; TXU.st.value=TXU.bk.value=TXU.bn.value=TXU.pv.value=TXU.sm.value=B;
+  (function(){ var B=new T.DataTexture(new Uint8Array([128,128,90,255]),1,1); B.needsUpdate=true; TXU.st.value=TXU.bk.value=TXU.bn.value=TXU.pv.value=TXU.sm.value=B; })();
+  var streetTexStarted=false;
+  function fetchStreetTex(){
+    if(streetTexStarted) return; streetTexStarted=true;
+    var nc=navigator.connection;
     if((nc&&nc.saveData)||!window.createImageBitmap||!window.fetch) return;
-    function get(n){ return fetch(n).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}); }).then(function(m){
-      var t=new T.Texture(m); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=Math.min(MOB?4:8,R.capabilities.getMaxAnisotropy()); t.minFilter=T.LinearMipmapLinearFilter; t.needsUpdate=true; R.initTexture(t); return t; }); }
+    function get(n){
+      var req; try{ req=fetch(n,{priority:'low'}); }catch(e){ req=fetch(n); }
+      return req.then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}); }).then(function(m){
+        var t=new T.Texture(m); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=Math.min(MOB?4:8,R.capabilities.getMaxAnisotropy()); t.minFilter=T.LinearMipmapLinearFilter; t.needsUpdate=true; R.initTexture(t); return t; });
+    }
     Promise.all([get(MOB?'./assets/tex/setts-512.webp':'./assets/tex/setts-1024.webp'),get(MOB?'./assets/tex/brick-512.webp':'./assets/tex/brick-1024.webp'),get('./assets/tex/brick-n-512.webp'),get(MOB?'./assets/tex/pavers-512.webp':'./assets/tex/pavers-1024.webp'),get('./assets/tex/stone-512.webp')]).then(function(a){ TXU.st.value=a[0]; TXU.bk.value=a[1]; TXU.bn.value=a[2]; TXU.pv.value=a[3]; TXU.sm.value=a[4]; TXT=nowS(); }).catch(function(){});
-  })();
+  }
   var scene=new T.Scene(), cam=new T.PerspectiveCamera(); cam.matrixAutoUpdate=false;
   var mats={}, GMT={}, GFOOT=[];
   /* o: a thin double-sided surface (leaf, petal, bract) shaded by its own colour attribute, letting
@@ -3274,7 +3431,7 @@ function* initGL(T){
      pedestal, the polished floor and the ribbed lamp stand in the room's gold light. The floor
      is a real mirror under its polish: the room, the lamp, the door, the watch and the note are
      drawn once more upside down, smaller, and laid into the tiles. */
-  function vaultRoom(g){
+  function* vaultRoom(g){
     var MS=T.MeshStandardMaterial, ANI=Math.min(8,R.capabilities.getMaxAnisotropy()), i, j, a, q;
     function ctex(c3,srgb,rx,ry){ var t3=new T.CanvasTexture(c3); if(srgb) t3.colorSpace=T.SRGBColorSpace; t3.anisotropy=ANI; if(rx){ t3.wrapS=t3.wrapT=T.RepeatWrapping; t3.repeat.set(rx,ry||rx); } return t3; }
     /* the room as its metal sees it: warm dark walls, the hot lamp overhead, its pool on the floor,
@@ -3314,6 +3471,7 @@ function* initGL(T){
     dp(14,0.9,15.4,3.6,8.4,new T.Color(4.2,3.9,3.4));
     dp(14,0.6,15.4,-0.6,8.4,new T.Color(2.0,1.8,1.5));
     var dEnv=pmg.fromScene(dS,0.012).texture; pmg.dispose();
+    yield;
 
     /* a chamfered slab: front face at z=0 facing the room, d deep */
     function slab(w,h,d,c){ var s=new T.Shape(); s.moveTo(-w/2+c,-h/2+c); s.lineTo(w/2-c,-h/2+c); s.lineTo(w/2-c,h/2-c); s.lineTo(-w/2+c,h/2-c); s.closePath();
@@ -3330,18 +3488,19 @@ function* initGL(T){
     var steelS=new MS({color:new T.Color(0.86,0.87,0.89), metalness:1, roughness:0.16, envMap:vEnv});
 
     /* ---- the floor: polished dark stone tiles, fine grout, a faint vein in each tile ---- */
-    var fc=artCanvas(1024,1024), fg=fc.getContext('2d'), frc=artCanvas(512,512), frg=frc.getContext('2d'), fr=rng(311), T4=256;
+    var FSZ=MOB?512:1024, T4=FSZ/4, fsc=FSZ/1024, fc=artCanvas(FSZ,FSZ), fg=fc.getContext('2d'), frc=artCanvas(512,512), frg=frc.getContext('2d'), fr=rng(311);
     frg.fillStyle='rgb(0,26,0)'; frg.fillRect(0,0,512,512);
     for(j=0;j<4;j++) for(i=0;i<4;i++){ var tx=i*T4, ty=j*T4, tone=12+Math.floor(fr()*7);
       fg.fillStyle='rgb('+(tone+5)+','+(tone+2)+','+tone+')'; fg.fillRect(tx,ty,T4,T4);
-      var cg=fg.createRadialGradient(tx+T4*fr(),ty+T4*fr(),10,tx+T4/2,ty+T4/2,T4*0.8); cg.addColorStop(0,'rgba(60,46,30,0.18)'); cg.addColorStop(1,'rgba(0,0,0,0)'); fg.fillStyle=cg; fg.fillRect(tx,ty,T4,T4);
+      var cg=fg.createRadialGradient(tx+T4*fr(),ty+T4*fr(),10*fsc,tx+T4/2,ty+T4/2,T4*0.8); cg.addColorStop(0,'rgba(60,46,30,0.18)'); cg.addColorStop(1,'rgba(0,0,0,0)'); fg.fillStyle=cg; fg.fillRect(tx,ty,T4,T4);
       fg.save(); fg.beginPath(); fg.rect(tx,ty,T4,T4); fg.clip();
-      for(var vn=0; vn<3; vn++){ var vx=tx-20, vy=ty+fr()*T4, sl=(fr()-0.5)*1.4; fg.strokeStyle=vn?'rgba(150,120,80,0.16)':'rgba(200,164,104,0.26)'; fg.lineWidth=vn?0.8:1.3; fg.beginPath(); fg.moveTo(vx,vy);
-        for(var st=0; st<22; st++){ vx+=14; vy+=sl*14+(fr()-0.5)*9; fg.lineTo(vx,vy); } fg.stroke(); }
+      for(var vn=0; vn<3; vn++){ var vx=tx-20*fsc, vy=ty+fr()*T4, sl=(fr()-0.5)*1.4; fg.strokeStyle=vn?'rgba(150,120,80,0.16)':'rgba(200,164,104,0.26)'; fg.lineWidth=(vn?0.8:1.3)*fsc; fg.beginPath(); fg.moveTo(vx,vy);
+        for(var st=0; st<22; st++){ vx+=14*fsc; vy+=sl*14*fsc+(fr()-0.5)*9*fsc; fg.lineTo(vx,vy); } fg.stroke(); }
       fg.restore();
       frg.fillStyle='rgb(0,'+(16+Math.floor(fr()*16))+',0)'; frg.fillRect(i*128+1,j*128+1,126,126); }
     fg.fillStyle='#040302'; frg.fillStyle='rgb(0,235,0)';
-    for(i=0;i<=4;i++){ fg.fillRect(i*T4-2,0,4,1024); fg.fillRect(0,i*T4-2,1024,4); frg.fillRect(i*128-1.5,0,3,512); frg.fillRect(0,i*128-1.5,512,3); }
+    var fgw=MOB?2:4;
+    for(i=0;i<=4;i++){ fg.fillRect(i*T4-fgw/2,0,fgw,FSZ); fg.fillRect(0,i*T4-fgw/2,FSZ,fgw); frg.fillRect(i*128-1.5,0,3,512); frg.fillRect(0,i*128-1.5,512,3); }
     var rU={tR:{value:null}, uRM:{value:new T.Matrix4()}, uRT:{value:new T.Vector2(0.002,0.002)}};
     var floorMat=new MS({map:ctex(fc,true,2,2.75), roughnessMap:ctex(frc,false,2,2.75), roughness:1, metalness:0, envMap:vEnv, envMapIntensity:0.22});
     floorMat.onBeforeCompile=function(s){
@@ -3356,6 +3515,7 @@ function* initGL(T){
     floorMat.customProgramCacheKey=function(){ return 'vaultfloor'; };
     var fgeo=new T.PlaneGeometry(12,16.5); fgeo.rotateX(-Math.PI/2);
     var floor=new T.Mesh(fgeo,floorMat); floor.position.set(0,0,6.75); floor.receiveShadow=true; g.add(floor);
+    yield;
 
     /* ---- dark veined stone, navy-black with gold and grey veins ---- */
     var mc=artCanvas(512,512), mg=mc.getContext('2d'), mrc=artCanvas(256,256), mrg=mrc.getContext('2d'), mr=rng(77);
@@ -3525,6 +3685,7 @@ float veins(vec2 p, float w, float fr){ vec2 d=vec2(0.86,0.51); float t=dot(p,d)
     var DD=new T.Group(); DD.position.set(VDR.off,0,VDR.sit); PV.add(DD);
     /* the door: a stepped, polished edge round a machined face */
     put(lathe([0.001,0.28, 1.5,0.28, 1.58,0.23, 1.62,0.17, 1.66,0.12, 1.66,-0.12, 1.645,-0.16, 1.6,-0.195, 1.5,-0.225, 1.46,-0.236, 1.37,-0.236, 1.36,-0.252, 1.22,-0.252, 1.2,-0.24, 1.18,-0.24],120),DST,0,0,0,DD);
+    yield;
     /* the face: lathe-turned rings, two engraved circles, RealWorld.fi engraved along the bottom */
     var FS=1024, fcv=artCanvas(FS,FS), fx=fcv.getContext('2d'), frv=artCanvas(FS,FS), fy=frv.getContext('2d'), fbv=artCanvas(FS,FS), fb=fbv.getContext('2d'), K=FS/2/1.18, C2=FS/2;
     fx.fillStyle='#4656a4'; fx.fillRect(0,0,FS,FS); var hb=fx.createRadialGradient(C2,C2,0,C2,C2,C2); hb.addColorStop(0,'rgba(104,78,170,0.32)'); hb.addColorStop(0.55,'rgba(80,70,160,0.12)'); hb.addColorStop(1,'rgba(20,30,80,0.18)'); fx.fillStyle=hb; fx.fillRect(0,0,FS,FS); fy.fillStyle='rgb(0,20,0)'; fy.fillRect(0,0,FS,FS); fb.fillStyle='#808080'; fb.fillRect(0,0,FS,FS);
@@ -3675,6 +3836,76 @@ float veins(vec2 p, float w, float fr){ vec2 d=vec2(0.86,0.51); float t=dot(p,d)
       for(var pd=0;pd<2;pd++){ var px=X(1.05+pd*0.6); Rc(a,px,0,0.005,Y(2.2),'#222'); shade(px-X(0.11),Y(2.25),X(0.22),0.12/3.25,'#00f',0.1); }
       leaves(X(0.35),Y(2.6),0.1,18,['#25331f','#30422a']);
     return {a:cA, e:cE};
+  }
+  /* the painted rooms, shared by the street's windows and the city's: two sheets and one shader.
+     The street is built first and the city later, so neither may depend on the other for them */
+  function initRoomAssets(){
+    if(ROOMTX) return;
+    var cs=MOB?128:256, RA=paintRooms(cs), ANI=Math.min(8,R.capabilities.getMaxAnisotropy());
+    function rtex(c){ var t3=new T.CanvasTexture(c); t3.colorSpace=T.NoColorSpace; t3.minFilter=T.LinearMipmapLinearFilter; t3.anisotropy=ANI; return t3; }
+    ROOMVS=['attribute vec4 aS;','attribute vec4 aR;','attribute vec4 aV;','attribute vec3 aL;',
+        'varying vec3 vO;','varying vec3 vC;','varying vec3 vL;','varying vec4 vS;','varying vec4 vR;','varying vec4 vV;','varying float vD;',
+        'void main(){ mat4 M=modelMatrix*instanceMatrix; vec4 wp=M*vec4(position,1.0); vec3 cl=(inverse(M)*vec4(cameraPosition,1.0)).xyz;',
+        ' vO=vec3(position.xy*aS.xy,0.0); vC=cl*vec3(aS.xy,1.0); vS=aS; vR=aR; vV=aV; vL=aL; vD=distance(wp.xyz,cameraPosition);',
+        ' gl_Position=projectionMatrix*viewMatrix*wp; }'].join('\n');
+    ROOMFS=['uniform sampler2D tA;','uniform sampler2D tE;','uniform float uT, uCalm, uFpx, uCs;','uniform vec3 uCB, uCP, uHaze;','uniform vec2 uFog;',
+        'varying vec3 vO;','varying vec3 vC;','varying vec3 vL;','varying vec4 vS;','varying vec4 vR;','varying vec4 vV;','varying float vD;',
+        'float LOD; vec3 Lc, Lp, AMB;',
+        'vec4 tx(sampler2D s, float row, float idx, vec2 uv){ uv=clamp(uv,vec2(0.012),vec2(0.988)); return textureLod(s, vec2((idx+uv.x)*0.125, 1.0-(row+1.0-uv.y)*0.5), LOD); }',
+        'vec3 lit(vec3 p, vec3 n){ vec3 l=Lp-p; float dd=dot(l,l); float nl=dot(n,l)*inversesqrt(dd); return Lc*(0.3+0.7*max(nl,0.0))/(1.0+0.5*dd)+AMB; }',
+        'void main(){',
+        ' float w=vS.x, h=vS.y, D=vS.z, sd=vS.w, ty=vV.w;',
+        ' LOD=max(0.0, log2(uCs*vD/(2.4*w*uFpx)));',
+        ' vec3 d=normalize(vO-vC); d.z=max(d.z,0.03);',
+        ' float RW=w*2.4, yF=-h*0.5-0.95, yC=h*0.5+0.55, RV=0.14, zB=RV+D;',
+        ' Lc=vL; Lp=vec3(0.0,yC-0.35,RV+D*0.5);',
+        ' vec3 scr=vec3(0.5,0.68,1.0)*1.3, lamp=vec3(0.0), tv=vec3(0.015,0.02,0.035), hall=vec3(0.0); float on=1.0;',
+        ' if(ty<0.5){ Lc=vec3(0.0); scr*=0.0; }',
+        ' else if(ty<1.5){ Lp=vec3((fract(sd*13.1)<0.5?-1.0:1.0)*RW*0.3, yF+1.35, RV+D*0.7); lamp=vec3(1.0,0.6,0.28)*0.9; hall=vec3(0.8,0.6,0.4)*0.35; }',
+        ' else if(ty<2.5){ float fl=0.7+0.3*sin(uT*6.0+sd*40.0)*sin(uT*1.7+sd*17.0); Lp=vec3(0.0,yF+1.0,zB-0.4); Lc*=fl; tv=vec3(0.35,0.5,1.0)*0.9*fl; }',
+        ' else if(ty<3.5){ lamp=vec3(0.9,0.82,0.72)*0.55; hall=vec3(0.5,0.45,0.4)*0.25; }',
+        ' else { float k=vR.z; on=(uCalm>0.5||k<0.0)?1.0:clamp((uT-0.7-k*0.13)/0.7,0.0,1.0); vec3 ac=vR.w>0.5?uCP:uCB;',
+        '   float pk=vR.w>0.5?1.75:1.0; Lc=ac*3.8*pk*on+vec3(0.01,0.012,0.03); Lp=vec3(0.0,yF+1.2,RV+D*0.5+0.7); scr=ac*9.0*pk*on+vec3(0.02); hall=ac*0.4*pk*on; tv=ac*0.8*pk*on; }',
+        /* TELOS's search: a band of blue light climbs each tower, room by room, a purple trail under it */
+        ' float sc=mod(uT*5.5,vR.y+14.0)-7.0, sb=(1.0-uCalm)*max(0.0,1.0-abs(vR.x-sc)/1.2), st=(1.0-uCalm)*max(0.0,1.0-abs(vR.x-sc+1.7)/0.9);',
+        ' if(ty<3.5) Lc+=uCB*sb*1.5+uCP*st*0.45;',
+        ' AMB=vec3(0.003,0.004,0.009)+Lc*0.04;',
+        ' vec3 col; vec3 p=vO+d*(RV/d.z);',
+        ' if(abs(p.x)>w*0.5||abs(p.y)>h*0.5){ col=vec3(0.3,0.12,0.075)*(AMB*1.5+Lc*0.03); }',
+        ' else {',
+        '  float tX=((d.x>0.0?RW*0.5:-RW*0.5)-p.x)/d.x, tY=((d.y>0.0?yC:yF)-p.y)/d.y, tZ=(zB-p.z)/d.z;',
+        '  float t=min(tZ,min(tX,tY)); vec3 q=p+d*t, n, alb, em=vec3(0.0);',
+        '  vec2 uv=vec2((q.x+RW*0.5)/RW,(q.y-yF)/(yC-yF));',
+        '  if(tZ<=tX && tZ<=tY){ n=vec3(0.0,0.0,-1.0); alb=tx(tA,0.0,vV.x,uv).rgb; vec3 e=tx(tE,0.0,vV.x,uv).rgb; em=e.r*lamp+e.g*tv+e.b*hall; }',
+        '  else if(tX<=tY){ n=vec3(-sign(d.x),0.0,0.0); alb=tx(tA,0.0,vV.x,vec2(d.x>0.0?0.99:0.01,uv.y)).rgb*(q.y-yF<0.1?0.55:1.0); }',
+        '  else if(d.y>0.0){ n=vec3(0.0,-1.0,0.0); alb=vec3(0.62,0.6,0.58); }',
+        '  else { n=vec3(0.0,1.0,0.0); alb=vec3(0.3,0.2,0.13)*(0.8+0.4*step(0.5,fract(q.x*3.3+sd))); }',
+        '  col=alb*alb*lit(q,n)+em;',
+        /* a person stands or sits near the glass, where the street can see them; furniture stands further in */
+        '  if(vV.y>-0.5){ float ps=step(vV.y,3.5), zm=RV+D*mix(0.5,0.36,ps), tm=(zm-p.z)/d.z; if(tm<t){ vec3 m=p+d*tm; vec2 sv=clamp(-vC.xy/max(-vC.z,0.1),vec2(-1.2),vec2(1.2)); m.xy-=ps*(zm*sv+vec2(0.0,0.3));',
+        '   vec2 mu=vec2((m.x+RW*0.5)/RW,(m.y-yF)/(yC-yF)); vec4 M=tx(tA,1.0,vV.y,mu);',
+        '   if(M.a>0.01){ vec3 E=tx(tE,1.0,vV.y,mu).rgb; vec3 mc=M.rgb*M.rgb*lit(m,vec3(0.0,0.0,-1.0))*0.16+E.r*scr+E.g*scr*0.2+E.b*lamp*1.4; col=mix(col,mc,M.a); } } }',
+        /* curtains, blinds, a sheer or a shade just inside the glass, lit through from the room */
+        '  float ft=vV.z;',
+        '  if(ft>0.5){ vec3 f=p+d*(0.06/d.z); vec3 Lr=lit(f,vec3(0.0,0.0,1.0)); float cv=0.0; vec3 cc=vec3(0.0);',
+        '   vec3 fab=mix(vec3(0.58,0.5,0.4),mix(vec3(0.36,0.42,0.56),vec3(0.55,0.36,0.34),step(0.5,fract(sd*5.3))),step(0.45,fract(sd*3.1)));',
+        '   if(ft<1.5||ft>4.5){ float gp=w*(ft>4.5?0.34:0.06+0.3*fract(sd*7.3))*(1.0-0.25*(f.y/h+0.5)); cv=smoothstep(gp-0.03,gp+0.03,abs(f.x)); cc=fab*fab*(Lr*0.6+AMB)*(0.7+0.3*sin(f.x*60.0+sd*9.0)); }',
+        '   else if(ft<2.5){ float yb=h*(0.35-0.8*fract(sd*5.7)), sl=fract(f.y/0.055); cv=step(yb,f.y)*(1.0-0.7*step(sl,0.18)); cc=vec3(0.64,0.62,0.58)*(Lr*0.4+AMB)*(0.7+0.6*sl); }',
+        '   else if(ft<3.5){ cv=0.62; cc=vec3(0.8,0.78,0.74)*(Lr*0.75+AMB)*(0.85+0.15*sin(f.x*45.0+sd*7.0)); }',
+        '   else { float yr=h*(0.25-0.45*fract(sd*4.9)); cv=step(yr,f.y); cc=vec3(0.76,0.7,0.58)*(Lr*0.65+AMB); }',
+        '   col=mix(col,cc,cv); }',
+        /* the glass catches a little of the sky and the search; the sash: an outer frame and a meeting rail */
+        '  float fr=0.05+0.45*pow(1.0-d.z,4.0);',
+        '  vec3 rf=mix(vec3(0.014,0.016,0.04),vec3(0.004,0.005,0.012),clamp(0.5-d.y*2.0,0.0,1.0))+uCB*sb*0.3;',
+        '  col=col*(1.0-fr)+rf*fr;',
+        '  vec2 fw=fwidth(p.xy)+1e-4; float fo=max(smoothstep(w*0.5-0.055-fw.x,w*0.5-0.055,abs(p.x)), smoothstep(h*0.5-0.055-fw.y,h*0.5-0.055,abs(p.y)));',
+        '  float mr=1.0-smoothstep(0.024,0.024+fw.y,abs(p.y-0.04)); float sa=max(fo,mr);',
+        '  col=mix(col,vec3(0.06,0.055,0.05)*(AMB*3.0+Lc*0.06)+vec3(0.002,0.0025,0.005),sa);',
+        ' }',
+        ' col=mix(col,uHaze,smoothstep(uFog.x,uFog.y,vD));',
+        ' gl_FragColor=vec4(col,1.0);',
+        '}'].join('\n');
+    ROOMTX=[rtex(RA.a), rtex(RA.e)];
   }
   function cityWindows(g){
     var ANI=Math.min(8,R.capabilities.getMaxAnisotropy()), dmy=new T.Object3D(), i, j, q, r;
@@ -3844,81 +4075,18 @@ float veins(vec2 p, float w, float fr){ vec2 d=vec2(0.86,0.51); float t=dot(p,d)
       rooms.push([s2.x+s2.s*0.02,s2.y+s2.h/2,s2.z,s2.w,s2.h,-s2.s*Math.PI/2,3.0,hsh(i*5.3+2.0),-100,10,0,0,Ks]); }
     for(i=0;i<NWIN.length;i++){ var n2=NWIN[i], Kn=dimRoom(i*2.3+700.5,!n2.lit && hsh(i*3.3)<0.4,false); if(n2.lit){ Kn[3]=1; Kn[4]=[0.75,0.45,0.22]; if(Kn[2]===2) Kn[2]=1; }
       rooms.push([n2.x+n2.w/2,n2.y+n2.h/2,n2.z-0.02,n2.w,n2.h,0,2.0,hsh(i*7.7+3.0),-100,10,0,0,Kn]); }
-    var cs=MOB?128:256, RA=paintRooms(cs);
-    function rtex(c){ var t3=new T.CanvasTexture(c); t3.colorSpace=T.NoColorSpace; t3.minFilter=T.LinearMipmapLinearFilter; t3.anisotropy=ANI; return t3; }
-    var IU={tA:{value:rtex(RA.a)}, tE:{value:rtex(RA.e)}, uT:{value:0}, uCalm:{value:0}, uFpx:{value:F*GDPR}, uCs:{value:cs},
+    initRoomAssets();
+    var IU={tA:{value:ROOMTX[0]}, tE:{value:ROOMTX[1]}, uT:{value:0}, uCalm:{value:0}, uFpx:{value:F*GDPR}, uCs:{value:MOB?128:256},
       uCB:{value:new T.Vector3(0.06,0.38,0.98)}, uCP:{value:new T.Vector3(0.133,0.093,0.965)}, uHaze:U.uHaze, uFog:U.uFog};
     var n=rooms.length, qg=new T.PlaneGeometry(1,1), aS=new Float32Array(n*4), aR=new Float32Array(n*4), aV=new Float32Array(n*4), aL=new Float32Array(n*3);
     var IM=new T.ShaderMaterial({uniforms:IU, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2,
-      vertexShader:['attribute vec4 aS;','attribute vec4 aR;','attribute vec4 aV;','attribute vec3 aL;',
-        'varying vec3 vO;','varying vec3 vC;','varying vec3 vL;','varying vec4 vS;','varying vec4 vR;','varying vec4 vV;','varying float vD;',
-        'void main(){ mat4 M=modelMatrix*instanceMatrix; vec4 wp=M*vec4(position,1.0); vec3 cl=(inverse(M)*vec4(cameraPosition,1.0)).xyz;',
-        ' vO=vec3(position.xy*aS.xy,0.0); vC=cl*vec3(aS.xy,1.0); vS=aS; vR=aR; vV=aV; vL=aL; vD=distance(wp.xyz,cameraPosition);',
-        ' gl_Position=projectionMatrix*viewMatrix*wp; }'].join('\n'),
-      fragmentShader:['uniform sampler2D tA;','uniform sampler2D tE;','uniform float uT, uCalm, uFpx, uCs;','uniform vec3 uCB, uCP, uHaze;','uniform vec2 uFog;',
-        'varying vec3 vO;','varying vec3 vC;','varying vec3 vL;','varying vec4 vS;','varying vec4 vR;','varying vec4 vV;','varying float vD;',
-        'float LOD; vec3 Lc, Lp, AMB;',
-        'vec4 tx(sampler2D s, float row, float idx, vec2 uv){ uv=clamp(uv,vec2(0.012),vec2(0.988)); return textureLod(s, vec2((idx+uv.x)*0.125, 1.0-(row+1.0-uv.y)*0.5), LOD); }',
-        'vec3 lit(vec3 p, vec3 n){ vec3 l=Lp-p; float dd=dot(l,l); float nl=dot(n,l)*inversesqrt(dd); return Lc*(0.3+0.7*max(nl,0.0))/(1.0+0.5*dd)+AMB; }',
-        'void main(){',
-        ' float w=vS.x, h=vS.y, D=vS.z, sd=vS.w, ty=vV.w;',
-        ' LOD=max(0.0, log2(uCs*vD/(2.4*w*uFpx)));',
-        ' vec3 d=normalize(vO-vC); d.z=max(d.z,0.03);',
-        ' float RW=w*2.4, yF=-h*0.5-0.95, yC=h*0.5+0.55, RV=0.14, zB=RV+D;',
-        ' Lc=vL; Lp=vec3(0.0,yC-0.35,RV+D*0.5);',
-        ' vec3 scr=vec3(0.5,0.68,1.0)*1.3, lamp=vec3(0.0), tv=vec3(0.015,0.02,0.035), hall=vec3(0.0); float on=1.0;',
-        ' if(ty<0.5){ Lc=vec3(0.0); scr*=0.0; }',
-        ' else if(ty<1.5){ Lp=vec3((fract(sd*13.1)<0.5?-1.0:1.0)*RW*0.3, yF+1.35, RV+D*0.7); lamp=vec3(1.0,0.6,0.28)*0.9; hall=vec3(0.8,0.6,0.4)*0.35; }',
-        ' else if(ty<2.5){ float fl=0.7+0.3*sin(uT*6.0+sd*40.0)*sin(uT*1.7+sd*17.0); Lp=vec3(0.0,yF+1.0,zB-0.4); Lc*=fl; tv=vec3(0.35,0.5,1.0)*0.9*fl; }',
-        ' else if(ty<3.5){ lamp=vec3(0.9,0.82,0.72)*0.55; hall=vec3(0.5,0.45,0.4)*0.25; }',
-        ' else { float k=vR.z; on=(uCalm>0.5||k<0.0)?1.0:clamp((uT-0.7-k*0.13)/0.7,0.0,1.0); vec3 ac=vR.w>0.5?uCP:uCB;',
-        '   float pk=vR.w>0.5?1.75:1.0; Lc=ac*3.8*pk*on+vec3(0.01,0.012,0.03); Lp=vec3(0.0,yF+1.2,RV+D*0.5+0.7); scr=ac*9.0*pk*on+vec3(0.02); hall=ac*0.4*pk*on; tv=ac*0.8*pk*on; }',
-        /* TELOS's search: a band of blue light climbs each tower, room by room, a purple trail under it */
-        ' float sc=mod(uT*5.5,vR.y+14.0)-7.0, sb=(1.0-uCalm)*max(0.0,1.0-abs(vR.x-sc)/1.2), st=(1.0-uCalm)*max(0.0,1.0-abs(vR.x-sc+1.7)/0.9);',
-        ' if(ty<3.5) Lc+=uCB*sb*1.5+uCP*st*0.45;',
-        ' AMB=vec3(0.003,0.004,0.009)+Lc*0.04;',
-        ' vec3 col; vec3 p=vO+d*(RV/d.z);',
-        ' if(abs(p.x)>w*0.5||abs(p.y)>h*0.5){ col=vec3(0.3,0.12,0.075)*(AMB*1.5+Lc*0.03); }',
-        ' else {',
-        '  float tX=((d.x>0.0?RW*0.5:-RW*0.5)-p.x)/d.x, tY=((d.y>0.0?yC:yF)-p.y)/d.y, tZ=(zB-p.z)/d.z;',
-        '  float t=min(tZ,min(tX,tY)); vec3 q=p+d*t, n, alb, em=vec3(0.0);',
-        '  vec2 uv=vec2((q.x+RW*0.5)/RW,(q.y-yF)/(yC-yF));',
-        '  if(tZ<=tX && tZ<=tY){ n=vec3(0.0,0.0,-1.0); alb=tx(tA,0.0,vV.x,uv).rgb; vec3 e=tx(tE,0.0,vV.x,uv).rgb; em=e.r*lamp+e.g*tv+e.b*hall; }',
-        '  else if(tX<=tY){ n=vec3(-sign(d.x),0.0,0.0); alb=tx(tA,0.0,vV.x,vec2(d.x>0.0?0.99:0.01,uv.y)).rgb*(q.y-yF<0.1?0.55:1.0); }',
-        '  else if(d.y>0.0){ n=vec3(0.0,-1.0,0.0); alb=vec3(0.62,0.6,0.58); }',
-        '  else { n=vec3(0.0,1.0,0.0); alb=vec3(0.3,0.2,0.13)*(0.8+0.4*step(0.5,fract(q.x*3.3+sd))); }',
-        '  col=alb*alb*lit(q,n)+em;',
-        /* a person stands or sits near the glass, where the street can see them; furniture stands further in */
-        '  if(vV.y>-0.5){ float ps=step(vV.y,3.5), zm=RV+D*mix(0.5,0.36,ps), tm=(zm-p.z)/d.z; if(tm<t){ vec3 m=p+d*tm; vec2 sv=clamp(-vC.xy/max(-vC.z,0.1),vec2(-1.2),vec2(1.2)); m.xy-=ps*(zm*sv+vec2(0.0,0.3));',
-        '   vec2 mu=vec2((m.x+RW*0.5)/RW,(m.y-yF)/(yC-yF)); vec4 M=tx(tA,1.0,vV.y,mu);',
-        '   if(M.a>0.01){ vec3 E=tx(tE,1.0,vV.y,mu).rgb; vec3 mc=M.rgb*M.rgb*lit(m,vec3(0.0,0.0,-1.0))*0.16+E.r*scr+E.g*scr*0.2+E.b*lamp*1.4; col=mix(col,mc,M.a); } } }',
-        /* curtains, blinds, a sheer or a shade just inside the glass, lit through from the room */
-        '  float ft=vV.z;',
-        '  if(ft>0.5){ vec3 f=p+d*(0.06/d.z); vec3 Lr=lit(f,vec3(0.0,0.0,1.0)); float cv=0.0; vec3 cc=vec3(0.0);',
-        '   vec3 fab=mix(vec3(0.58,0.5,0.4),mix(vec3(0.36,0.42,0.56),vec3(0.55,0.36,0.34),step(0.5,fract(sd*5.3))),step(0.45,fract(sd*3.1)));',
-        '   if(ft<1.5||ft>4.5){ float gp=w*(ft>4.5?0.34:0.06+0.3*fract(sd*7.3))*(1.0-0.25*(f.y/h+0.5)); cv=smoothstep(gp-0.03,gp+0.03,abs(f.x)); cc=fab*fab*(Lr*0.6+AMB)*(0.7+0.3*sin(f.x*60.0+sd*9.0)); }',
-        '   else if(ft<2.5){ float yb=h*(0.35-0.8*fract(sd*5.7)), sl=fract(f.y/0.055); cv=step(yb,f.y)*(1.0-0.7*step(sl,0.18)); cc=vec3(0.64,0.62,0.58)*(Lr*0.4+AMB)*(0.7+0.6*sl); }',
-        '   else if(ft<3.5){ cv=0.62; cc=vec3(0.8,0.78,0.74)*(Lr*0.75+AMB)*(0.85+0.15*sin(f.x*45.0+sd*7.0)); }',
-        '   else { float yr=h*(0.25-0.45*fract(sd*4.9)); cv=step(yr,f.y); cc=vec3(0.76,0.7,0.58)*(Lr*0.65+AMB); }',
-        '   col=mix(col,cc,cv); }',
-        /* the glass catches a little of the sky and the search; the sash: an outer frame and a meeting rail */
-        '  float fr=0.05+0.45*pow(1.0-d.z,4.0);',
-        '  vec3 rf=mix(vec3(0.014,0.016,0.04),vec3(0.004,0.005,0.012),clamp(0.5-d.y*2.0,0.0,1.0))+uCB*sb*0.3;',
-        '  col=col*(1.0-fr)+rf*fr;',
-        '  vec2 fw=fwidth(p.xy)+1e-4; float fo=max(smoothstep(w*0.5-0.055-fw.x,w*0.5-0.055,abs(p.x)), smoothstep(h*0.5-0.055-fw.y,h*0.5-0.055,abs(p.y)));',
-        '  float mr=1.0-smoothstep(0.024,0.024+fw.y,abs(p.y-0.04)); float sa=max(fo,mr);',
-        '  col=mix(col,vec3(0.06,0.055,0.05)*(AMB*3.0+Lc*0.06)+vec3(0.002,0.0025,0.005),sa);',
-        ' }',
-        ' col=mix(col,uHaze,smoothstep(uFog.x,uFog.y,vD));',
-        ' gl_FragColor=vec4(col,1.0);',
-        '}'].join('\n')});
+      vertexShader:ROOMVS, fragmentShader:ROOMFS});
     var imr=new T.InstancedMesh(qg,IM,n);
     for(i=0;i<n;i++){ var rm=rooms[i], KV=rm[12];
       dmy.position.set(rm[0],rm[1],rm[2]); dmy.rotation.set(0,rm[5],0); dmy.scale.set(rm[3],rm[4],1); dmy.updateMatrix(); imr.setMatrixAt(i,dmy.matrix);
       aS.set([rm[3],rm[4],rm[6],rm[7]],i*4); aR.set([rm[8],rm[9],rm[10],rm[11]],i*4); aV.set([KV[0],KV[1],KV[2],KV[3]],i*4); aL.set(KV[4],i*3); }
     qg.setAttribute('aS',new T.InstancedBufferAttribute(aS,4)); qg.setAttribute('aR',new T.InstancedBufferAttribute(aR,4)); qg.setAttribute('aV',new T.InstancedBufferAttribute(aV,4)); qg.setAttribute('aL',new T.InstancedBufferAttribute(aL,3));
     imr.castShadow=false; imr.receiveShadow=false; g.add(imr);
-    ROOMVS=IM.vertexShader; ROOMFS=IM.fragmentShader; ROOMTX=[IU.tA.value, IU.tE.value];
     return IU;
   }
   /* the shops' rooms, painted like the city's rooms: eight back walls, and eight things standing in
@@ -5189,9 +5357,9 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
   box(g,-8.2,0,END,8.2,19,END+9,3,true,'lime2'); box(g,-30,0,END,-8.2,13,END+9,10,true,'brk2'); box(g,8.2,0,END,30,15,END+9,10,true,'brk2');
 
   MISTF=false;
-  /* a city of windows: brick towers, every window a room */
-  g=G[2];
-  var CWU=cityWindows(g), CST=null;
+  /* a city of windows: deferred past Scene 0 startup into background generator steps before RDY reaches 2 */
+  var CWU=null, CST=null;
+  initRoomAssets();
   MISTF=true; SDX=streetDetail(G[0]); MISTF=false;
   /* thousands of small soft points, each twinkling at its own pace */
   var PMAT=new T.ShaderMaterial({uniforms:{uT:{value:0}, uS:{value:1000}, uD:{value:GDPR}}, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
@@ -5275,7 +5443,7 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
       for(var q=0;q<4;q++){ var tw=TOW[q+1]; pt(q,(tw.x0+tw.x1)/2,1.6,tw.z-2.5,90,24,q%2?CASP:CASB); }
       /* the alleys: a lamp low between the towers lights each fire escape from below */
       pt(0,TOW[3].x0-2.4,8.0,TOW[3].z+11,240,58,CASB); pt(4,TOW[2].x1+2.2,8.0,TOW[2].z+6,200,52,CASP);
-      CWU.uT.value=t; CWU.uCalm.value=(RM||ex>0)?1:0; CWU.uFpx.value=F*GDPR; if(CST) CST.tick(RM?0:t); }
+      if(CWU){ CWU.uT.value=t; CWU.uCalm.value=(RM||ex>0)?1:0; CWU.uFpx.value=F*GDPR; } if(CST) CST.tick(RM?0:t); }
     else if(s===3){ hemi.intensity=0.34; hemi.color.setHex(0x34506e); hemi.groundColor.setHex(0x14171c); var bc=onBoard(0.6,0.55), lb=0.85+0.3*breathAt(t); sp(LG.x,LG.y+0.5,LG.z-0.1, bc[0]-0.2,bc[1],bc[2], 11*lb,9,0.95,0.95,CTSOFT); dl(-15,9.2,4.1, -2.2,0,5.9, 3.2,9); dir.color.setHex(0x86a8e6);
       pt(0,-3.4,2.7,7.2,1.6,6,CTBLUE); pt(1,0.6,2.7,0.4,5.5,12,CSLATE); pt(2,LG.x,LG.y+0.1,LG.z+0.6,1.0*lb,6,CTSOFT); var ws=WSU.sum||[1,1,1], wm0=Math.max(ws[0],ws[1],ws[2],0.01); WCOL.setRGB(ws[0]/wm0,ws[1]/wm0,ws[2]/wm0); pt(3,-2.2,2.0,7.7,0.55*wm0,4.5,WCOL); WSU.lb.value=lb; D3.tick(); }
     else if(s===5 && XM){ SKYD.value=2; hemi.intensity=0.52; hemi.color.setHex(0x7fa2ea); hemi.groundColor.setHex(0x4d5f8c); dir.color.setHex(0x9db6ff);
@@ -5378,11 +5546,13 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
     {tE:{value:rtE.texture}, dS:{value:rtS.depthTexture}, dI:{value:rtI.depthTexture}, dO:{value:rtO.depthTexture}, tO:{value:rtO.texture}, uPA:{value:MCA.pi}, uPB:{value:MCB.pi}, uWA:{value:MCA.cw}, uWB:{value:MCB.cw}, uVA:{value:MCA.vp}, uVB:{value:MCB.vp},
      uDA:{value:new T.Vector4()}, uDB:{value:new T.Vector4()}, uCc:{value:new T.Vector2()}, uPx:{value:new T.Vector2()}, uOR:{value:0}, uOn:{value:0}, uFh:{value:1}, uAs:{value:1}, uQa:{value:new T.Vector4()}, uQb:{value:new T.Vector4()}, uQon:{value:0}});
   /* the under-painting: the place in flat brush patches. Of the four squares around a point the calmest
-     one gives its colour, so patches stay flat and their borders stay crisp */
+     one gives its colour, so patches stay flat and their borders stay crisp.
+     On LOW/mobile, a 2x2 strided kernel (16 taps vs 64 taps) cuts fill cost during the brief reveal. */
+  var mWN=LOW?2:4, mWStep=LOW?'*2.0':'', mWDen=(mWN*mWN).toFixed(1), mWDen2=(mWN*mWN*mWN*mWN).toFixed(1);
   var mW=sm(QFN+'uniform sampler2D tS, tI;\nuniform vec2 uTx;\nvarying vec2 vU;\nvoid main(){ float q=inQ(vU), bv=1e9; vec3 bc=vec3(0.0);\n'+
     ' for(int k=0;k<4;k++){ vec2 sg=vec2(k==0||k==2?-1.0:1.0,k<2?-1.0:1.0); vec3 m=vec3(0.0); float a=0.0, b=0.0;\n'+
-    '  for(int j=0;j<4;j++) for(int i=0;i<4;i++){ vec2 p=vU+sg*vec2(float(i),float(j))*uTx; vec3 c=min(q>0.5?texture2D(tI,p).rgb:texture2D(tS,p).rgb,vec3(2.0)); float l=log2(0.002+max(c.r,max(c.g,c.b))); m+=c; a+=l; b+=l*l; }\n'+
-    '  float s=b/16.0-a*a/256.0; if(s<bv){ bv=s; bc=m/16.0; } }\n gl_FragColor=vec4(bc,1.0); }',
+    '  for(int j=0;j<'+mWN+';j++) for(int i=0;i<'+mWN+';i++){ vec2 p=vU+sg*vec2(float(i),float(j))'+mWStep+'*uTx; vec3 c=min(q>0.5?texture2D(tI,p).rgb:texture2D(tS,p).rgb,vec3(2.0)); float l=log2(0.002+max(c.r,max(c.g,c.b))); m+=c; a+=l; b+=l*l; }\n'+
+    '  float s=b/'+mWDen+'-a*a/'+mWDen2+'; if(s<bv){ bv=s; bc=m/'+mWDen+'; } }\n gl_FragColor=vec4(bc,1.0); }',
     {tS:{value:rtS.texture}, tI:{value:rtI.texture}, uTx:{value:new T.Vector2()}, uQa:{value:new T.Vector4()}, uQb:{value:new T.Vector4()}, uQon:{value:0}});
   /* how long a stroke is in each place, in its own metres */
   var STK=[3.2,1.1,2.2,1.1,1.8,1.6];
@@ -5416,7 +5586,9 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
   function gsize(){
     GDPR=Math.min(LOW?QMAX:2, window.devicePixelRatio||1); U.uDpr.value=GDPR; if(LOW) ODPR=GDPR;
     R.setPixelRatio(GDPR); R.setSize(W,H,false);
-    var w=Math.max(2,Math.round(W*GDPR)), h=Math.max(2,Math.round(H*GDPR)); rtS.setSize(w,h); rtI.setSize(w,h); rtE.setSize(w,h); rtL.setSize(w,h); rtW.setSize(Math.max(2,Math.round(W*0.75)),Math.max(2,Math.round(H*0.75)));
+    var w=Math.max(2,Math.round(W*GDPR)), h=Math.max(2,Math.round(H*GDPR));
+    var edpr=LOW?Math.min(GDPR,1.0):GDPR, ew=Math.max(2,Math.round(W*edpr)), eh=Math.max(2,Math.round(H*edpr)), ws=LOW?0.35:0.75;
+    rtS.setSize(w,h); rtI.setSize(w,h); rtE.setSize(ew,eh); rtL.setSize(ew,eh); rtW.setSize(Math.max(2,Math.round(W*ws)),Math.max(2,Math.round(H*ws)));
     var bw=Math.max(1,w>>1), bh=Math.max(1,h>>1);
     rtO.setSize(Math.max(2,Math.round(W*ODPR)),Math.max(2,Math.round(H*ODPR)));
     if(VD) VD.size(w,h); if(SDX) SDX.size(w,h); if(CST) CST.size(w,h);
@@ -5523,14 +5695,29 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
     try{ setCam(SC[k].idle(4.6)); pass(k,4.6,0,k===2?[0,0,W,H]:null); }catch(e){}
     off.forEach(function(o){ o.frustumCulled=true; }); setCam(keep); gR=null; }
   /* the real place is drawn over the ink first; the shading waits for that, and the lights come on in it */
-  function go(){ if(!RM && !built){ setTimeout(go,40); return; } if(GLD && (cur!==0||trans)) GLD(trans?Math.max(trans.outer,trans.inner):cur); api.r0=nowS(); api.t0=RM?api.r0:SKIP?api.r0+0.3:Math.max(api.r0+1.15,B0+1.75); ignAt(api.t0+0.1); warmT=api.t0+2.4; GLR=api; }
-  if(R.compileAsync) R.compileAsync(scene,cam).then(go, go); else setTimeout(go,0);
+  function go(){ if(!RM && !built){ setTimeout(go,40); return; } if(GLD && (cur!==0||trans)) GLD(trans?Math.max(trans.outer,trans.inner):cur); api.r0=nowS(); api.t0=RM?api.r0:SKIP?api.r0+0.15:Math.max(api.r0+0.15,B0+1.15); ignAt(api.t0+0.1); warmT=api.t0+2.4; GLR=api; }
+  function precompilePost(done){
+    mB.uniforms.tS.value=rtS.texture; mB.uniforms.tO.value=rtO.texture;
+    mD.uniforms.tI.value=rtD[0].texture;
+    mU.uniforms.tI.value=rtD[LV-1].texture; mU.uniforms.tA.value=rtD[LV-2].texture;
+    mF.uniforms.tS.value=rtS.texture; mF.uniforms.tB.value=rtU[0].texture; mF.uniforms.tO.value=rtO.texture;
+    var postMats=[mB,mD,mU,mE,mL,mW,mF], pi=0;
+    function stepPost(){
+      if(pi>=postMats.length){ done(); return; }
+      quad.material=postMats[pi++];
+      if(R.compileAsync) R.compileAsync(qS,qC).then(function(){ setTimeout(stepPost,0); }, function(){ setTimeout(stepPost,0); });
+      else setTimeout(stepPost,0);
+    }
+    stepPost();
+  }
+  if(R.compileAsync){ R.compileAsync(scene,cam).then(function(){ precompilePost(go); }, function(){ precompilePost(go); }); fetchStreetTex(); }
+  else { fetchStreetTex(); setTimeout(go,0); }
   /* a place's shaders are asked for as soon as it is built, and are ready long before it is reached */
   function soon(o,sc){ if(!R.compileAsync) return; var v=o.visible; o.visible=true; try{ R.compileAsync(o,cam,sc||scene).catch(function(){}); }catch(e){} o.visible=v; }
   yield;
   /* the vault: its walls and ceiling take the room's gold; everything in it is modelled below */
   g=G[1];
-  var VD=vaultRoom(g); VD.size(Math.max(2,Math.round(W*GDPR)),Math.max(2,Math.round(H*GDPR)));
+  var VD=yield* vaultRoom(g); VD.size(Math.max(2,Math.round(W*GDPR)),Math.max(2,Math.round(H*GDPR)));
 
   yield;
   /* ---------- the vault's two objects, modelled and lit like product renders ----------
@@ -5538,7 +5725,7 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
      with soft shadows (the hands shade the dial), a long softbox behind the viewer and a cool
      rim, all reflected in the steel, the crystal and the foil. They are drawn after the city,
      over the drawing, with a clean grade of their own, so steel stays steel under the gold lamp. */
-  var VO=(function(){
+  var VO=yield* (function*(){
     var oS=new T.Scene(), ANI=Math.min(8,R.capabilities.getMaxAnisotropy()), i, a;
     var eS=new T.Scene();
     eS.add(new T.Mesh(new T.SphereGeometry(40,32,16), new T.ShaderMaterial({side:T.BackSide, depthWrite:false,
@@ -5558,6 +5745,7 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
     oS.add(key); oS.add(key.target);
     var rim=new T.DirectionalLight(0xa9c2ff,0.9); rim.position.set(6,4.5,14); rim.target.position.set(0,1.4,7); oS.add(rim); oS.add(rim.target);
     oS.add(new T.HemisphereLight(0x8c7c66,0x150f08,0.32));
+    yield;
     function tex(cv3,srgb,rep){ var t3=new T.CanvasTexture(cv3); if(srgb) t3.colorSpace=T.SRGBColorSpace; t3.anisotropy=ANI; if(rep){ t3.wrapS=T.RepeatWrapping; } return t3; }
     var MS=T.MeshStandardMaterial;
     var steel=new MS({color:new T.Color(0.82,0.835,0.855), metalness:1, roughness:0.085, side:T.DoubleSide});
@@ -5642,6 +5830,7 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
     for(i=0;i<np-1;i++) for(var j2=0;j2<ns2-1;j2++){ var q0=i*ns2+j2, q1=q0+ns2; idx.push(q0,q1,q1+1, q0,q1+1,q0+1); }
     var sg=new T.BufferGeometry(); sg.setAttribute('position',new T.Float32BufferAttribute(pos,3)); sg.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); sg.setIndex(idx); sg.computeVertexNormals();
     put(sg,leather);
+    yield;
     /* the note: a gently curled sheet, engraved face and back */
     var ng=new T.PlaneGeometry(2*NHX,2*NHY,48,22), npos=ng.attributes.position;
     for(i=0;i<npos.count;i++){ var nx=npos.getX(i)/NHX, nyy=npos.getY(i)/NHY; npos.setZ(i,0.05*nx*nx+0.012*nx*nyy-0.008*nyy*nyy); }
@@ -5680,6 +5869,8 @@ void main(){ vec3 an=abs(vN); float s=vB.x; vec3 base=mix(vec3(0.03,0.017,0.014)
   })();
 
   soon(VO.scene,VO.scene); soon(VD.scene,VD.scene); RDY=1;
+  yield;
+  CWU=cityWindows(G[2]);
   yield;
   CST=yield* cityStreet(G[2]); CST.size(Math.max(2,Math.round(W*GDPR)),Math.max(2,Math.round(H*GDPR))); RDY=2;
   yield;
@@ -6416,7 +6607,7 @@ function loadGL(){
     import('./assets/three/three.lit.js').then(function(T){ 
       var it=initGL(T); function off(){ GLD=null; GLR=null; GLMIX=0; ignAt(nowS()); }
       function finish(n){ try{ while(RDY<n) if(it.next().done){ GLD=null; break; } }catch(e){ off(); } }
-      function step1(){ if(!GLD) return; if(!GLR || trans){ setTimeout(step1,60); return; } try{ if(it.next().done){ GLD=null; return; } }catch(e){ off(); return; } setTimeout(rest,30); }
+      function step1(){ if(!GLD) return; if(!GLR || GLMIX<1 || trans || DRG){ setTimeout(step1,60); return; } try{ if(it.next().done){ GLD=null; return; } }catch(e){ off(); return; } setTimeout(rest,30); }
       function rest(){ if(window.requestIdleCallback) requestIdleCallback(step1,{timeout:250}); else setTimeout(step1,30); }
       GLD=finish; try{ if(it.next().done) GLD=null; else rest(); }catch(e){ off(); }
      }).catch(function(){ ignAt(nowS()); });
@@ -6430,7 +6621,7 @@ requestAnimationFrame(frame);
 /* a direct way in, for whoever has the link: /#laura */
 function hashLaura(){ if(location.hash.toLowerCase()!=='#laura') return; (function w(){ if(!built || trans){ setTimeout(w,200); return; } setTimeout(openLaura, RM?0:700); })(); }
 window.addEventListener('hashchange', hashLaura); hashLaura();
-requestAnimationFrame(function(){ setTimeout(loadGL, 250); });
+requestAnimationFrame(function(){ setTimeout(loadGL, 0); });
 })();
 </script>
 <script src="/chat-widget.js" defer></script>
